@@ -99,6 +99,20 @@ it checks the supplied length, waits for 42, sends the payload, then reads 43.
 For other commands an optional payload is sent after a valid non-error reply;
 the caller must know that command's protocol. Known response types 40/44/4B/4D
 also read and print their declared payload (up to 64 KiB) and check its checksum.
+For command 17, add `--dump FILE` to save the entire raw response to that file,
+overwriting its previous contents. For example:
+`17 410000 aabb --arg 0000 --dump /tmp/bytes.bin`.
+Quote file names containing spaces. Without `--dump`, command 17 uses normal
+header validation and response handling. With `--dump`, it reads eight-byte packets
+until a short packet or an idle timeout of `min(--timeout, 1000)` milliseconds.
+The first read uses the full command timeout. All received bytes are included,
+including any initial ACK and any final short packet; raw data needs no header
+checksum. Dump mode does not decode response headers or report status mismatches. Received bytes are
+flushed as they arrive and remain available if the transfer is interrupted.
+If an outgoing payload is supplied, it is sent after the first response packet
+without requiring a valid header, checksum, or non-error status. Both the initial
+packet and subsequent response bytes are saved. The first read after
+sending the payload uses the full command timeout.
 Other response types print the eight-byte header only. USB errors or malformed
 replies end the session without retry; device error statuses are printed.
 

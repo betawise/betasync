@@ -1,9 +1,11 @@
 import unittest
 import sys
+import tempfile
+from usb.core import USBTimeoutError
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
-from usb_repl import exchange, parse_command, repl
+from usb_repl import exchange, parse_command, parse_repl_command, repl
 from neotools.util import NeotoolsError
 
 
@@ -16,7 +18,10 @@ class Transport:
         self.writes.append(bytes(data))
 
     def read(self, length, timeout=None):
-        return next(self.responses)
+        result = next(self.responses, USBTimeoutError('idle'))
+        if isinstance(result, Exception):
+            raise result
+        return result
 
 
 class USBReplTests(unittest.TestCase):
@@ -58,8 +63,89 @@ class USBReplTests(unittest.TestCase):
         ]:
             with self.subTest(command=command, response=response):
                 output = []
-                exchange(Transport([bytes.fromhex(response)]), *parse_command(command), output=output.append)
+                exchange(Transport([bytes.fromhex(response)]), *parse_command(command),
+                         output=output.append)
                 self.assertTrue(any(expected in line for line in output), output)
+
+    def test_dump_option(self):
+        header, payload, path = parse_repl_command('17 410000 aabb --dump "my bytes.bin" --arg 1234')
+        self.assertEqual((header, payload), parse_command('17 410000 aabb --arg 1234'))
+        self.assertEqual(path, 'my bytes.bin')
+        self.assertIsNone(parse_repl_command('17 0')[2])
+        for line in ('17 0 --dump', '17 0 --dump --arg 0', '17 0 --dump ""',
+                     '18 0 --dump bytes.bin', '17 0 --dump a --dump b'):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                parse_repl_command(line)
+
+    def test_dump_option_in_repl(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'raw bytes.bin'
+            lines = iter(['17 0 aabb --dump "{}"'.format(path), 'quit'])
+            device = Transport([b'abcdefgh', b'ijklmnop'])
+            repl(device, input_fn=lambda prompt: next(lines), output=lambda s: None)
+            self.assertEqual(path.read_bytes(), b'abcdefghijklmnop')
+            self.assertEqual(device.writes, [parse_command('17 0')[0], b'\xaa\xbb'])
+
+    def test_command_17_without_dump_validates_header(self):
+        device = Transport([b'abcdefgh'])
+        with self.assertRaises(NeotoolsError):
+            exchange(device, *parse_command('17 0 aabb'), output=lambda s: None)
+        self.assertEqual(device.writes, [parse_command('17 0')[0]])
+
+    def test_dump_does_not_decode_header_like_bytes(self):
+        for payload in ('', ' aabb'):
+            with self.subTest(payload=payload), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / 'bytes.bin'
+                packets = [bytes.fromhex('9900000000000099'), b'abcdefgh']
+                output = []
+                exchange(Transport(packets), *parse_command('17 0' + payload),
+                         output=output.append, dump_path=path)
+                self.assertEqual(path.read_bytes(), b''.join(packets))
+                self.assertEqual(output[-1], 'Saved 16 response bytes to {}'.format(path))
+                self.assertFalse(any('UNKNOWN' in line or 'Unexpected response' in line
+                                     or 'code=' in line or line.startswith('RX')
+                                     for line in output), output)
+
+    def test_command_17_raw_stream(self):
+        for packets in ([b'abcdefgh', bytes(range(8)), b'87654321'],
+                        [bytes.fromhex('5500000000000055'), b'abcdefgh', b'end']):
+            with self.subTest(packets=packets), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / 'bytes.bin'
+                path.write_bytes(b'previous dump must be replaced')
+                device = Transport(packets)
+                exchange(device, *parse_command('17 410000'), output=lambda s: None,
+                         dump_path=path)
+                self.assertEqual(path.read_bytes(), b''.join(packets))
+                self.assertEqual(device.writes, [parse_command('17 410000')[0]])
+
+    def test_command_17_preserves_partial_dump_on_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'bytes.bin'
+            with self.assertRaisesRegex(OSError, 'disconnected'):
+                exchange(Transport([b'abcdefgh', OSError('disconnected')]),
+                         *parse_command('17 0'), output=lambda s: None, dump_path=path)
+            self.assertEqual(path.read_bytes(), b'abcdefgh')
+
+    def test_command_17_with_outgoing_payload(self):
+        for first in (bytes.fromhex('5500000000000055'),
+                      bytes.fromhex('8f0000000000008f'),
+                      bytes.fromhex('5500000000000056'), b'abcdefgh', b'short'):
+            with self.subTest(first=first), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / 'bytes.bin'
+                header, payload = parse_command('17 410000 aabb')
+
+                class OrderedTransport(Transport):
+                    def read(self, length, timeout=None):
+                        expected = [header] if not hasattr(self, 'read_started') else [header, payload]
+                        self.assert_writes(expected)
+                        self.read_started = True
+                        return super().read(length, timeout)
+
+                device = OrderedTransport([first, b'abcdefgh', b'ijklmnop'])
+                device.assert_writes = lambda expected: self.assertEqual(device.writes, expected)
+                exchange(device, header, payload, output=lambda s: None, dump_path=path)
+                self.assertEqual(device.writes, [header, payload])
+                self.assertEqual(path.read_bytes(), first + b'abcdefghijklmnop')
 
     def test_rejected_upload_does_not_send_payload(self):
         for response in ('8f0000000000008f', '5600000000000056'):

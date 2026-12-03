@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#21584b"><title>RAM Recovery · BetaSync</title>
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="recovery.css">
+  <script type="module" src="src/recovery/app.js"></script>
+</head>
+<body>
+  <header><a class="brand" href="./"><span class="brand-mark">β</span> BetaSync</a><span class="badge">RAM Recovery</span><a class="back-link" href="capture.html">Capture RAM from USB</a></header>
+  <main class="recovery-main">
+    <section class="intro"><p class="eyebrow">AS3000 · SYSTEM 3.01</p><h1>Recover the writing that’s still there.</h1><p>Open a RAM image to find files and text fragments, inspect uncertain boundaries, and extract the writing that survives. To obtain an image first, use the separate USB capture page.</p></section>
+    <section class="source-grid" aria-label="RAM source">
+      <div class="source-card"><h2>Need a RAM dump?</h2><p>The USB capture page walks you through Small ROM entry and saves your dump before analysis. You can send the captured image directly here or open its downloaded file.</p><a class="button-link" href="capture.html">Capture RAM from USB</a></div>
+      <div class="source-card"><h2>Open an image</h2><p>Choose a raw dump starting at address zero, or a recovery ZIP saved by this page. Partial captures are welcome.</p>
+        <label for="image-input">RAM image or recovery ZIP</label><input id="image-input" type="file" accept=".bin,.ram,.raw,.zip">
+        <label for="damage">SmallROM overwrite footprint</label><select id="damage"><option value="auto">Detect copied erase worker</option><option value="yes">Apply measured footprint</option><option value="no">Do not apply footprint</option></select>
+        <p class="muted">Analysis stays in this browser. AS3000 addresses only; Neo images require a separate verified profile.</p>
+      </div>
+    </section>
+    <section class="capture-panel" aria-labelledby="capture-title"><div class="section-heading"><h2 id="capture-title">RAM image</h2><div class="actions"><button id="save-raw" disabled>Save RAM .bin</button><button id="save-zip" disabled>Save recovery ZIP</button></div></div>
+      <p id="status" role="status" aria-live="polite">Open a RAM image, or capture one from USB first.</p><progress id="capture-progress" max="262144" value="0" aria-label="RAM bytes received"></progress>
+      <div class="metrics"><span id="byte-count">0 / 262,144 bytes</span><span id="rate">Waiting for an image</span><span id="candidate-count">0 recovery candidates</span></div>
+      <p id="analysis-status" class="muted" role="status">Content scanning and file-table reconstruction run on the image you open.</p>
+    </section>
+    <section class="results-panel" aria-labelledby="results-title"><div class="section-heading"><div><h2 id="results-title">Recovery candidates</h2><p class="muted">Inspect the evidence before choosing a document boundary. Fragments may include old copies or non-document strings.</p></div><label class="filter-label">Show<select id="filter"><option value="all">All candidates</option><option value="file">File allocations</option><option value="fragment">Text fragments</option></select></label></div>
+      <div class="results-grid"><div id="candidates" aria-label="Recovered files"><p class="empty">Your recovered writing will appear here.</p></div>
+        <section id="detail" class="candidate-detail" aria-label="Selected candidate" hidden><p id="candidate-kind" class="eyebrow"></p><h3 id="candidate-title"></h3><p id="candidate-meta" class="muted"></p>
+          <label for="length-choice">Document extent</label><select id="length-choice"></select><div class="actions"><button id="download-text">Download readable .txt</button><button id="download-native">Download native .text8</button><button id="download-raw">Download original .raw</button><button id="download-allocation">Download allocation</button></div>
+          <pre id="candidate-preview"></pre><details open><summary>Recovery evidence</summary><ul id="evidence"></ul></details>
+        </section>
+      </div>
+    </section>
+    <details class="disclosure manual"><summary>Inspect a custom RAM range</summary><p>Use address bounds to recover material the scanner missed. End is exclusive. Custom ranges are retained in the recovery ZIP.</p>
+      <div class="request-grid"><label>Start (hex)<input id="range-start" value="004558" maxlength="6" spellcheck="false"></label><label>End (hex, exclusive)<input id="range-end" value="004758" maxlength="6" spellcheck="false"></label></div><button id="inspect-range" disabled>Inspect range</button>
+    </details>
+    <details class="disclosure"><summary>Text decoding &amp; recovery method</summary><label class="check"><input id="include-hidden" type="checkbox" checked> Include hidden writing in readable exports (recommended for recovery)</label><p>Decoding follows the AS3000 ROM’s plain-byte rules: native space/tab/hyphen controls are converted, formatting and opaque records are omitted, escaped glyphs remain literal, forms are skipped, and A7 gaps are removed. Turn off hidden writing to use the native export’s hidden-region policy. Native .text8 downloads preserve the resulting eight-bit characters; .txt converts CR to LF and annotates glyphs whose Unicode mapping is unverified.</p><p>Slots are in physical allocation order. Neighboring starts and capacities can reconstruct damaged extents. Surviving length low words give alternate lengths separated by 65,536 bytes; an A7 gap can corroborate an endpoint. Plausible headers supplement the content scan.</p><p>No mandatory file sentinel exists. Allocation slack may contain older writing. A “Header consistent” label means plausible metadata, not independently verified original content. Damaged tokens are flagged and salvaged rather than trusted. This page never repairs device RAM, installs firmware, or restarts the device.</p><p>A recovery ZIP includes the exact received prefix as ram.bin, its SHA-256, completeness, reconstruction evidence, candidate raw/text files, and allocation tails. Incomplete RAM is never padded.</p></details>
+    <footer><span>Your RAM stays in this browser.</span><a href="capture.html">Capture RAM</a><a href="research/usb/recovery-page.md">Recovery notes</a><a href="LICENSE">MIT license</a></footer>
+  </main>
+</body>
+</html>

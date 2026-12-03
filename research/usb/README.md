@@ -72,6 +72,7 @@ m68k-linux-gnu-objcopy -O binary -j .text /tmp/direct-usb-warm-probe.elf /tmp/di
 
 ## Research map
 
+- [AS3000 command 17 RAM dump worker](as3000-ram-dump.md)
 - [Historical USB protocol and host compatibility notes](../../../betawise/research/usb/README.md)
 - [MainROM HID/direct entry and Ctrl+Command+U](stock-mode-entry.md)
 - [AS3000 physical read-only investigation](as3000-readonly.md)

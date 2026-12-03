@@ -6,9 +6,9 @@ import { appletDownloadName, MAX_APPLET } from './images.js';
 import { WebUSBTransport } from './usb.js';
 
 const $ = id => document.getElementById(id);
-const rawEncodingNote = 'Stored-byte preview uses ASCII; native formatting and unsupported characters may appear as �. Raw backups preserve stored bytes. Text export uses native conversion and the Neo US character map for files bound to File 1–8. Unbound files currently support raw backup only.';
+const rawEncodingNote = 'Raw preview shows ASCII; formatting and other characters may appear as �. Raw downloads preserve every byte. AlphaWord text export uses the device’s conversion for files assigned to File 1–8.';
 let session = null, device = null, busy = false, files = [], selected = null, content = null;
-let generation = 0;
+let generation = 0, currentApplet = 0xa000;
 let settingsView = null;
 const settingsInputs = new Map();
 let applets = [], pendingPlan = null, recovery = null, backupOffered = false, activeWrite = null;
@@ -20,19 +20,25 @@ function controls() {
   $('disconnect').hidden = !session;
   $('disconnect').disabled = busy;
   $('refresh').disabled = busy || !session;
+  $('applet-picker').disabled = busy || !session;
+  $('edit-file').disabled = busy || !session || !selected || currentApplet !== 0xa000;
+  $('edit-file').title = currentApplet === 0xa000 ? 'Upload a raw backup, rename, or change the File key' : 'Editing is currently supported for AlphaWord only';
+  $('download-text').title = currentApplet === 0xa000 && selected?.slot ? 'Export using the device’s text conversion' : 'Text export requires an AlphaWord file assigned to File 1–8';
+  $('write-fields').hidden = !$('enable-writes').checked;
   $('backup-ram').disabled = $('backup-rom').disabled = busy || !session;
   $('download').disabled = busy || !content;
-  $('download-text').disabled = busy || !session || !selected?.slot || !(selected.flags & 4);
+  $('download-text').disabled = busy || !session || currentApplet !== 0xa000 || !selected?.slot || !(selected.flags & 4);
   document.querySelectorAll('.file, .applet-read').forEach(button => { button.disabled = busy || !session; });
   const writes = $('enable-writes').checked;
+  const alphaWord = currentApplet === 0xa000;
   $('enable-writes').disabled = busy;
-  for (const id of ['metadata-name','metadata-slot','prepare-metadata']) $(id).disabled = busy || !session || !writes || !selected;
-  for (const id of ['create-name','create-slot','prepare-create']) $(id).disabled = busy || !session || !writes;
+  for (const id of ['metadata-name','metadata-slot','prepare-metadata']) $(id).disabled = busy || !session || !writes || !alphaWord || !selected;
+  for (const id of ['create-name','create-slot','prepare-create']) $(id).disabled = busy || !session || !writes || !alphaWord;
   if(selected && $('metadata-name').value===selected.name && Number($('metadata-slot').value)===(selected.slot||0)) $('prepare-metadata').disabled=true;
   $('load-applets').disabled = busy || !session;
-  $('file-upload').disabled = busy || !session || !writes;
+  $('file-upload').disabled = busy || !session || !writes || !alphaWord;
   $('applet-upload').disabled = busy || !session || !writes;
-  $('prepare-file').disabled = busy || !session || !writes || !selected || !$('file-upload').files.length;
+  $('prepare-file').disabled = busy || !session || !writes || !alphaWord || !selected || !$('file-upload').files.length;
   $('prepare-applet').disabled = busy || !session || !writes || !$('applet-upload').files.length;
   $('commit-write').disabled = busy || !session || !writes || !pendingPlan || (pendingPlan.kind !== 'applet' && !backupOffered);
   $('cancel-write').disabled = busy;
@@ -47,26 +53,28 @@ function controls() {
 function clearPreview() {
   clearPlan();
   selected = null; content = null;
+  $('file-detail').hidden = true;
   $('preview-kind').textContent = 'STORED-BYTE PREVIEW';
   $('encoding-note').textContent = rawEncodingNote;
-  $('preview-title').textContent = 'A place for your next draft.';
+  $('preview-title').textContent = 'Select a file';
   $('preview-meta').textContent = 'Choose a file after connecting.';
   $('preview').textContent = 'Your words will appear here.';
 }
 function render() {
+  $('files-title').textContent = session && files ? `Files · ${files.length}` : 'Files';
   $('files').replaceChildren();
-  if (!files.length) {
+  if (!files?.length) {
     const empty = document.createElement('p'); empty.className = 'empty';
-    empty.textContent = session ? 'No AlphaWord files found.' : 'Connect a Neo to see its files.';
+    empty.textContent = session ? (files === null ? 'This applet does not expose a file catalog. Use Applet actions for settings or an image backup.' : 'No files in this applet.') : 'Connect your AlphaSmart to browse files.';
     $('files').append(empty);
   }
-  for (const file of files) {
+  for (const file of files || []) {
     const button = document.createElement('button'); button.className = 'file';
     button.setAttribute('aria-pressed', String(selected?.index === file.index));
     const slot = document.createElement('span'); slot.className = 'slot'; slot.textContent = file.slot ? `F${file.slot}` : '•';
     const label = document.createElement('span');
     const name = document.createElement('strong'); name.textContent = file.name;
-    const size = document.createElement('small'); size.textContent = `${file.slot ? `File ${file.slot}` : 'Named / unbound'} · #${file.index} · ${file.length.toLocaleString()} bytes`;
+    const size = document.createElement('small'); size.textContent = `${file.length.toLocaleString()} bytes${currentApplet === 0xa000 && !file.slot ? ' · Unassigned' : ''}`;
     label.append(name, size); button.append(slot, label);
     button.onclick = () => read(file);
     $('files').append(button);
@@ -109,7 +117,10 @@ $('connect').onclick = () => operate(async token => {
     const info = await next.getDeviceInformation();
     const listing = await next.listFiles((done, total) => status(`Reading catalog: ${done} / ${total}…`));
     if (generation !== token) { await transport.close(); return; }
-    device = chosen; session = next; files = listing;
+    const installed = await next.listApplets();
+    if (generation !== token) { await transport.close(); return; }
+    device = chosen; session = next; files = listing; applets = installed; currentApplet = 0xa000;
+    renderApplets();
     $('device-label').textContent = chosen.productName || 'AlphaSmart Neo';
     const details=$('device-info');details.replaceChildren();details.hidden=false;
     for (const [label,value] of [
@@ -121,7 +132,7 @@ $('connect').onclick = () => operate(async token => {
     ]) {
       const row=document.createElement('p');row.textContent=`${label}: ${value}`;details.append(row);
     }
-    clearPreview(); render(); status(`Connected. ${files.length} AlphaWord files found. Select a file to read it.`);
+    clearPreview(); render(); status(`Connected. ${files?.length || 0} files found. Select a file to read it.`);
   } catch (error) {
     const phase=$('status').textContent;await transport.close().catch(() => {});
     throw new Error(`${phase} ${error.message}`, {cause:error});
@@ -131,13 +142,14 @@ $('refresh').onclick = () => operate(async token => {
   clearPreview(); controls(); status('Reading file attributes…');
   const listing = await session.listFiles((done, total) => {
     if (generation === token) status(`Reading catalog: ${done} / ${total}…`);
-  });
+  }, currentApplet);
   if (generation !== token) return;
-  files = listing; render(); status(`Catalog refreshed. ${files.length} AlphaWord files found.`);
+  files = listing; render(); status(`Catalog refreshed. ${files?.length || 0} files found.`);
 });
 function read(file) {
   return operate(async token => {
     clearPlan(); content = null; selected = file;
+    $('file-detail').hidden = false;
     $('metadata-name').value=file.name;$('metadata-slot').value=String(file.slot||0);render();
     $('preview-kind').textContent = 'STORED-BYTE PREVIEW';
     $('encoding-note').textContent = rawEncodingNote;
@@ -146,7 +158,7 @@ function read(file) {
     status(`Reading ${file.name}…`);
     const bytes = await session.readFile(file, (done, total) => {
       if (generation === token) status(`Reading ${file.name}: ${done.toLocaleString()} / ${total.toLocaleString()} bytes`);
-    });
+    }, currentApplet);
     if (generation !== token) return;
     content = bytes;
     // Bound DOM size independently of the complete lossless download.
@@ -167,7 +179,7 @@ $('download').onclick = () => {
 };
 $('download-text').onclick = () => operate(async token => {
   const file=selected;
-  if (!file?.slot || !(file.flags & 4)) return;
+  if (currentApplet !== 0xa000 || !file?.slot || !(file.flags & 4)) return;
   status(`Exporting ${file.name} through File ${file.slot}…`);
   const bytes=await session.readTextFile(file,(done,total)=>{
     if (generation===token) status(`Reading text: ${done.toLocaleString()} / ${total.toLocaleString()} bytes…`);
@@ -185,43 +197,44 @@ function clearPlan() {
   pendingPlan = null; backupOffered = false; $('write-review').hidden = true;
 }
 function renderApplets() {
-  $('applets').replaceChildren();
-  if (!applets.length) {
-    const empty = document.createElement('p'); empty.className = 'empty';
-    empty.textContent = session ? 'Load the applet inventory to see installed applets.' : 'Connect a Neo, then load its applet inventory.';
-    $('applets').append(empty);
+  const picker = $('applet-picker'); picker.replaceChildren();
+  const listing = [...applets];
+  if (!listing.some(applet => applet.id === 0xa000)) listing.unshift({id:0xa000,name:'AlphaWord'});
+  for (const applet of listing) {
+    const option=document.createElement('option');option.value=String(applet.id);option.textContent=applet.name;
+    picker.append(option);
   }
-  for (const applet of applets) {
-    const row = document.createElement('div'); row.className = 'applet-row';
-    const label = document.createElement('div'), name = document.createElement('strong'), detail = document.createElement('small');
-    name.textContent = applet.name;
-    detail.textContent = `ID ${applet.id.toString(16).padStart(4, '0')} · version ${applet.version} · ${applet.size.toLocaleString()} bytes`;
-    label.append(name, detail);
-    const button = document.createElement('button'); button.className = 'applet-read applet-download';
-    button.textContent = applet.id === 0 ? 'Download System' : 'Download applet';
-    button.onclick = () => operate(async token => {
+  picker.value=String(currentApplet);
+  $('applet-tools').replaceChildren();
+  const applet=applets.find(item=>item.id===currentApplet);
+  if (applet) {
+    const backup=document.createElement('button');backup.className='applet-read applet-download';backup.textContent='Download applet image';
+    const downloadIcon=document.createElement('span');downloadIcon.textContent='↓';downloadIcon.setAttribute('aria-hidden','true');backup.append(downloadIcon);
+    backup.onclick=()=>operate(async token=>{
       status(`Reading ${applet.name}…`);
-      const bytes = await session.readApplet(applet, (done, total) => {
-        if (generation === token) status(`Reading ${applet.name}: ${done.toLocaleString()} / ${total.toLocaleString()} bytes`);
-      });
-      if (generation !== token) return;
-      download(bytes, appletDownloadName(applet));
-      status(`${applet.name} read and checksum verified; download offered.`);
+      const bytes=await session.readApplet(applet,(done,total)=>{if(generation===token)status(`Reading ${applet.name}: ${done} / ${total} bytes…`);});
+      if(generation!==token)return;
+      download(bytes,appletDownloadName(applet));status(`${applet.name} image downloaded.`);
     });
-    const settingsButton = document.createElement('button');settingsButton.className = 'applet-read applet-settings';settingsButton.textContent = 'Settings';
-    settingsButton.onclick = () => loadSettings(applet);
-    const actions = document.createElement('div');actions.className = 'actions';actions.append(settingsButton, button);
-    row.append(label, actions); $('applets').append(row);
+    const settings=document.createElement('button');settings.className='applet-read applet-settings';settings.textContent='Applet settings';const gear=document.createElement('span');gear.textContent='⚙';gear.setAttribute('aria-hidden','true');settings.append(gear);settings.onclick=()=>loadSettings(applet);
+    $('applet-tools').append(backup,settings);
   }
   controls();
 }
-$('load-applets').onclick = () => operate(async token => {
-  status('Reading SmartApplet inventory…');
-  const listing = await session.listApplets(); if (generation !== token) return;
-  applets = listing; renderApplets(); status(`${applets.length} SmartApplets found.`);
+$('applet-picker').onchange=()=>operate(async token=>{
+  currentApplet=Number($('applet-picker').value);clearPreview();clearSettings();renderApplets();
+  status('Reading files…');
+  const listing=await session.listFiles(undefined,currentApplet);
+  if(generation!==token)return;
+  files=listing;render();status(listing===null?'No file catalog available for this applet.':`${listing.length} files.`);
 });
+$('load-applets').onclick=()=>operate(async token=>{
+  const listing=await session.listApplets();if(generation!==token)return;
+  applets=listing;renderApplets();status(`${applets.length} applets found.`);
+});
+$('edit-file').onclick=()=>{ $('writes-panel').open=true; $('writes-panel').scrollIntoView?.({behavior:'smooth',block:'nearest'}); $('enable-writes').focus?.(); };
 function showPlan(plan, sourceName) {
-  pendingPlan = plan; $('write-review').hidden = false;
+  pendingPlan = plan; $('write-review').hidden = false; $('writes-panel').open = true;
   if (plan.kind === 'metadata' || plan.kind === 'create') {
     $('write-description').textContent = plan.kind === 'create' ? `Create empty “${plan.name}” at catalog #${plan.index}, ${plan.slot ? 'File '+plan.slot : 'unbound'}.` : `Rename “${plan.oldName}” → “${plan.name}”; assignment ${plan.oldSlot ? 'File '+plan.oldSlot : 'unbound'} → ${plan.slot ? 'File '+plan.slot : 'unbound'}.`;
     $('write-detail').textContent='Keep the AlphaWord recovery ZIP before applying. Attribute application is not atomic; all AlphaWord files and their attributes must pass readback afterward.';
@@ -258,7 +271,7 @@ for(const [button,kind] of [['backup-ram','ram'],['backup-rom','rom']]) {
 }
 for(const [button,create] of [['prepare-metadata',false],['prepare-create',true]]) {
   $(button).onclick=()=>operate(async token=>{
-    if(!$('enable-writes').checked||(!create&&!selected))return;
+    if(currentApplet!==0xa000||!$('enable-writes').checked||(!create&&!selected))return;
     const name=fileName($(create?'create-name':'metadata-name').value),slot=fileSlot(Number($(create?'create-slot':'metadata-slot').value));
     checkDestination(files,name,slot,create?null:selected.index);
     clearPlan();status('Backing up AlphaWord and preparing file attributes…');
@@ -271,7 +284,7 @@ for(const [button,create] of [['prepare-metadata',false],['prepare-create',true]
 }
 $('prepare-file').onclick = () => operate(async token => {
   const source = $('file-upload').files[0], destination = selected;
-  if (!source || !destination || !$('enable-writes').checked) return;
+  if (currentApplet !== 0xa000 || !source || !destination || !$('enable-writes').checked) return;
   if (source.size > 0x80000 || !/\.raw$/i.test(source.name)) throw new Error('Choose a trusted Neo .raw backup no larger than 512 KiB.');
   clearPlan(); status('Reading the destination and preparing a recovery copy…');
   const bytes = new Uint8Array(await source.arrayBuffer());
@@ -338,7 +351,7 @@ function loadSettings(applet) {
   return operate(async token => {
     clearPlan();clearSettings();status(`Reading ${applet.name} settings…`);
     const snapshot = await session.getSettings(applet);if (generation !== token) return;
-    settingsView = snapshot;renderSettings();status(`${applet.name} settings loaded. Password values are omitted from backups.`);
+    settingsView = snapshot;renderSettings();$('settings-panel').scrollIntoView?.({behavior:'smooth',block:'nearest'});status(`${applet.name} settings loaded. Password values are omitted from backups.`);
   });
 }
 $('export-settings').onclick = () => { if (settingsView && !busy) download(new TextEncoder().encode(exportSettingsIni(settingsView)),settingsDownloadName(settingsView)); };
@@ -413,7 +426,7 @@ navigator.usb?.addEventListener('disconnect', event => {
   $('device-label').textContent = 'No device connected';
   status(activeWrite ? 'Neo unplugged during a write. The device may contain partial data; no rollback was attempted. Keep the recovery copy if one was prepared.' : 'Neo unplugged. Reconnect to read files.', true);
 });
-status(supported ? 'Ready to connect. This preview requires a Neo already in direct USB mode.' :
+status(supported ? 'Connect your AlphaSmart to get started.' :
   'WebUSB is unavailable. Open this page in a supported Chromium browser on HTTPS or localhost.', !supported);
 if (!supported) $('connection-help').open = true;
 controls();

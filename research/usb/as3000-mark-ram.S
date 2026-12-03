@@ -35,6 +35,8 @@
         .equ RAM_BEGIN,0x400
         .equ RAM_END,0x40000
         .equ SMALLROM_VECTORS,0x400000
+        .org 8,0
+        .long as3000_mark_ram
         .org 0x200,0
         .globl as3000_mark_ram,as3000_mark_ram_handoff,as3000_mark_ram_end
 as3000_mark_ram:
@@ -61,3 +63,4 @@ as3000_mark_ram_end:
         .if (as3000_mark_ram_end-as3000_mark_ram) > 0x200
         .error "RAM marker overlaps the region it paints"
         .endif
+        .org 0x400,0

@@ -12,6 +12,7 @@ and reproducible validation. For installation and everyday use, see the
 
 - [Protocol facts and sources](protocol/protocol.md)
 - [Transfer protocol and write limitations](protocol/transfers.md)
+- [Main-ROM receive gate and provisioning](protocol/main-rom-maintenance.md)
 - [Bulk backups and file management](protocol/backups-and-files.md)
 - [Device information and text conversion](protocol/text-export.md)
 - [Settings format and reviewed preferences](protocol/settings.md)
@@ -22,6 +23,7 @@ and reproducible validation. For installation and everyday use, see the
 ## Planning
 
 - [Transfer and synchronization roadmap](planning/product.md)
+- [Interface organization and references](planning/interface.md)
 ## Validation
 
 - [Reproducible validation](validation/testing.md)

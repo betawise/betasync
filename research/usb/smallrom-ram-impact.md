@@ -67,3 +67,43 @@ clobbered live metadata area, or a firmware installation path using MainROM's
 own allocator-managed workspace. Verification must create populated files and
 check contents and metadata through the complete entry/traffic/install/restart
 path; forcing cookies to valid values is not that verification.
+
+## Physical marked-path capture, 2026-12-02
+
+The user supplied a complete 0x40000-byte raw RAM stream, SHA-256
+`a0ea6a7ad31ffaa3596a53b74a699a16fe7f9fef2a875214994806cab7027ebd`.
+Against address-aligned DEAD words in 0400..3FFFF, 1,004 bytes differ in 23
+exact runs. Reproduce with
+`python3 betasync/research/usb/analyze-as3000-marked-ram.py /tmp/bytes.bin`.
+The input is not retained in the repository. Below 0400 is unmarked; identical
+marker bytes cannot prove absence of writes, and the stream is not atomic.
+
+| Observed footprint (inclusive bounds) | MainROM overlap / interpretation |
+| --- | --- |
+| 041C..0423 | SmallROM eight-byte command receive buffer |
+| 0C1C..0E89 | Exact 622-byte original erase-worker copy; overwrites all 32 applet ROM pointers at 0D82..0E01, all 32 IDs at 0E02..0E41, and first 18 RAM-size entries at 0E42..0E89 |
+| Sparse writes in 141C..146B | USB/updater working state; reserved file-header slots 13 and 14 |
+| 1C6C..1C6F and sparse writes in 1C96..1C9D | Updater callback/flags/cookie; reserved file-header slot 43 |
+| 1FE8..1FEB and 1FF8..1FFB | Additional observed words, 30000000 and 00000400; reserved file-header slot 55; writer not established |
+| Sparse writes in 3FEBC..3FFEF | High-RAM stack residue, including fault and USB sender frames |
+
+File-header slots are zero based, base 1042, stride 48 hex. There are 77
+marker-differing bytes in that reserved region; this does not mean those slots
+held active files before painting. The worker overwrites table[0] with
+0AAA47EB, matching the earlier MainROM pointer+14 fault attribution.
+
+The EC2..F41 applet array, A5 bases 34CE..354D, floor 354E..3551, cookies
+3566..3569, and entire file/applet arena 4558..3D7FF retain the marker.
+Thus this measured path has a localized footprint rather than a bulk arena
+clear. It does not prove preservation of real files: the marker replaced their
+contents, and retained cookies cannot make the overwritten catalog valid.
+
+The retained group-0 frame at 3FECA records fault address 30000000, instruction
+word 12BC, SR 2700, and the handler-replaced saved PC 00000210. Its end gives
+pre-exception SP 3FED8. Return addresses 402C8A at 3FEF4 and 4026AE at 3FF18
+identify the real worker/wrapper chain. After worker saves (28), return (4),
+arguments (12), wrapper saves (20), return (4), and dispatcher arguments (16),
+the dispatcher depth is 3FF2C: an independently observed 84-byte unwind.
+The original saved PC was overwritten and cannot be recovered here. The
+complete raw stream supplies physical delivery evidence for this invocation;
+it is not a USB stress or repeated-run qualification.

@@ -155,8 +155,8 @@ export class NeoSession {
     return attributes(await this._attributeBytes(index, appletId), index);
   }
 
-  listFiles(onProgress = () => {}) {
-    return this.transaction(() => this._listFiles(onProgress));
+  listFiles(onProgress = () => {}, appletId = ALPHAWORD) {
+    return this.transaction(() => this._listFiles(onProgress, appletId, appletId !== ALPHAWORD));
   }
 
   async _listFiles(onProgress = () => {}, appletId = ALPHAWORD, optionalNamespace = false) {
@@ -183,9 +183,9 @@ export class NeoSession {
     return files;
   }
 
-  readFile(file, onProgress = () => {}) {
+  readFile(file, onProgress = () => {}, appletId = ALPHAWORD) {
     if (!file || !validIndex(file.index)) return Promise.reject(new Error('Invalid AlphaWord catalog index.'));
-    return this.transaction(() => this._readFile(file, onProgress));
+    return this.transaction(() => this._readFile(file, onProgress, appletId));
   }
 
   readTextFile(file, onProgress = () => {}) {

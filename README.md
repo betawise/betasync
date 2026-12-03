@@ -33,18 +33,27 @@ the device can prevent connection.
 
 ## Download documents and backups
 
-Select a document to preview its stored bytes and download:
+For an AS3000 RAM dump, use [Capture RAM](capture.html) for Small ROM entry
+instructions, WebUSB acquisition, and automatic raw/ZIP downloads. The
+`02`/`17` recovery exchanges and the RAM dump payload/trigger constants live in
+`src/recovery/capture-commands.js`.
+The independent [RAM image browser](recovery.html) opens raw images or RAM ZIPs,
+reconstructs candidate files, and scans for orphaned text.
+See [recovery notes](research/usb/recovery-page.md) for prerequisites and limits.
 
-- **Download raw backup** preserves the exact native bytes, including formatting.
+Choose an applet from the dropdown (AlphaWord is selected by default), then
+select a file to see its preview and transfer controls:
+
+- **Download raw** preserves the exact native bytes, including formatting.
   It works with numbered and named files. The preview shows ASCII only and may
   display unsupported characters or formatting as replacement characters.
-- **Download text (.txt)** uses the device's text conversion and the Neo US
+- **Download text** uses the device's text conversion and the Neo US
   character map to produce UTF-8. It currently requires a document assigned to
   File 1–8. Named, unbound documents support raw backup only.
-- **Download RAM files (.zip)** saves current-profile files and public metadata
+- **Back up all files** saves current-profile files and public metadata
   from accessible applet file namespaces. Settings and passwords are omitted.
-- **Download ROM/app images (.zip)** saves installed non-System applets. Choose
-  **Load applets** to download individual images, including System separately.
+- **Back up applet images** under **More backups** saves installed non-System applets. Open
+  **Applet actions** to download an individual image, including System separately.
 
 These ZIPs are logical backups, not complete memory images. There is no bulk
 archive restore yet. Keep raw backups even when exporting text. Downloads are
@@ -52,11 +61,13 @@ checked before they are offered; after a transfer error, reconnect the device.
 
 ## Settings and experimental writes
 
-Choose **Load applets**, then **Settings** beside an applet. Export a readable
+Select an applet, expand **Applet actions**, then choose **Applet settings**.
+Export a readable
 `.ini` backup, or load one to preview proposed changes. Password values are
 excluded. Unknown preferences and action settings remain read-only.
 
-Enable **Experimental write controls** to prepare supported changes:
+Expand **Upload & file tools** and enable **Experimental write controls** to
+prepare supported changes:
 
 - Create an empty AlphaWord document or rename an existing one.
 - Assign or unassign File 1–8. A binding connects a document to a physical File

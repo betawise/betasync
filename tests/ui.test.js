@@ -100,12 +100,12 @@ test('applet UI prepares without programming, installs a new ID, and displays fu
     env.file('applet-upload','fixture.os3kapp',image());await env.click('prepare-applet');
     assert.equal(isMutating(env.fw),false);assert.equal(env.get('commit-write').disabled,false);
     await env.click('commit-write');assert.match(env.get('status').textContent,/verified by exact image readback/);
-    assert.equal(env.doc.querySelectorAll('.applet-download').length,2);assert.equal(env.get('write-review').hidden,true);
+    assert.equal(env.doc.querySelectorAll('.applet-download').length,0);assert.equal(env.get('write-review').hidden,true);
   }finally{env.close();}
 });
 
 async function openSettings(env) {
-  await env.connect();await env.click('load-applets');await env.doc.querySelectorAll('.applet-settings')[0].click();
+  await env.connect();await env.click('load-applets');env.get('applet-picker').value='0';await env.change('applet-picker');await env.doc.querySelectorAll('.applet-settings')[0].click();
 }
 const repeatInput=env=>env.doc.querySelectorAll('.setting-input').find(input=>input.attributes['data-setting-key']==='0103.4001');
 test('settings UI reads with writes disabled, omits passwords in INI, reviews and verifies preference changes',async()=>{
@@ -198,4 +198,34 @@ test('occupied key is refused locally without disconnecting or displacing its do
 });
 test('reconnect reuses a single already-authorized direct device without a redundant chooser',async()=>{
  const env=await environment({remembered:true});try{await env.connect();assert.match(env.get('status').textContent,/Connected/);assert.equal(env.device.opened,true);}finally{env.close();}
+});
+
+
+test('applet picker routes raw reads to its namespace and disables AlphaWord writes',async()=>{
+  const env=await environment();try{
+    env.fw.applets.push(image(0xa004));
+    env.fw.extraFiles=new Map([[0xa004,[{index:1,name:'Other data',tag:255,flags:4,reserve:512,data:new TextEncoder().encode('other applet bytes')}]]]);
+    await env.connect();assert.equal(env.get('applet-picker').value,String(0xa000));
+    await env.select();assert.equal(env.get('file-detail').hidden,false);
+    env.get('applet-picker').value=String(0xa004);await env.change('applet-picker');
+    assert.equal(env.get('file-detail').hidden,true);
+    await env.select();assert.equal(env.get('preview').textContent,'other applet bytes');
+    env.click('download');assert.equal(await env.downloads[0].blob.text(),'other applet bytes');
+    env.get('enable-writes').checked=true;env.change('enable-writes');
+    for(const id of ['download-text','edit-file','prepare-metadata','prepare-create','prepare-file'])assert.equal(env.get(id).disabled,true,id);
+    assert.equal(isMutating(env.fw),false);
+    env.get('applet-picker').value=String(0xa000);await env.change('applet-picker');await env.select();
+    assert.equal(env.get('preview').textContent,'before');assert.equal(env.get('edit-file').disabled,false);
+  }finally{env.close();}
+});
+test('applet without a file namespace keeps session usable and clears selected file',async()=>{
+  const env=await environment();try{
+    env.fw.missingNamespaces=new Set([0]);await env.connect();await env.select();
+    env.get('applet-picker').value='0';await env.change('applet-picker');
+    assert.equal(env.get('file-detail').hidden,true);assert.equal(env.get('download').disabled,true);
+    assert.match(env.get('files').children[0].textContent,/does not expose a file catalog/);
+    assert.equal(env.device.opened,true);
+    env.get('applet-picker').value=String(0xa000);await env.change('applet-picker');await env.select();
+    assert.equal(env.get('preview').textContent,'before');
+  }finally{env.close();}
 });

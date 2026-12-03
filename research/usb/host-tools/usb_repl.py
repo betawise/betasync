@@ -3,6 +3,7 @@
 import argparse
 import shlex
 import sys
+from usb.core import USBTimeoutError
 
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / 'neotools'))
@@ -57,16 +58,20 @@ EXPECTED = {0x00: 0x40, 0x02: 0x42, 0x07: 0x48, 0x08: 0x52,
             0x0B: 0x47, 0x16: 0x54, 0x17: 0x55, 0x18: 0x56, 0x19: 0x57}
 
 
-HELP = """CODE VALUE [HEX_BYTES] [--arg HEX16]
+HELP = """CODE VALUE [HEX_BYTES] [--arg HEX16] [--dump FILE]
   All numbers are hex, with optional 0x prefix. Payload may contain spaces.
   --arg sets header bytes 5..6 (default 0000; payload sum16 for code 02).
   02 requires VALUE to equal payload length; waits for 42, sends bytes, reads 43.
   Other payloads are sent after a valid non-error first reply.
+  17 with --dump FILE saves raw response packets to FILE (overwritten),
+  ending on a short packet or 1 second idle; includes the first response packet.
+  With --dump, a 17 payload is sent after the first packet, without header validation.
   Replies include decoded status; ACK means firmware acknowledgment, not readback.
 Examples:
   18 0                         query/enter SmallROM
   16 0                         clear segment map
   17 410000 --arg 0000          zero-length segment at flash 00410000 (no erase)
+  17 410000 --dump /tmp/bytes.bin  capture raw response bytes
   02 4 4e 71 4e 75             stage four bytes, calculate checksum
   0b 0                         program staged bytes
   17 410000 --arg 0001          map 1 KiB AND ERASE containing sector
@@ -117,8 +122,26 @@ def show(label, data, output):
     output('{} ({}): {}'.format(label, len(data), ' '.join('{:02x}'.format(b) for b in data)))
 
 
-def read_header(device, timeout, output, expected=None):
-    reply = bytes(device.read(8, timeout=timeout))
+def parse_repl_command(line):
+    tokens = shlex.split(line)
+    dump_path = None
+    if '--dump' in tokens:
+        index = tokens.index('--dump')
+        if index + 1 == len(tokens) or tokens[index + 1].startswith('--'):
+            raise ValueError('--dump needs a file name')
+        dump_path = tokens[index + 1]
+        if not dump_path:
+            raise ValueError('--dump needs a file name')
+        del tokens[index:index + 2]
+    header, payload = parse_command(shlex.join(tokens))
+    if dump_path is not None and header[0] != 0x17:
+        raise ValueError('--dump is supported only for command 17')
+    return header, payload, dump_path
+
+
+def read_header(device, timeout, output, expected=None, reply=None):
+    if reply is None:
+        reply = bytes(device.read(8, timeout=timeout))
     show('RX', reply, output)
     if len(reply) != 8 or sum(reply[:7]) & 255 != reply[7]:
         raise NeotoolsError('invalid response length/checksum; session stopped')
@@ -133,9 +156,38 @@ def read_header(device, timeout, output, expected=None):
     return reply
 
 
-def exchange(device, header, payload, timeout=30000, output=print):
+def dump_response(device, timeout, output, path, payload=b''):
+    # Keep the first read's normal command timeout; subsequent reads end on idle.
+    count = 0
+    with Path(path).open('wb') as stream:
+        try:
+            packet = bytes(device.read(8, timeout=timeout))
+            while True:
+                stream.write(packet)
+                stream.flush()
+                count += len(packet)
+                if payload:
+                    show('TX data', payload, output)
+                    device.write(payload, timeout=timeout)
+                    payload = b''
+                    packet = bytes(device.read(8, timeout=timeout))
+                    continue
+                if len(packet) != 8:
+                    break
+                try:
+                    packet = bytes(device.read(8, timeout=min(timeout, 1000)))
+                except USBTimeoutError:
+                    break
+        finally:
+            output('Saved {} response bytes to {}'.format(count, path))
+
+
+def exchange(device, header, payload, timeout=30000, output=print, dump_path=None):
     show('TX', header, output)
     device.write(header, timeout=timeout)
+    if header[0] == 0x17 and dump_path is not None:
+        dump_response(device, timeout, output, dump_path, payload)
+        return
     reply = read_header(device, timeout, output, EXPECTED.get(header[0]))
     if payload:
         if reply[0] >= 0x80 or (header[0] == 0x02 and reply[0] != 0x42):
@@ -171,11 +223,11 @@ def repl(device, timeout=30000, input_fn=input, output=print):
             output(HELP)
             continue
         try:
-            header, payload = parse_command(line)
+            header, payload, dump_path = parse_repl_command(line)
         except ValueError as exc:
             output('Input error: ' + str(exc))
             continue
-        exchange(device, header, payload, timeout, output)
+        exchange(device, header, payload, timeout, output, dump_path=dump_path)
 
 
 def main(argv=None):
