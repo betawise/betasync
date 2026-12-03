@@ -1,0 +1,4135 @@
+{
+  "variant": "as3000",
+  "main_sha256": "732dca63399d883071ce41cc07ad352fa19c506b7b8c307ace16d5c53e6f8708",
+  "small_sha256": "479adbe2f873da053046a749f95d2c86eeada23df442237a613b09e9780fd874",
+  "applets": [
+    {
+      "name": "DebugTool",
+      "entry": 4227660,
+      "sha256": "9eeef362d5001cb0b81829c657dab027c4a1cf490694120cf7bb922cc03ce74b"
+    },
+    {
+      "name": "MicroPython",
+      "entry": 4262416,
+      "sha256": "55dcdb003e1ed1d98a0460ea35d4f29d2c03aef9fd660ebf4a1c46f48cd946d8"
+    },
+    {
+      "name": "AlphaWordPlus",
+      "entry": 4459680,
+      "sha256": "22fc6a9b7ab96b332965074d81e88a61574c82bd118cd0a5122ff17eda348515"
+    }
+  ],
+  "scope": "SmallROM warm continuation through early USB clear; guest T off; exact installed applets",
+  "connection": "local PDIUSBD11 attach/reset",
+  "policy_status": "candidate from full-speed host audit; filtered guest-T execution not yet validated",
+  "unknown_call_policy": "trace into; absence from the observed must-enter list is not proof of safety",
+  "must_trace_into": [
+    {
+      "call_pc": "0x00400ACC",
+      "target": "0x00400BD8",
+      "return_pc": "0x00400AD0",
+      "observed_calls": 1,
+      "observed_returns": 0,
+      "classification": "unsafe",
+      "reasons": [
+        "absolute SP reset at 004C007A to 0003FFF0"
+      ]
+    },
+    {
+      "call_pc": "0x00400BD8",
+      "target": "0x004FFF98",
+      "return_pc": "0x00400BDE",
+      "observed_calls": 1,
+      "observed_returns": 0,
+      "classification": "unsafe",
+      "reasons": [
+        "absolute SP reset at 004C007A to 0003FFF0"
+      ]
+    },
+    {
+      "call_pc": "0x004C7464",
+      "target": "0x004C0068",
+      "return_pc": "0x004C746A",
+      "observed_calls": 1,
+      "observed_returns": 0,
+      "classification": "unsafe",
+      "reasons": [
+        "absolute SP reset at 004C0068 to 0003FFF0"
+      ]
+    },
+    {
+      "call_pc": "0x004C7E28",
+      "target": "0x004C7E62",
+      "return_pc": "0x004C7E2A",
+      "observed_calls": 305,
+      "observed_returns": 304,
+      "classification": "target_ancestor_open_at_cutoff",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7F00",
+      "target": "0x004CC4BE",
+      "return_pc": "0x004C7F06",
+      "observed_calls": 1,
+      "observed_returns": 0,
+      "classification": "target_ancestor_open_at_cutoff",
+      "reasons": []
+    }
+  ],
+  "must_trace_into_targets": [
+    "0x00400BD8",
+    "0x004C0068",
+    "0x004C7E62",
+    "0x004CC4BE",
+    "0x004FFF98"
+  ],
+  "not_safe_to_step_over": [
+    {
+      "call_pc": "0x00400ACC",
+      "target": "0x00400BD8",
+      "return_pc": "0x00400AD0",
+      "observed_calls": 1,
+      "observed_returns": 0,
+      "classification": "unsafe",
+      "reasons": [
+        "absolute SP reset at 004C007A to 0003FFF0"
+      ]
+    },
+    {
+      "call_pc": "0x00400BD8",
+      "target": "0x004FFF98",
+      "return_pc": "0x00400BDE",
+      "observed_calls": 1,
+      "observed_returns": 0,
+      "classification": "unsafe",
+      "reasons": [
+        "absolute SP reset at 004C007A to 0003FFF0"
+      ]
+    },
+    {
+      "call_pc": "0x004C7464",
+      "target": "0x004C0068",
+      "return_pc": "0x004C746A",
+      "observed_calls": 1,
+      "observed_returns": 0,
+      "classification": "unsafe",
+      "reasons": [
+        "absolute SP reset at 004C0068 to 0003FFF0"
+      ]
+    }
+  ],
+  "observed_safe_to_step_over": [
+    {
+      "call_pc": "0x004005A8",
+      "target": "0x004005DA",
+      "return_pc": "0x004005AA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400662",
+      "target": "0x00400730",
+      "return_pc": "0x00400666",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400668",
+      "target": "0x00400730",
+      "return_pc": "0x0040066C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400676",
+      "target": "0x0040067C",
+      "return_pc": "0x00400678",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400690",
+      "target": "0x0040088C",
+      "return_pc": "0x00400694",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004006A2",
+      "target": "0x0040088C",
+      "return_pc": "0x004006A6",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004006FA",
+      "target": "0x0040088C",
+      "return_pc": "0x004006FE",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0040074C",
+      "target": "0x0040084E",
+      "return_pc": "0x0040074E",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400752",
+      "target": "0x00400A50",
+      "return_pc": "0x00400756",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400764",
+      "target": "0x0040084E",
+      "return_pc": "0x00400766",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400770",
+      "target": "0x00400A70",
+      "return_pc": "0x00400772",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400780",
+      "target": "0x0040084E",
+      "return_pc": "0x00400782",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400786",
+      "target": "0x00400A70",
+      "return_pc": "0x00400788",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400796",
+      "target": "0x0040084E",
+      "return_pc": "0x00400798",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0040079C",
+      "target": "0x00400A70",
+      "return_pc": "0x0040079E",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004007B0",
+      "target": "0x0040084E",
+      "return_pc": "0x004007B2",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004007B6",
+      "target": "0x00400A70",
+      "return_pc": "0x004007B8",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004007C6",
+      "target": "0x0040084E",
+      "return_pc": "0x004007C8",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004007CC",
+      "target": "0x00400A70",
+      "return_pc": "0x004007CE",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004007E6",
+      "target": "0x0040088C",
+      "return_pc": "0x004007E8",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004007EC",
+      "target": "0x00400A70",
+      "return_pc": "0x004007EE",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400800",
+      "target": "0x0040088C",
+      "return_pc": "0x00400802",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0040080A",
+      "target": "0x00400A70",
+      "return_pc": "0x0040080C",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0040081E",
+      "target": "0x0040088C",
+      "return_pc": "0x00400820",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400824",
+      "target": "0x00400A50",
+      "return_pc": "0x00400828",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0040083A",
+      "target": "0x0040088C",
+      "return_pc": "0x0040083C",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400840",
+      "target": "0x00400A50",
+      "return_pc": "0x00400844",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0040089E",
+      "target": "0x00400918",
+      "return_pc": "0x004008A0",
+      "observed_calls": 142,
+      "observed_returns": 142,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400A76",
+      "target": "0x00400A84",
+      "return_pc": "0x00400A78",
+      "observed_calls": 68,
+      "observed_returns": 68,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400A92",
+      "target": "0x00400644",
+      "return_pc": "0x00400A98",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400A9A",
+      "target": "0x00400552",
+      "return_pc": "0x00400AA0",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400AA0",
+      "target": "0x00400B12",
+      "return_pc": "0x00400AA2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400ABA",
+      "target": "0x00400AD2",
+      "return_pc": "0x00400ABC",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400B02",
+      "target": "0x004FFFA2",
+      "return_pc": "0x00400B08",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00400B16",
+      "target": "0x00400596",
+      "return_pc": "0x00400B1C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004082A4",
+      "target": "0x004082D4",
+      "return_pc": "0x004082A6",
+      "observed_calls": 109,
+      "observed_returns": 109,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00408946",
+      "target": "0x00408F74",
+      "return_pc": "0x00408948",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00408F4E",
+      "target": "0x00409284",
+      "return_pc": "0x00408F50",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00408F8E",
+      "target": "0x0040940E",
+      "return_pc": "0x00408F90",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004092BE",
+      "target": "0x00409872",
+      "return_pc": "0x004092C0",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004092D0",
+      "target": "0x00409872",
+      "return_pc": "0x004092D2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004092EE",
+      "target": "0x00409872",
+      "return_pc": "0x004092F0",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00410A68",
+      "target": "0x00410A98",
+      "return_pc": "0x00410A6A",
+      "observed_calls": 1313,
+      "observed_returns": 1313,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00410A82",
+      "target": "0x00410A98",
+      "return_pc": "0x00410A84",
+      "observed_calls": 2151,
+      "observed_returns": 2151,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004119DE",
+      "target": "0x00411F34",
+      "return_pc": "0x004119E0",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004119F0",
+      "target": "0x00411F34",
+      "return_pc": "0x004119F2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00411A0E",
+      "target": "0x00411F34",
+      "return_pc": "0x00411A10",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00411F8A",
+      "target": "0x004119A4",
+      "return_pc": "0x00411F8C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004412D2",
+      "target": "0x00452FA0",
+      "return_pc": "0x004412D6",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004412E8",
+      "target": "0x00452F74",
+      "return_pc": "0x004412EC",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00441344",
+      "target": "0x00452F72",
+      "return_pc": "0x00441348",
+      "observed_calls": 8,
+      "observed_returns": 8,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00441460",
+      "target": "0x0044DBFE",
+      "return_pc": "0x00441464",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0044146A",
+      "target": "0x00446714",
+      "return_pc": "0x0044146E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00441482",
+      "target": "0x00452FA0",
+      "return_pc": "0x00441486",
+      "observed_calls": 9,
+      "observed_returns": 9,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0044149C",
+      "target": "0x00452F74",
+      "return_pc": "0x004414A0",
+      "observed_calls": 9,
+      "observed_returns": 9,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004414BA",
+      "target": "0x00452F60",
+      "return_pc": "0x004414BE",
+      "observed_calls": 8,
+      "observed_returns": 8,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004415AE",
+      "target": "0x0044332C",
+      "return_pc": "0x004415B2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004415D2",
+      "target": "0x00443452",
+      "return_pc": "0x004415D6",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004415EA",
+      "target": "0x00452F50",
+      "return_pc": "0x004415EE",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00441650",
+      "target": "0x00452FD4",
+      "return_pc": "0x00441654",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0044165E",
+      "target": "0x00443586",
+      "return_pc": "0x00441662",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00442962",
+      "target": "0x00452FB2",
+      "return_pc": "0x00442966",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00442994",
+      "target": "0x00452FB8",
+      "return_pc": "0x00442998",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00442AD8",
+      "target": "0x00453016",
+      "return_pc": "0x00442ADC",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00442BFC",
+      "target": "0x00452F64",
+      "return_pc": "0x00442C00",
+      "observed_calls": 8,
+      "observed_returns": 8,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00442C10",
+      "target": "0x00452FA0",
+      "return_pc": "0x00442C14",
+      "observed_calls": 9,
+      "observed_returns": 9,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00442C2A",
+      "target": "0x00452F74",
+      "return_pc": "0x00442C2E",
+      "observed_calls": 9,
+      "observed_returns": 9,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00442C58",
+      "target": "0x00452FA2",
+      "return_pc": "0x00442C5C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00442E7A",
+      "target": "0x00452F64",
+      "return_pc": "0x00442E7E",
+      "observed_calls": 8,
+      "observed_returns": 8,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00442EC2",
+      "target": "0x00452FD6",
+      "return_pc": "0x00442EC6",
+      "observed_calls": 305,
+      "observed_returns": 305,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00443338",
+      "target": "0x00452F9A",
+      "return_pc": "0x0044333C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0044347A",
+      "target": "0x004466EE",
+      "return_pc": "0x0044347E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0044348C",
+      "target": "0x00453022",
+      "return_pc": "0x00443490",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00443496",
+      "target": "0x00452E8A",
+      "return_pc": "0x0044349A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004434AA",
+      "target": "0x00452F6E",
+      "return_pc": "0x004434AE",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004434BE",
+      "target": "0x0045302A",
+      "return_pc": "0x004434C2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00443528",
+      "target": "0x00452F6E",
+      "return_pc": "0x0044352C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0044353C",
+      "target": "0x004466EE",
+      "return_pc": "0x00443540",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0044354A",
+      "target": "0x0045301C",
+      "return_pc": "0x0044354E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0044356C",
+      "target": "0x00452EEA",
+      "return_pc": "0x00443570",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x00446720",
+      "target": "0x00452F94",
+      "return_pc": "0x00446724",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0044DC04",
+      "target": "0x0044AC52",
+      "return_pc": "0x0044DC08",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0044DC0E",
+      "target": "0x00449A9A",
+      "return_pc": "0x0044DC12",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x0044DC18",
+      "target": "0x0044C2F0",
+      "return_pc": "0x0044DC1C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C015E",
+      "target": "0x004C29EA",
+      "return_pc": "0x004C0162",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C3470",
+      "target": "0x004CFBA6",
+      "return_pc": "0x004C3476",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C4D78",
+      "target": "0x004C345A",
+      "return_pc": "0x004C4D7E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C73CA",
+      "target": "0x004CD010",
+      "return_pc": "0x004C73D0",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C73D0",
+      "target": "0x004CF55C",
+      "return_pc": "0x004C73D6",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C73D6",
+      "target": "0x004CD39E",
+      "return_pc": "0x004C73DC",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C73DC",
+      "target": "0x004D0A3E",
+      "return_pc": "0x004C73E2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C73E2",
+      "target": "0x004CDE1E",
+      "return_pc": "0x004C73E8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C73E8",
+      "target": "0x004CFDB2",
+      "return_pc": "0x004C73EE",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C73EE",
+      "target": "0x004CEA94",
+      "return_pc": "0x004C73F4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C73FA",
+      "target": "0x004D0AB2",
+      "return_pc": "0x004C7400",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7418",
+      "target": "0x004D069A",
+      "return_pc": "0x004C741E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C741E",
+      "target": "0x004D1C1C",
+      "return_pc": "0x004C7424",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7424",
+      "target": "0x004CDE62",
+      "return_pc": "0x004C742A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C742A",
+      "target": "0x004D12EE",
+      "return_pc": "0x004C7430",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7430",
+      "target": "0x004CA376",
+      "return_pc": "0x004C7436",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7436",
+      "target": "0x004C5B38",
+      "return_pc": "0x004C743C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C743C",
+      "target": "0x004E3EFA",
+      "return_pc": "0x004C7442",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7442",
+      "target": "0x004E068C",
+      "return_pc": "0x004C7448",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7448",
+      "target": "0x004E0FAC",
+      "return_pc": "0x004C744E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C744E",
+      "target": "0x004DF9EE",
+      "return_pc": "0x004C7454",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7454",
+      "target": "0x004DF63E",
+      "return_pc": "0x004C745A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C745A",
+      "target": "0x004C7470",
+      "return_pc": "0x004C745C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7460",
+      "target": "0x004C8824",
+      "return_pc": "0x004C7464",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C74EC",
+      "target": "0x004DDBA6",
+      "return_pc": "0x004C74F2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7502",
+      "target": "0x004E1D12",
+      "return_pc": "0x004C7508",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7664",
+      "target": "0x004CE9C8",
+      "return_pc": "0x004C766A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C76EC",
+      "target": "0x004CF6B6",
+      "return_pc": "0x004C76F2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C76FA",
+      "target": "0x004CD55E",
+      "return_pc": "0x004C7700",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C770C",
+      "target": "0x004CD826",
+      "return_pc": "0x004C7712",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C774A",
+      "target": "0x004CF0FE",
+      "return_pc": "0x004C7750",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7758",
+      "target": "0x004DD43A",
+      "return_pc": "0x004C775E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7762",
+      "target": "0x004CD4B0",
+      "return_pc": "0x004C7768",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7826",
+      "target": "0x004CD826",
+      "return_pc": "0x004C782C",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7830",
+      "target": "0x004CF0FE",
+      "return_pc": "0x004C7836",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C783A",
+      "target": "0x004CD4B0",
+      "return_pc": "0x004C7840",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C784C",
+      "target": "0x004CD826",
+      "return_pc": "0x004C7852",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C785E",
+      "target": "0x004CD4B0",
+      "return_pc": "0x004C7864",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C78A4",
+      "target": "0x004C008C",
+      "return_pc": "0x004C78AA",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C78B6",
+      "target": "0x0040824C",
+      "return_pc": "0x004C78B8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C78B6",
+      "target": "0x00410A10",
+      "return_pc": "0x004C78B8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C78B6",
+      "target": "0x00440CA0",
+      "return_pc": "0x004C78B8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C78B6",
+      "target": "0x004C0098",
+      "return_pc": "0x004C78B8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C78CA",
+      "target": "0x004D43C4",
+      "return_pc": "0x004C78D0",
+      "observed_calls": 3,
+      "observed_returns": 3,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C78F0",
+      "target": "0x004D44AA",
+      "return_pc": "0x004C78F6",
+      "observed_calls": 18,
+      "observed_returns": 18,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C791E",
+      "target": "0x00440CA0",
+      "return_pc": "0x004C7920",
+      "observed_calls": 15,
+      "observed_returns": 15,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7926",
+      "target": "0x004E1C48",
+      "return_pc": "0x004C792C",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7938",
+      "target": "0x004CD61A",
+      "return_pc": "0x004C793E",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C794A",
+      "target": "0x004CD61A",
+      "return_pc": "0x004C7950",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7984",
+      "target": "0x004CF6B6",
+      "return_pc": "0x004C798A",
+      "observed_calls": 34663,
+      "observed_returns": 34663,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C798E",
+      "target": "0x004CF6B6",
+      "return_pc": "0x004C7994",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7998",
+      "target": "0x004CD55E",
+      "return_pc": "0x004C799E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C79AA",
+      "target": "0x004CD826",
+      "return_pc": "0x004C79B0",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C79CE",
+      "target": "0x004CF0FE",
+      "return_pc": "0x004C79D4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C79DC",
+      "target": "0x004DD43A",
+      "return_pc": "0x004C79E2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C79E6",
+      "target": "0x004CD4B0",
+      "return_pc": "0x004C79EC",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C79F2",
+      "target": "0x004E0E5E",
+      "return_pc": "0x004C79F8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7B64",
+      "target": "0x004CF6B6",
+      "return_pc": "0x004C7B6A",
+      "observed_calls": 25909,
+      "observed_returns": 25909,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7BE4",
+      "target": "0x004DF664",
+      "return_pc": "0x004C7BEA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7C34",
+      "target": "0x004CAE0C",
+      "return_pc": "0x004C7C3A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7C42",
+      "target": "0x004CAAD0",
+      "return_pc": "0x004C7C48",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7C80",
+      "target": "0x004C008C",
+      "return_pc": "0x004C7C86",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7CE6",
+      "target": "0x00440CA0",
+      "return_pc": "0x004C7CE8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7DE0",
+      "target": "0x004CE082",
+      "return_pc": "0x004C7DE6",
+      "observed_calls": 305,
+      "observed_returns": 305,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7E2A",
+      "target": "0x004D1962",
+      "return_pc": "0x004C7E30",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7E3A",
+      "target": "0x004CE472",
+      "return_pc": "0x004C7E40",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7E50",
+      "target": "0x00440CA0",
+      "return_pc": "0x004C7E52",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7E68",
+      "target": "0x004D075E",
+      "return_pc": "0x004C7E6E",
+      "observed_calls": 305,
+      "observed_returns": 305,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7E8C",
+      "target": "0x004CDD1E",
+      "return_pc": "0x004C7E92",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7E94",
+      "target": "0x004CE02E",
+      "return_pc": "0x004C7E9A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7E9C",
+      "target": "0x004CDFEC",
+      "return_pc": "0x004C7EA2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7EA4",
+      "target": "0x004CDF94",
+      "return_pc": "0x004C7EAA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7EAE",
+      "target": "0x004CE05E",
+      "return_pc": "0x004C7EB4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7EB6",
+      "target": "0x004D1720",
+      "return_pc": "0x004C7EBC",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C7EBE",
+      "target": "0x004D1732",
+      "return_pc": "0x004C7EC4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C885C",
+      "target": "0x004DF664",
+      "return_pc": "0x004C8862",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C8880",
+      "target": "0x004CD55E",
+      "return_pc": "0x004C8886",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C88CE",
+      "target": "0x004DD412",
+      "return_pc": "0x004C88D4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C88E4",
+      "target": "0x004CD826",
+      "return_pc": "0x004C88EA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C890E",
+      "target": "0x004DD412",
+      "return_pc": "0x004C8914",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C89C4",
+      "target": "0x004CD826",
+      "return_pc": "0x004C89CA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C89CE",
+      "target": "0x004CF0FE",
+      "return_pc": "0x004C89D0",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C89D4",
+      "target": "0x004CD4B0",
+      "return_pc": "0x004C89DA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004C89DE",
+      "target": "0x004D1A32",
+      "return_pc": "0x004C89E4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CBDE6",
+      "target": "0x00440CA0",
+      "return_pc": "0x004CBDE8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CC4DE",
+      "target": "0x004CD55E",
+      "return_pc": "0x004CC4E4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CC4E8",
+      "target": "0x004CF0FE",
+      "return_pc": "0x004CC4EE",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CC4F2",
+      "target": "0x004CD4B0",
+      "return_pc": "0x004CC4F8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CC500",
+      "target": "0x004CAE14",
+      "return_pc": "0x004CC506",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD0DE",
+      "target": "0x004CD058",
+      "return_pc": "0x004CD0E2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD0E8",
+      "target": "0x004D12C4",
+      "return_pc": "0x004CD0EE",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD11C",
+      "target": "0x004D12CC",
+      "return_pc": "0x004CD122",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD13C",
+      "target": "0x004CD058",
+      "return_pc": "0x004CD140",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD146",
+      "target": "0x004D12C4",
+      "return_pc": "0x004CD14C",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD17C",
+      "target": "0x004D12CC",
+      "return_pc": "0x004CD182",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD1D4",
+      "target": "0x004D12C4",
+      "return_pc": "0x004CD1DA",
+      "observed_calls": 611,
+      "observed_returns": 611,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD1F2",
+      "target": "0x004D12CC",
+      "return_pc": "0x004CD1F8",
+      "observed_calls": 611,
+      "observed_returns": 611,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD24A",
+      "target": "0x004D12C4",
+      "return_pc": "0x004CD250",
+      "observed_calls": 307,
+      "observed_returns": 307,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD27E",
+      "target": "0x004D12CC",
+      "return_pc": "0x004CD284",
+      "observed_calls": 307,
+      "observed_returns": 307,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD35E",
+      "target": "0x004D0A26",
+      "return_pc": "0x004CD360",
+      "observed_calls": 305,
+      "observed_returns": 305,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD396",
+      "target": "0x004CF7F2",
+      "return_pc": "0x004CD398",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD3DE",
+      "target": "0x004CD6FA",
+      "return_pc": "0x004CD3E2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD3E4",
+      "target": "0x004CD6FA",
+      "return_pc": "0x004CD3E8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD3F4",
+      "target": "0x004CD826",
+      "return_pc": "0x004CD3F8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD3FC",
+      "target": "0x004CF112",
+      "return_pc": "0x004CD402",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD45A",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CD45E",
+      "observed_calls": 615,
+      "observed_returns": 615,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD4BE",
+      "target": "0x004CD406",
+      "return_pc": "0x004CD4C2",
+      "observed_calls": 246,
+      "observed_returns": 246,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD53E",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CD542",
+      "observed_calls": 364,
+      "observed_returns": 364,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD558",
+      "target": "0x004CD510",
+      "return_pc": "0x004CD55A",
+      "observed_calls": 182,
+      "observed_returns": 182,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD58C",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CD590",
+      "observed_calls": 6,
+      "observed_returns": 6,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD5A0",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CD5A4",
+      "observed_calls": 6,
+      "observed_returns": 6,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD5B2",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CD5B6",
+      "observed_calls": 6,
+      "observed_returns": 6,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD632",
+      "target": "0x004CD826",
+      "return_pc": "0x004CD636",
+      "observed_calls": 8,
+      "observed_returns": 8,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD640",
+      "target": "0x004CD406",
+      "return_pc": "0x004CD644",
+      "observed_calls": 320,
+      "observed_returns": 320,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD716",
+      "target": "0x004CD8B4",
+      "return_pc": "0x004CD718",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD71C",
+      "target": "0x004CF66C",
+      "return_pc": "0x004CD722",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD730",
+      "target": "0x004CD8B4",
+      "return_pc": "0x004CD732",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD73C",
+      "target": "0x004CF64A",
+      "return_pc": "0x004CD73E",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD74C",
+      "target": "0x004CD8B4",
+      "return_pc": "0x004CD74E",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD752",
+      "target": "0x004CF64A",
+      "return_pc": "0x004CD754",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD762",
+      "target": "0x004CD8B4",
+      "return_pc": "0x004CD764",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD768",
+      "target": "0x004CF64A",
+      "return_pc": "0x004CD76A",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD77C",
+      "target": "0x004CD8B4",
+      "return_pc": "0x004CD77E",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD782",
+      "target": "0x004CF64A",
+      "return_pc": "0x004CD784",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD792",
+      "target": "0x004CD8B4",
+      "return_pc": "0x004CD794",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD798",
+      "target": "0x004CF64A",
+      "return_pc": "0x004CD79A",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD7B2",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CD7B4",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD7B8",
+      "target": "0x004CF64A",
+      "return_pc": "0x004CD7BA",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD7D4",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CD7D6",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD7DE",
+      "target": "0x004CF64A",
+      "return_pc": "0x004CD7E0",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD7F2",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CD7F4",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD7F8",
+      "target": "0x004CF66C",
+      "return_pc": "0x004CD7FE",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD810",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CD812",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD816",
+      "target": "0x004CF66C",
+      "return_pc": "0x004CD81C",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD82E",
+      "target": "0x004CD554",
+      "return_pc": "0x004CD832",
+      "observed_calls": 182,
+      "observed_returns": 182,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD88C",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CD88E",
+      "observed_calls": 182,
+      "observed_returns": 182,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD8A6",
+      "target": "0x004CD510",
+      "return_pc": "0x004CD8AA",
+      "observed_calls": 182,
+      "observed_returns": 182,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD904",
+      "target": "0x004CD97E",
+      "return_pc": "0x004CD906",
+      "observed_calls": 2430,
+      "observed_returns": 2430,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CD9EC",
+      "target": "0x004CD826",
+      "return_pc": "0x004CD9F0",
+      "observed_calls": 160,
+      "observed_returns": 160,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CDA18",
+      "target": "0x004CD97E",
+      "return_pc": "0x004CDA1C",
+      "observed_calls": 320,
+      "observed_returns": 320,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CDAAA",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CDAAC",
+      "observed_calls": 16,
+      "observed_returns": 16,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CDAC8",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CDACA",
+      "observed_calls": 128,
+      "observed_returns": 128,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CDAEE",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CDAF0",
+      "observed_calls": 16,
+      "observed_returns": 16,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CDB0A",
+      "target": "0x004CD8F2",
+      "return_pc": "0x004CDB0C",
+      "observed_calls": 128,
+      "observed_returns": 128,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CDD56",
+      "target": "0x004CD9D4",
+      "return_pc": "0x004CDD5A",
+      "observed_calls": 160,
+      "observed_returns": 160,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CDEEE",
+      "target": "0x004CD12E",
+      "return_pc": "0x004CDEF4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CE472",
+      "target": "0x004CE47A",
+      "return_pc": "0x004CE474",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CE47E",
+      "target": "0x004CE4FC",
+      "return_pc": "0x004CE480",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CE480",
+      "target": "0x004CE88A",
+      "return_pc": "0x004CE484",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CE4A8",
+      "target": "0x004CE58C",
+      "return_pc": "0x004CE4AC",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CE4C2",
+      "target": "0x004CE3F0",
+      "return_pc": "0x004CE4C6",
+      "observed_calls": 4560,
+      "observed_returns": 4560,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CE4E6",
+      "target": "0x004CE78E",
+      "return_pc": "0x004CE4EA",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CE4EA",
+      "target": "0x004D1572",
+      "return_pc": "0x004CE4F0",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CE50E",
+      "target": "0x004CE91C",
+      "return_pc": "0x004CE512",
+      "observed_calls": 4560,
+      "observed_returns": 4560,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CE79C",
+      "target": "0x004CE154",
+      "return_pc": "0x004CE7A0",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CE96C",
+      "target": "0x004CD18E",
+      "return_pc": "0x004CE972",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CE9DA",
+      "target": "0x004CE91C",
+      "return_pc": "0x004CE9DE",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CEA94",
+      "target": "0x004CF112",
+      "return_pc": "0x004CEA98",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CEAC6",
+      "target": "0x004CF0FE",
+      "return_pc": "0x004CEACA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CEACE",
+      "target": "0x004DDBEA",
+      "return_pc": "0x004CEAD4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF122",
+      "target": "0x004CDA82",
+      "return_pc": "0x004CF124",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF12E",
+      "target": "0x004CDA82",
+      "return_pc": "0x004CF130",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF13A",
+      "target": "0x004CDA82",
+      "return_pc": "0x004CF13C",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF146",
+      "target": "0x004CDA82",
+      "return_pc": "0x004CF148",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF152",
+      "target": "0x004CDA82",
+      "return_pc": "0x004CF154",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF15E",
+      "target": "0x004CDA82",
+      "return_pc": "0x004CF160",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF16A",
+      "target": "0x004CDA82",
+      "return_pc": "0x004CF16C",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF176",
+      "target": "0x004CDA82",
+      "return_pc": "0x004CF178",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF576",
+      "target": "0x004CD12E",
+      "return_pc": "0x004CF57C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF598",
+      "target": "0x004CD18E",
+      "return_pc": "0x004CF59E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF650",
+      "target": "0x004CF660",
+      "return_pc": "0x004CF652",
+      "observed_calls": 68,
+      "observed_returns": 68,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF6A0",
+      "target": "0x004CF9B2",
+      "return_pc": "0x004CF6A4",
+      "observed_calls": 7,
+      "observed_returns": 7,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF6A8",
+      "target": "0x004CF9B2",
+      "return_pc": "0x004CF6AC",
+      "observed_calls": 30622,
+      "observed_returns": 30622,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF732",
+      "target": "0x004DE69E",
+      "return_pc": "0x004CF738",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF75A",
+      "target": "0x004DF61A",
+      "return_pc": "0x004CF760",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF76A",
+      "target": "0x004DE69E",
+      "return_pc": "0x004CF770",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF774",
+      "target": "0x004DF61A",
+      "return_pc": "0x004CF77A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF782",
+      "target": "0x004DE69E",
+      "return_pc": "0x004CF788",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF7AE",
+      "target": "0x004CD18E",
+      "return_pc": "0x004CF7B4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF7E4",
+      "target": "0x004CD200",
+      "return_pc": "0x004CF7EA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF9D4",
+      "target": "0x004D12C4",
+      "return_pc": "0x004CF9DA",
+      "observed_calls": 30629,
+      "observed_returns": 30629,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF9F0",
+      "target": "0x004D12CC",
+      "return_pc": "0x004CF9F6",
+      "observed_calls": 30629,
+      "observed_returns": 30629,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CF9FC",
+      "target": "0x004DE69E",
+      "return_pc": "0x004CFA02",
+      "observed_calls": 30629,
+      "observed_returns": 30629,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CFA2A",
+      "target": "0x004D12C4",
+      "return_pc": "0x004CFA30",
+      "observed_calls": 601,
+      "observed_returns": 601,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CFA46",
+      "target": "0x004D12CC",
+      "return_pc": "0x004CFA4C",
+      "observed_calls": 601,
+      "observed_returns": 601,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CFABE",
+      "target": "0x004D12C4",
+      "return_pc": "0x004CFAC4",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CFB96",
+      "target": "0x004D12CC",
+      "return_pc": "0x004CFB9C",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CFBDE",
+      "target": "0x004D12C4",
+      "return_pc": "0x004CFBE4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CFC16",
+      "target": "0x004D12CC",
+      "return_pc": "0x004CFC1C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CFDB2",
+      "target": "0x004CFDB6",
+      "return_pc": "0x004CFDB4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CFDBA",
+      "target": "0x004D12C4",
+      "return_pc": "0x004CFDC0",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CFDE4",
+      "target": "0x004CD200",
+      "return_pc": "0x004CFDEA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CFE86",
+      "target": "0x004CD0D0",
+      "return_pc": "0x004CFE8C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004CFE92",
+      "target": "0x004D12CC",
+      "return_pc": "0x004CFE98",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D06C8",
+      "target": "0x004D088C",
+      "return_pc": "0x004D06CC",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D071A",
+      "target": "0x004CD12E",
+      "return_pc": "0x004D0720",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D0748",
+      "target": "0x004CD18E",
+      "return_pc": "0x004D074E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D0752",
+      "target": "0x004D102C",
+      "return_pc": "0x004D0756",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D0780",
+      "target": "0x004D0912",
+      "return_pc": "0x004D0784",
+      "observed_calls": 10,
+      "observed_returns": 10,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D07B4",
+      "target": "0x004CFA08",
+      "return_pc": "0x004D07BA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D07CA",
+      "target": "0x004CFA08",
+      "return_pc": "0x004D07D0",
+      "observed_calls": 296,
+      "observed_returns": 296,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D07EC",
+      "target": "0x004CFA56",
+      "return_pc": "0x004D07F2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D0A2C",
+      "target": "0x004CD200",
+      "return_pc": "0x004D0A32",
+      "observed_calls": 305,
+      "observed_returns": 305,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D0AC4",
+      "target": "0x004CE9C8",
+      "return_pc": "0x004D0AC6",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D103E",
+      "target": "0x004DDBEA",
+      "return_pc": "0x004D1044",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D12FC",
+      "target": "0x004CD12E",
+      "return_pc": "0x004D1302",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D134E",
+      "target": "0x004D166A",
+      "return_pc": "0x004D1352",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D1382",
+      "target": "0x004D075E",
+      "return_pc": "0x004D1388",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D1576",
+      "target": "0x004CE082",
+      "return_pc": "0x004D157C",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D1582",
+      "target": "0x004E3FB0",
+      "return_pc": "0x004D1588",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D15C2",
+      "target": "0x004D12C4",
+      "return_pc": "0x004D15C8",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D15D0",
+      "target": "0x004CE536",
+      "return_pc": "0x004D15D6",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D1636",
+      "target": "0x004CE962",
+      "return_pc": "0x004D163C",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D164E",
+      "target": "0x004CD18E",
+      "return_pc": "0x004D1654",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D1656",
+      "target": "0x004D12A2",
+      "return_pc": "0x004D165C",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D165C",
+      "target": "0x004CFA08",
+      "return_pc": "0x004D1662",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D167C",
+      "target": "0x004D1688",
+      "return_pc": "0x004D167E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D1680",
+      "target": "0x004CF7E0",
+      "return_pc": "0x004D1686",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D168C",
+      "target": "0x004CF6B6",
+      "return_pc": "0x004D1692",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D16A8",
+      "target": "0x004CF722",
+      "return_pc": "0x004D16AE",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D1746",
+      "target": "0x004D166A",
+      "return_pc": "0x004D174A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D196A",
+      "target": "0x004D2036",
+      "return_pc": "0x004D1970",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D1A3E",
+      "target": "0x004D1E2C",
+      "return_pc": "0x004D1A44",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D1A54",
+      "target": "0x004CF66C",
+      "return_pc": "0x004D1A5A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D2044",
+      "target": "0x004CF6B6",
+      "return_pc": "0x004D204A",
+      "observed_calls": 304,
+      "observed_returns": 304,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D456C",
+      "target": "0x004DDBA6",
+      "return_pc": "0x004D4572",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D45BE",
+      "target": "0x004E1C48",
+      "return_pc": "0x004D45C4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D45D2",
+      "target": "0x004D9EA8",
+      "return_pc": "0x004D45D8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D476C",
+      "target": "0x004E1B18",
+      "return_pc": "0x004D4772",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D47C2",
+      "target": "0x004CBD7E",
+      "return_pc": "0x004D47C8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D482A",
+      "target": "0x004D6A44",
+      "return_pc": "0x004D4830",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D4854",
+      "target": "0x004E17E0",
+      "return_pc": "0x004D485A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D495A",
+      "target": "0x004E1C50",
+      "return_pc": "0x004D4960",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D4E80",
+      "target": "0x004E16A2",
+      "return_pc": "0x004D4E86",
+      "observed_calls": 305,
+      "observed_returns": 305,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D53F4",
+      "target": "0x004D62C4",
+      "return_pc": "0x004D53FA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D62DE",
+      "target": "0x004E1ABE",
+      "return_pc": "0x004D62E4",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D6300",
+      "target": "0x004E17E0",
+      "return_pc": "0x004D6306",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D633A",
+      "target": "0x004CD55E",
+      "return_pc": "0x004D6340",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D6808",
+      "target": "0x004D68A4",
+      "return_pc": "0x004D680C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D687A",
+      "target": "0x004CD826",
+      "return_pc": "0x004D6880",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D68BC",
+      "target": "0x004CE04E",
+      "return_pc": "0x004D68C2",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D69EE",
+      "target": "0x004CDF5E",
+      "return_pc": "0x004D69F0",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D6A76",
+      "target": "0x004E1ABE",
+      "return_pc": "0x004D6A7C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D6A86",
+      "target": "0x004E17E0",
+      "return_pc": "0x004D6A8C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D6B66",
+      "target": "0x004D6F1C",
+      "return_pc": "0x004D6B6A",
+      "observed_calls": 512,
+      "observed_returns": 512,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D6BC6",
+      "target": "0x004D6F1C",
+      "return_pc": "0x004D6BCA",
+      "observed_calls": 512,
+      "observed_returns": 512,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D6E04",
+      "target": "0x004E17E0",
+      "return_pc": "0x004D6E0A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D6EEA",
+      "target": "0x004E1160",
+      "return_pc": "0x004D6EF0",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D6F0C",
+      "target": "0x004D6FF4",
+      "return_pc": "0x004D6F10",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D7034",
+      "target": "0x004E1ABE",
+      "return_pc": "0x004D703A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D7044",
+      "target": "0x004E17E0",
+      "return_pc": "0x004D704A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D77A4",
+      "target": "0x004D7820",
+      "return_pc": "0x004D77A6",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D9ED6",
+      "target": "0x004DDBA6",
+      "return_pc": "0x004D9EDC",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D9EE0",
+      "target": "0x004E1C48",
+      "return_pc": "0x004D9EE6",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D9EF2",
+      "target": "0x004E1B18",
+      "return_pc": "0x004D9EF8",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D9F14",
+      "target": "0x004E1ABE",
+      "return_pc": "0x004D9F1A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D9F24",
+      "target": "0x004E17E0",
+      "return_pc": "0x004D9F2A",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004D9FA0",
+      "target": "0x004E17E0",
+      "return_pc": "0x004D9FA6",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DD42A",
+      "target": "0x004DD55A",
+      "return_pc": "0x004DD430",
+      "observed_calls": 3,
+      "observed_returns": 3,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DD456",
+      "target": "0x004DD55A",
+      "return_pc": "0x004DD45C",
+      "observed_calls": 3,
+      "observed_returns": 3,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DD4E0",
+      "target": "0x004DD466",
+      "return_pc": "0x004DD4E2",
+      "observed_calls": 9,
+      "observed_returns": 9,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DD594",
+      "target": "0x004DDD42",
+      "return_pc": "0x004DD596",
+      "observed_calls": 71,
+      "observed_returns": 71,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DD594",
+      "target": "0x004E0756",
+      "return_pc": "0x004DD596",
+      "observed_calls": 17,
+      "observed_returns": 17,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DD6E6",
+      "target": "0x004DE7AC",
+      "return_pc": "0x004DD6EC",
+      "observed_calls": 16,
+      "observed_returns": 16,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DD80A",
+      "target": "0x004DE2AE",
+      "return_pc": "0x004DD810",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DD89A",
+      "target": "0x004DE2EE",
+      "return_pc": "0x004DD8A0",
+      "observed_calls": 8,
+      "observed_returns": 8,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DD918",
+      "target": "0x004DDE24",
+      "return_pc": "0x004DD91E",
+      "observed_calls": 3,
+      "observed_returns": 3,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DD98C",
+      "target": "0x004DDE24",
+      "return_pc": "0x004DD992",
+      "observed_calls": 9,
+      "observed_returns": 9,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DD9F6",
+      "target": "0x004DD4A6",
+      "return_pc": "0x004DD9FA",
+      "observed_calls": 9,
+      "observed_returns": 9,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DDA12",
+      "target": "0x004DD466",
+      "return_pc": "0x004DDA16",
+      "observed_calls": 9,
+      "observed_returns": 9,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DDA2A",
+      "target": "0x004DDD42",
+      "return_pc": "0x004DDA2C",
+      "observed_calls": 5,
+      "observed_returns": 5,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DDA2A",
+      "target": "0x004E0756",
+      "return_pc": "0x004DDA2C",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DDAB0",
+      "target": "0x004DD466",
+      "return_pc": "0x004DDAB4",
+      "observed_calls": 7,
+      "observed_returns": 7,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DDACA",
+      "target": "0x004DDD42",
+      "return_pc": "0x004DDACC",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DDACA",
+      "target": "0x004E0756",
+      "return_pc": "0x004DDACC",
+      "observed_calls": 28,
+      "observed_returns": 28,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DE2D8",
+      "target": "0x004DE2EE",
+      "return_pc": "0x004DE2DE",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DE31E",
+      "target": "0x004DE3E4",
+      "return_pc": "0x004DE324",
+      "observed_calls": 9,
+      "observed_returns": 9,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004DE32A",
+      "target": "0x004DE69E",
+      "return_pc": "0x004DE330",
+      "observed_calls": 9,
+      "observed_returns": 9,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E077E",
+      "target": "0x004CD6E4",
+      "return_pc": "0x004E0784",
+      "observed_calls": 49,
+      "observed_returns": 49,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E07D4",
+      "target": "0x004CD406",
+      "return_pc": "0x004E07DA",
+      "observed_calls": 49,
+      "observed_returns": 49,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E10C6",
+      "target": "0x004E3ABC",
+      "return_pc": "0x004E10CA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1172",
+      "target": "0x004E366E",
+      "return_pc": "0x004E1176",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1188",
+      "target": "0x004E3ABC",
+      "return_pc": "0x004E118C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E16AE",
+      "target": "0x004E366E",
+      "return_pc": "0x004E16B2",
+      "observed_calls": 305,
+      "observed_returns": 305,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E16C8",
+      "target": "0x004E3ABC",
+      "return_pc": "0x004E16CC",
+      "observed_calls": 305,
+      "observed_returns": 305,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E18BC",
+      "target": "0x004E366E",
+      "return_pc": "0x004E18C0",
+      "observed_calls": 8,
+      "observed_returns": 8,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E18D2",
+      "target": "0x004E3ABC",
+      "return_pc": "0x004E18D6",
+      "observed_calls": 8,
+      "observed_returns": 8,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1AD4",
+      "target": "0x004E366E",
+      "return_pc": "0x004E1AD8",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1AFE",
+      "target": "0x004E383C",
+      "return_pc": "0x004E1B02",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1B08",
+      "target": "0x004E3ABC",
+      "return_pc": "0x004E1B0C",
+      "observed_calls": 4,
+      "observed_returns": 4,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1B2C",
+      "target": "0x004E366E",
+      "return_pc": "0x004E1B30",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1B3C",
+      "target": "0x004E1C48",
+      "return_pc": "0x004E1B40",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1B46",
+      "target": "0x004E336C",
+      "return_pc": "0x004E1B4A",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1B7A",
+      "target": "0x004DE33E",
+      "return_pc": "0x004E1B80",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1C36",
+      "target": "0x004E3ABC",
+      "return_pc": "0x004E1C3A",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1C68",
+      "target": "0x004E366E",
+      "return_pc": "0x004E1C6C",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1CA6",
+      "target": "0x004E3ABC",
+      "return_pc": "0x004E1CAA",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1CCE",
+      "target": "0x004E366E",
+      "return_pc": "0x004E1CD2",
+      "observed_calls": 8,
+      "observed_returns": 8,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1D02",
+      "target": "0x004E3ABC",
+      "return_pc": "0x004E1D06",
+      "observed_calls": 8,
+      "observed_returns": 8,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1D14",
+      "target": "0x004E1C48",
+      "return_pc": "0x004E1D18",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E1D4A",
+      "target": "0x004E336C",
+      "return_pc": "0x004E1D4E",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E2714",
+      "target": "0x004E366E",
+      "return_pc": "0x004E2718",
+      "observed_calls": 2,
+      "observed_returns": 2,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E29B8",
+      "target": "0x004E366E",
+      "return_pc": "0x004E29BC",
+      "observed_calls": 19,
+      "observed_returns": 19,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E2B3E",
+      "target": "0x004E366E",
+      "return_pc": "0x004E2B42",
+      "observed_calls": 16,
+      "observed_returns": 16,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E2B54",
+      "target": "0x004DDE24",
+      "return_pc": "0x004E2B5A",
+      "observed_calls": 16,
+      "observed_returns": 16,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E2B7A",
+      "target": "0x004DDC0E",
+      "return_pc": "0x004E2B80",
+      "observed_calls": 16,
+      "observed_returns": 16,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E2B8E",
+      "target": "0x004E3ABC",
+      "return_pc": "0x004E2B92",
+      "observed_calls": 16,
+      "observed_returns": 16,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E3454",
+      "target": "0x004E383C",
+      "return_pc": "0x004E3458",
+      "observed_calls": 10,
+      "observed_returns": 10,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E3470",
+      "target": "0x004E383C",
+      "return_pc": "0x004E3474",
+      "observed_calls": 3,
+      "observed_returns": 3,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E34F6",
+      "target": "0x004E39FE",
+      "return_pc": "0x004E34FA",
+      "observed_calls": 7,
+      "observed_returns": 7,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E3506",
+      "target": "0x004E383C",
+      "return_pc": "0x004E350A",
+      "observed_calls": 14,
+      "observed_returns": 14,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E3662",
+      "target": "0x004E383C",
+      "return_pc": "0x004E3666",
+      "observed_calls": 3,
+      "observed_returns": 3,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E3AAC",
+      "target": "0x004DDDE8",
+      "return_pc": "0x004E3AB2",
+      "observed_calls": 7,
+      "observed_returns": 7,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    },
+    {
+      "call_pc": "0x004E3F00",
+      "target": "0x004C4D70",
+      "return_pc": "0x004E3F06",
+      "observed_calls": 1,
+      "observed_returns": 1,
+      "classification": "observed_returning_intact",
+      "reasons": []
+    }
+  ],
+  "static_restart_calls_not_executed": [
+    {
+      "call_pc": "0x00402272",
+      "target": "0x0040051E",
+      "reason": "restart resets SP and discards the caller return frame"
+    },
+    {
+      "call_pc": "0x00402348",
+      "target": "0x0040051E",
+      "reason": "restart resets SP and discards the caller return frame"
+    },
+    {
+      "call_pc": "0x0040320A",
+      "target": "0x0040051E",
+      "reason": "restart resets SP and discards the caller return frame"
+    }
+  ],
+  "static_stack_reset_stubs": [
+    {
+      "pc": "0x0040053C",
+      "new_sp": "0x0003FFF0",
+      "tail_jump": "0x00400A90",
+      "evidence": "static reset-stack/clear-A6/tail-JMP sequence; not all aliases executed"
+    },
+    {
+      "pc": "0x004C0068",
+      "new_sp": "0x0003FFF0",
+      "tail_jump": "0x004C7B82",
+      "evidence": "static reset-stack/clear-A6/tail-JMP sequence; not all aliases executed"
+    },
+    {
+      "pc": "0x004C007A",
+      "new_sp": "0x0003FFF0",
+      "tail_jump": "0x004C7390",
+      "evidence": "static reset-stack/clear-A6/tail-JMP sequence; not all aliases executed"
+    },
+    {
+      "pc": "0x004FFF80",
+      "new_sp": "0x0003FFF0",
+      "tail_jump": "0x004C89EE",
+      "evidence": "static reset-stack/clear-A6/tail-JMP sequence; not all aliases executed"
+    }
+  ],
+  "observed_tail_jumps": [
+    {
+      "pc": "0x0040054C",
+      "target": "0x00400A90",
+      "count": 1
+    },
+    {
+      "pc": "0x004082D2",
+      "target": "0x00408F36",
+      "count": 1
+    },
+    {
+      "pc": "0x00408F72",
+      "target": "0x004088B0",
+      "count": 1
+    },
+    {
+      "pc": "0x00408FAA",
+      "target": "0x00409872",
+      "count": 1
+    },
+    {
+      "pc": "0x00410A96",
+      "target": "0x00411F72",
+      "count": 1
+    },
+    {
+      "pc": "0x00411FAE",
+      "target": "0x00410ECE",
+      "count": 1
+    },
+    {
+      "pc": "0x0044127C",
+      "target": "0x0044129C",
+      "count": 1
+    },
+    {
+      "pc": "0x0044127C",
+      "target": "0x00442B8A",
+      "count": 15
+    },
+    {
+      "pc": "0x0044127C",
+      "target": "0x00441472",
+      "count": 1
+    },
+    {
+      "pc": "0x0044127C",
+      "target": "0x00442946",
+      "count": 1
+    },
+    {
+      "pc": "0x0044127C",
+      "target": "0x00442EAE",
+      "count": 304
+    },
+    {
+      "pc": "0x004C0074",
+      "target": "0x004C7B82",
+      "count": 1
+    },
+    {
+      "pc": "0x004C0086",
+      "target": "0x004C7390",
+      "count": 1
+    },
+    {
+      "pc": "0x004C013E",
+      "target": "0x004C015E",
+      "count": 1
+    },
+    {
+      "pc": "0x004CD842",
+      "target": "0x004CD852",
+      "count": 44
+    },
+    {
+      "pc": "0x004CD842",
+      "target": "0x004CD858",
+      "count": 49
+    },
+    {
+      "pc": "0x004CD842",
+      "target": "0x004CD860",
+      "count": 48
+    },
+    {
+      "pc": "0x004CD842",
+      "target": "0x004CD868",
+      "count": 41
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004D0EEE",
+      "count": 7
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004DFEEA",
+      "count": 19
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004E2992",
+      "count": 19
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004E2902",
+      "count": 8
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004E0E5E",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004DFF62",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004E2B26",
+      "count": 16
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004E1CB8",
+      "count": 8
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004DFF5A",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004DD43A",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004CD55E",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004E26FA",
+      "count": 2
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004DDBEA",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004DD412",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004CFA56",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004E17E0",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004D4548",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004D43C4",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004D443A",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004DDB5C",
+      "count": 1
+    },
+    {
+      "pc": "0x004D12EC",
+      "target": "0x004D4E62",
+      "count": 305
+    },
+    {
+      "pc": "0x004D6436",
+      "target": "0x004D6654",
+      "count": 1
+    },
+    {
+      "pc": "0x004D7130",
+      "target": "0x004D7424",
+      "count": 1
+    },
+    {
+      "pc": "0x004DD7C8",
+      "target": "0x004DD886",
+      "count": 8
+    },
+    {
+      "pc": "0x004DD7C8",
+      "target": "0x004DD93C",
+      "count": 4
+    },
+    {
+      "pc": "0x004DD7C8",
+      "target": "0x004DD902",
+      "count": 3
+    },
+    {
+      "pc": "0x004DD7C8",
+      "target": "0x004DD7FA",
+      "count": 1
+    },
+    {
+      "pc": "0x004FFF9C",
+      "target": "0x004C007A",
+      "count": 1
+    },
+    {
+      "pc": "0x004FFFA2",
+      "target": "0x004C332E",
+      "count": 1
+    }
+  ],
+  "aline_tail_dispatches": [
+    {
+      "pc": "0x00409872",
+      "opcode": "0xA2B8",
+      "target": "0x004D0EEE",
+      "count": 4
+    },
+    {
+      "pc": "0x00411F34",
+      "opcode": "0xA2B8",
+      "target": "0x004D0EEE",
+      "count": 3
+    },
+    {
+      "pc": "0x00452E8A",
+      "opcode": "0xA000",
+      "target": "0x004CD55E",
+      "count": 1
+    },
+    {
+      "pc": "0x00452EEA",
+      "opcode": "0xA0E8",
+      "target": "0x004CFA56",
+      "count": 1
+    },
+    {
+      "pc": "0x00452F50",
+      "opcode": "0xA1B4",
+      "target": "0x004E17E0",
+      "count": 1
+    },
+    {
+      "pc": "0x00452F60",
+      "opcode": "0xA1D4",
+      "target": "0x004E1CB8",
+      "count": 8
+    },
+    {
+      "pc": "0x00452F64",
+      "opcode": "0xA1DC",
+      "target": "0x004E2B26",
+      "count": 16
+    },
+    {
+      "pc": "0x00452F6E",
+      "opcode": "0xA1F0",
+      "target": "0x004E26FA",
+      "count": 2
+    },
+    {
+      "pc": "0x00452F72",
+      "opcode": "0xA1F8",
+      "target": "0x004E2902",
+      "count": 8
+    },
+    {
+      "pc": "0x00452F74",
+      "opcode": "0xA1FC",
+      "target": "0x004E2992",
+      "count": 19
+    },
+    {
+      "pc": "0x00452F94",
+      "opcode": "0xA23C",
+      "target": "0x004E0E5E",
+      "count": 1
+    },
+    {
+      "pc": "0x00452F9A",
+      "opcode": "0xA248",
+      "target": "0x004DFF5A",
+      "count": 1
+    },
+    {
+      "pc": "0x00452FA0",
+      "opcode": "0xA254",
+      "target": "0x004DFEEA",
+      "count": 19
+    },
+    {
+      "pc": "0x00452FA2",
+      "opcode": "0xA258",
+      "target": "0x004DFF62",
+      "count": 1
+    },
+    {
+      "pc": "0x00452FB2",
+      "opcode": "0xA278",
+      "target": "0x004D43C4",
+      "count": 1
+    },
+    {
+      "pc": "0x00452FB8",
+      "opcode": "0xA284",
+      "target": "0x004D443A",
+      "count": 1
+    },
+    {
+      "pc": "0x00452FD4",
+      "opcode": "0xA2BC",
+      "target": "0x004D4548",
+      "count": 1
+    },
+    {
+      "pc": "0x00452FD6",
+      "opcode": "0xA2C0",
+      "target": "0x004D4E62",
+      "count": 305
+    },
+    {
+      "pc": "0x00453016",
+      "opcode": "0xA360",
+      "target": "0x004DDB5C",
+      "count": 1
+    },
+    {
+      "pc": "0x0045301C",
+      "opcode": "0xA36C",
+      "target": "0x004DD412",
+      "count": 1
+    },
+    {
+      "pc": "0x00453022",
+      "opcode": "0xA378",
+      "target": "0x004DD43A",
+      "count": 1
+    },
+    {
+      "pc": "0x0045302A",
+      "opcode": "0xA388",
+      "target": "0x004DDBEA",
+      "count": 1
+    }
+  ],
+  "validation": {
+    "init_order": [
+      "DebugTool",
+      "MicroPython",
+      "AlphaWordPlus"
+    ],
+    "endpoint": "0x004CC5AC",
+    "unmatched_returns": 0,
+    "unresolved_effective_addresses": 0,
+    "return_slot_writes": 0,
+    "counts": {
+      "flow_events": 655181,
+      "stack_writes": 1087234,
+      "preempted_debug_events": 304
+    }
+  }
+}

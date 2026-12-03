@@ -1,0 +1,133 @@
+Neo 3.21 SmallROM entry RAM impact — 2026-12-02
+
+Result
+======
+The tested connected-USB updater entry leaves the normal file-payload arena
+untouched. It overwrites portions of four file-header slots, plus low scratch
+RAM, LCD globals and inherited stack. This is useful salvage territory, not
+a pristine snapshot or a safe retained-session restart.
+
+Scope and reproduction
+======================
+Run from the Alphasmart workspace root:
+  python3 betasync/research/usb/trace-neo-smallrom-entry.py
+Optional instruction-writer addresses:
+  NEO_ENTRY_VERBOSE=1 python3 betasync/research/usb/trace-neo-smallrom-entry.py
+
+Required: local mame/neodiag; the two private ROM fixtures below; Python 3.
+No physical USB access. No screenshot oracle. All copied ROMs, NVRAM, and
+configuration live in a TemporaryDirectory and are deleted automatically.
+
+Original fixtures in Ghidra/Alphasmart Neo/SmartApplets, SHA-256 checked:
+  os3kneorom.os3kos
+  32fe55bb50c1b58326bd303f14973b8402ddf8bf6662b210e4d5e9f931c7e6c0
+  smallos3kneorom.os3kos
+  6402c40878ba28747642ce474361b1596555b2a1f137db79c7ea8bb5b35a9523
+
+Execution starts at MainROM's 0x18 case, 4125E2, with mode byte 444=2,
+board/controller selector 418=2, SR=2700 and SP=7F000. This is a synthetic
+already-connected entry fixture, not a naturally enumerated populated session.
+MainROM pushes (3,0), calls 400420, which jumps to 401642. It runs the stock
+LCD initialization, initial 56 response, 402EC4(1), 4017CA(40001,...),
+40221E protocol-state initialization and updater LCD text. Capture stops at
+40302C, the first USB-poll loop body, before any erase or upload.
+
+Every byte-enabled CPU RAM store is recorded, including stores that happen to
+leave a byte unchanged. No CPU firmware instructions or firmware services are
+replaced. Debugger PC redirection stops capture at the endpoint. Subsequent
+synthetic eight-byte inputs invoke original 4017CA(40002,...) and its callback
+401A80. They test framing reset, System switch, 18 and 16; they do not replay
+the controller FIFO, enumeration, interrupts or the entire USB polling loop.
+Host fixture setup writes are excluded from CPU write counts.
+
+Exact entry footprint (inclusive addresses)
+==========================================
+00C1C..00C23    8 bytes   Initial 56 response
+0141C..01431   22 bytes   Protocol mode/status and transfer fields
+01C32..01C35    4 bytes   Callback pointer = 401A80
+01C5C..01C5E    3 bytes   Restart/transfer/framing flags
+01C70..01C72    3 bytes   USB state
+01C74..01C89   22 bytes   USB state, buffer pointer, flags
+01CDC..01CDF    4 bytes   USB state cleared by 402FF4
+7D800..7D802    3 bytes   LCD text state
+7D804..7D811   14 bytes   LCD font pointer and geometry/cursor fields
+7EEBC..7EFFF  324 bytes   Stack for this fixture's inherited SP=7F000
+
+83 non-stack bytes; 407 total distinct bytes written in this entry fixture.
+This is not the footprint of a complete real host session. Stack addresses
+depend on the caller's SP; entry does not reset it to a fresh private stack.
+There is no bulk SRAM-clear loop on this entry path.
+
+Handshake / pre-17 preparation
+=============================
+The tested callback-level sequence adds these non-stack effects:
+  ? FF 00 reset:  1C5E, 1C74..1C77
+  ?Swtch 00 00:  C1C..C24, 1C5E, 1C74..1C77
+  numeric 18:    C1C..C23, 141D, 1C74..1C77
+  numeric 16:    C1C..C23, 141D, 1C5A..1C5B, 1C74..1C77
+Only C24 and 1C5A..1C5B are new non-stack addresses relative to entry.
+The terminating NUL at C24 is written by the stock "Switched" string copy,
+even though the response length is eight bytes.
+
+Real transport has additional writes not measured by those callback probes:
+  * Bulk ingress is read into 041C (4033FA..403404), then passed to the event
+    wrapper with output buffer C1C (4033DC..403430). Ordinary eight-byte
+    commands touch 041C..0423; arbitrary/longer input changes the extent.
+  * Control/setup requests and endpoint completion update fields around
+    1C88..1C9B, including the setup packet at 1C8C..1C93 and the IN pointer
+    at 1C98. 404A66 writes the interrupt-status long at 1D0A..1D0D.
+  * The USB polling/controller calls add stack use. Their exact footprint
+    depends on host traffic, events, firmware mode and inherited stack.
+These require a specified controller/host transaction trace to produce a
+single exact whole-session count; the entry count must not be reused for it.
+
+MainROM file layout and consequences
+===================================
+MainROM 439D22 onward initializes 128 headers at 10D2 with stride 48 hex
+(72 bytes), ending at 34D2 exclusive. 439D9C sets the clipboard's data pointer
+to 1509C. The file arena's normal ceiling is 7B800 (e.g. 413088..413096).
+That gives a nominal 419,684-byte arena, before subtracting clipboard,
+allocations and reservations. Actual occupied/saved bytes require a RAM image.
+
+Header fields match os3k/os3k_file.h: pointer +00, length +04, saved length +08,
+capacity +0C, reservation +10, position +14, flags +20, mirror pointers
++24/+28/+2C/+30, name +34, file ID +44, tag +46. Slot numbers here are physical
+zero-based RAM indices, NOT applet-local file IDs. Slot 0 is the clipboard.
+
+Exact entry intersections:
+  Slot 11 at 13EA: offsets 32..47 (hex), 22 bytes. End of position-mirror
+    pointer, name, file ID and tag. Data pointer/length/capacity survive.
+  Slot 40 at 1C12: offsets 20..23, 4 bytes. Flags overwritten.
+  Slot 41 at 1C5A: offsets 02..04 and 16..2F, 29 bytes. Part of data pointer
+    and length, position, password, flags and several mirror fields affected.
+    Command 16 additionally overwrites offsets 00..01, losing the remainder
+    of the data pointer. It does not restore that header.
+  Slot 42 at 1CA2: offsets 3A..3D, 4 bytes in its name.
+
+Thus 58 header bytes in four slots are written by entry itself. The first
+ordinary header (slot 1 at 111A), clipboard header, catalog at E0A, header
+directory globals at 34D2 onward, and entire 1509C..7B7FF file-data arena
+are not written by the measured entry. Tests independently reject any store
+in that entire payload arena. Later USB-driver status at 1D0A also intersects
+slot 43 flags; endpoint/control state extends the damage within slot 41.
+
+Recoverability
+==============
+Most file bytes remain candidates for recovery before 17; entry does not
+necessarily destroy the first file. Most headers retain their original
+payload pointers and lengths. One affected header loses pointer/length bytes;
+another loses its name and ID. Raw text carving and intact neighboring
+allocation boundaries may help, but cannot prove reconstruction of missing
+metadata. No exact percentage of recoverable user files follows from this
+fixture, since it contains markers, not a representative user's file set.
+
+The AS3000 constants 1042 / 146C must not be transplanted to Neo 3.21.
+Neo's staged-upload base is 1432, installed at 401D06 after the first 17.
+Its C1C worker overwrite belongs to erase/program operations, not updater
+entry: the small entry response is only eight bytes. This audit intentionally
+does not execute 17, 02, 0B, 07 or 08. Arbitrary earlier traffic/uploads,
+cold/service entry, older Neo ROMs and subsequent reboot are outside its scope.
+
+Validation result: PASS original-ROM entry and four original event-wrapper
+cases; exact non-stack byte sets asserted; no file-payload writes. This is
+not physical USB or complete host-session acceptance.

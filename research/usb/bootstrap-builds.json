@@ -1,0 +1,32 @@
+{
+  "fast-discovery": {
+    "source": "direct-usb-bootstrap.S",
+    "sha256": "6d2bbf0307e5808eafe78768eeb35e35e8f9806363c246a91ad4c8dd7c69c46a",
+    "status": "rejected for file-preserving installation"
+  },
+  "aline": {
+    "source": "direct-usb-bootstrap-aline.S",
+    "sha256": "3237ad2ae5eec1bf0935430c79529c7e0e451532565c4d2057589cd5421aa94a",
+    "status": "rejected for file-preserving installation"
+  },
+  "blank": {
+    "source": "direct-usb-bootstrap-blank.S",
+    "sha256": "645e384b0b047a975facf28d62d25e9d1eb2c9562ae9db1ac04dc750ca581717",
+    "status": "rejected for file-preserving installation"
+  },
+  "fingerprint": {
+    "source": "direct-usb-bootstrap-fingerprint.S",
+    "sha256": "c3d29fbced06836383eec02027c5f247d064459e4e8e72b78d6d3fc96c2b3be9",
+    "status": "rejected for file-preserving installation"
+  },
+  "warm": {
+    "source": "direct-usb-bootstrap-warm.S",
+    "sha256": "0f20f9ee81bf4cdbd5c9d0758d473da0ada9caef7c55ed55de69834f80415b01",
+    "status": "rejected for file-preserving installation"
+  },
+  "warm-probe": {
+    "source": "direct-usb-bootstrap-warm-probe.S",
+    "sha256": "b67d86050eb8f20812ab237a34825e13128cd46fc56f2f6a9feb618a8253f8e8",
+    "status": "rejected for file-preserving installation"
+  }
+}

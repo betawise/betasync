@@ -4,6 +4,10 @@ This directory records interoperability research, implementation constraints,
 and reproducible validation. For installation and everyday use, see the
 [project README](../README.md).
 
+## USB firmware research
+
+- [USB investigations and rejected SmallROM bootstrap](usb/README.md)
+
 ## Protocol and storage
 
 - [Protocol facts and sources](protocol/protocol.md)
