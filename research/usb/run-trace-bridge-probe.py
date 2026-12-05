@@ -33,7 +33,7 @@ parser.add_argument('--restart-clear',action='store_true',help='enter the actual
 parser.add_argument('--profile-startup',action='store_true',help='count early and steady stage-2 trace entries at applet initialization milestones')
 parser.add_argument('--profile-lcd', action='store_true', help='count stage-1 trace entries between native LCD entry and its actual stack return')
 parser.add_argument('output', nargs='?')
-parser.add_argument('--variant', choices=('as3000', 'neo_3_01', 'neo_3_21'))
+parser.add_argument('--variant', choices=('as3000', 'neo_3_01', 'neo_3_15'))
 parser.add_argument('--assembly',type=Path,default=HERE/'direct-usb-bootstrap.S',help='assembly input, for controlled handler comparisons')
 parser.add_argument('--handler-case', choices=('ram','smallrom','trailer','header_miss','header_match','range_abort','budget_abort','stage2_normal','stage2_rearm','stage2_install','stage2_replace','stage2_uninitialized','stage2_readback','aline_traced','aline_untraced','stage2_steady','lcd_skip','lcd_return','fast_clear','fast_clear_x0','fast_clear_reject','fast_clear_midloop'), help='focused discovery handler register/frame case, stops before RTE')
 parser.add_argument('--full-upload', action='store_true', help='overwrite all 0x400 low-RAM bytes before bus-error entry')
@@ -445,7 +445,7 @@ emu.register_frame_done(function()
    end
    if skip_return_pc_address~=0 then
     local r=m:read_u32(skip_return_pc_address)
-    assert(r==native_lcd_return or (profile=='neo_3_01' and (r==0x4014d0 or r==0x4011f0)) or (profile=='neo_3_21' and (r==0x401650 or r==0x401252)),string.format('LCD trampoline return=%x',r))
+    assert(r==native_lcd_return or (profile=='neo_3_01' and (r==0x4014d0 or r==0x4011f0)) or (profile=='neo_3_15' and (r==0x401650 or r==0x401252)),string.format('LCD trampoline return=%x',r))
     assert(m:read_u16(trace_owner_check_address)==0x4e73,'steady trace fast path not installed')
    end
    for a=resident_start,handler_end-1 do if (a<bootstrap_scratch_begin or a>=bootstrap_scratch_limit) and (a<trace_pc or a>=trace_pc+4) and (trace_owner_check_address==0 or a<trace_owner_check_address or a>=trace_owner_check_address+2) then assert(m:read_u8(a)==blob[a+1],'resident code overwritten')end end
@@ -474,7 +474,7 @@ for record, profile in zip(inventory, profiles):
     else:
         raise AssertionError('Older Neo SmallROM digest must be pinned before running')
     if args.restart_clear:
-        clear={'as3000':0x2262,'neo_3_01':0x16f2,'neo_3_21':0x1872}[name]
+        clear={'as3000':0x2262,'neo_3_01':0x16f2,'neo_3_15':0x1872}[name]
         assert small[clear-6:clear]==bytes.fromhex('387c04186002'),('clear prelude',name,small[clear-6:clear].hex())
     base = int.from_bytes(system[0x50:0x54], 'big')
     length = int.from_bytes(system[0x54:0x58], 'big')
@@ -516,7 +516,7 @@ for record, profile in zip(inventory, profiles):
         size = int.from_bytes(system[pos+4:pos+8], 'big')
         if not address and not size:
             break
-        extent = (size+1023)&~1023 if name == 'neo_3_21' else size
+        extent = (size+1023)&~1023 if name == 'neo_3_15' else size
         flash[address-0x400000:address-0x400000+extent] = system[cursor:cursor+extent]
         cursor += extent
     applets = []
@@ -554,7 +554,7 @@ for record, profile in zip(inventory, profiles):
     ram_top = int.from_bytes(small[:4], 'big')+16
     definitions = dict(symbols, warm_probe_mode=int(bool(symbols.get('warm_probe'))), warm_probe_record=symbols.get('warm_probe_record',0), restart_clear_mode=int(args.restart_clear), invalidate_warm_cookies=int(args.invalidate_warm_cookies), preserve_restart_ram_mode=int(bool(symbols.get('preserve_restart_ram')) and not args.invalidate_warm_cookies), profile_startup=int(args.profile_startup), bootstrap_scratch_begin=symbols.get('bootstrap_scratch_start',0), bootstrap_scratch_limit=symbols.get('bootstrap_scratch_end',0), profile_lcd=int(args.profile_lcd), last_trace_pc_address=symbols['last_trace_pc'], full_upload=int(args.full_upload), discovery_syscall=int(args.discovery_syscall), hook_after_init=int(args.hook_after_init), exception_log=int(args.exception_log), stop_probe=int(args.stop_before_syscalls), expected_begin=base, expected_end=base+length,
                        expected_hook=early_hook, expected_mode=mode, expected_connect=0x4e5910 if name=='as3000' else 0, expected_stop=profile['stop'], handler_end=symbols.get('resident_code_end',symbols['trace_pc']),
-                       aline_vector_hook=symbols.get('direct_usb_aline_handler',{'as3000':0x4d12d4,'neo_3_01':0x5d5320,'neo_3_21':0x426768}[name]),
+                       aline_vector_hook=symbols.get('direct_usb_aline_handler',{'as3000':0x4d12d4,'neo_3_01':0x5d5320,'neo_3_15':0x426768}[name]),
                        trace_entry_save_bytes=0 if 'old_aline_vector' in symbols else 4,
                        trace_owner_check_address=symbols.get('trace_owner_check',0),
                        lcd_expected_match=int(not args.lcd_fixture or args.lcd_fixture=='relocated'), lcd_invalid_return=int(args.lcd_fixture in ('invalid_return','odd_return')), lcd_test_return=0x400083 if args.lcd_fixture=='odd_return' else 0xdeadbeee if args.lcd_fixture=='invalid_return' else 0,
@@ -563,12 +563,12 @@ for record, profile in zip(inventory, profiles):
                        skip_call_return=symbols.get('direct_usb_skip_call_return',0),
                        skip_resume_return=symbols.get('direct_usb_skip_resume_return',0),
                        clear_return=symbols.get('direct_usb_clear_return',0), abort_return=symbols.get('direct_usb_abort_return',symbols['direct_usb_discover_return']),
-                       restart_transfer=({'as3000':0x402262,'neo_3_01':0x4016f2,'neo_3_21':0x401872}[name]-6) if args.restart_clear else profile['restart'],
-                       native_clear_pc={'as3000':0x402262,'neo_3_01':0x4016f2,'neo_3_21':0x401872}[name],
+                       restart_transfer=({'as3000':0x402262,'neo_3_01':0x4016f2,'neo_3_15':0x401872}[name]-6) if args.restart_clear else profile['restart'],
+                       native_clear_pc={'as3000':0x402262,'neo_3_01':0x4016f2,'neo_3_15':0x401872}[name],
                        native_lcd_pc=0x403960 if args.lcd_fixture else 0x400644 if name=='as3000' else 0x4007c0,
-                       native_lcd_return=0x403908 if args.lcd_fixture else {'as3000':0x400a98,'neo_3_01':0x4011e8,'neo_3_21':0x40124a}[name],
+                       native_lcd_return=0x403908 if args.lcd_fixture else {'as3000':0x400a98,'neo_3_01':0x4011e8,'neo_3_15':0x40124a}[name],
                        old_aline_vector_address=symbols.get('old_aline_vector',0), aline_wrapper_return=symbols.get('direct_usb_aline_return',0),
-                       aline_handler={'as3000':0x4d12d4,'neo_3_01':0x5d5320,'neo_3_21':0x426768}[name], restart=profile['restart'], ram_top=ram_top, worker=ram_top-0x10000)
+                       aline_handler={'as3000':0x4d12d4,'neo_3_01':0x5d5320,'neo_3_15':0x426768}[name], restart=profile['restart'], ram_top=ram_top, worker=ram_top-0x10000)
     script = 'local profile='+json.dumps(name)+'\nlocal handler_case='+(json.dumps(args.handler_case) if args.handler_case else 'nil')+'\n'
     script += 'local applets={' + ','.join('{name='+json.dumps(a['name'])+f",base={a['base']},limit={a['limit']},entry={a['entry']}"+'}' for a in applets) + '}\n'
     script += '\n'.join(f'local {key}={value}' for key, value in definitions.items())+'\n'

@@ -18,7 +18,7 @@ It is not a Neo stub. Subsequent firmware rendering can overwrite the marker.
 
 AS3000 transport distinction: the checked AS3000 SmallROM uses receive pointer
 `1458`, staging allocation `146C..1C6B`, staged count `1464`, and destination
-cursor `1C90`. These differ from the Neo 3.21 addresses discussed below.
+cursor `1C90`. These differ from the Neo 3.15 addresses discussed below.
 Its 0B worker uses BYTE stores at `402CFA` (Intel branch) and `402DFA` (AMD
 branch), so an odd RAM destination does not generate the Neo worker's word-store
 address error. Acknowledgment 47 does not mean uploaded code was invoked.
@@ -77,7 +77,7 @@ usb> quit
 This example clears the map, initializes an empty segment without erasing,
 then stages four bytes and requests a device restart with `08 0` (reply `52`;
 USB may disconnect). It does not program them. The value `410000` is the hex
-CPU address `00410000`, in the main-firmware flash region of Neo 3.21, not a
+CPU address `00410000`, in the main-firmware flash region of Neo 3.15, not a
 RAM staging address or reserved scratch space. `--arg 0000` gives the segment
 zero length, so this setup skips erase. `17 ... --arg 0001` instead
 configures a 1 KiB segment and erases the containing sector. `0b 0` requests
@@ -151,7 +151,7 @@ normal firmware is rejected before erase. Every numeric response is checked for
 length, checksum and status. Success means SmallROM acknowledged programming,
 not an independent readback comparison.
 
-Protocol basis: local Neo 3.21 SmallROM handlers `401C10` (clear map), `401C24`
+Protocol basis: local Neo 3.15 SmallROM handlers `401C10` (clear map), `401C24`
 (map/erase), `401D6A` (stage), `401DB4` (program). Hardware and other SmallROM
 revisions have not been qualified for this utility. Reproduce transport and
 input checks without hardware with
@@ -159,7 +159,7 @@ input checks without hardware with
 
 ### Command 17 address-validation audit
 
-Read-only disassembly of Neo 3.21 SmallROM on 2026-12-01 found **no flash
+Read-only disassembly of Neo 3.15 SmallROM on 2026-12-01 found **no flash
 address-range validation before the erase call**. This finding is specific to
 `Ghidra/Alphasmart Neo/SmartApplets/smallos3kneorom.os3kos`, SHA-256
 `6402c40878ba28747642ce474361b1596555b2a1f137db79c7ea8bb5b35a9523`.

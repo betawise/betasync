@@ -25,7 +25,7 @@ def occurrences(blob, needle, base=0, alignment=1):
 roms = {r['name']: r for r in json.loads(
     (ROOT / 'betawise/research/abi-audit/rom-inventory.json').read_text())}
 layouts = {
-    'neo_3_21': dict(flag=0x13cf9, sequences=0x44f6a8,
+    'neo_3_15': dict(flag=0x13cf9, sequences=0x44f6a8,
                      set_sites=[0x41cdbc, 0x440c66, 0x440cfa],
                      clear=0x41cac2, recognizer=0x440b8e,
                      hid_table=0x44f668, direct=0x440d7e,
@@ -52,7 +52,7 @@ for name, layout in layouts.items():
     # All aligned immediate byte writes of 1 to the known mode flag.
     assert occurrences(blob, bytes.fromhex('13fc0001') + flag, base, 2) == layout['set_sites']
     assert at(layout['clear'], 6) == bytes.fromhex('4239') + flag
-    if name == 'neo_3_21':
+    if name == 'neo_3_15':
         assert int.from_bytes(at(layout['hid_table'] + 9*4, 4), 'big') == layout['recognizer']
         assert occurrences(blob, layout['recognizer'].to_bytes(4, 'big'), base) == [0x44f68c]
         assert occurrences(blob, layout['direct'].to_bytes(4, 'big'), base) == [layout['caller'] + 2]
@@ -61,9 +61,9 @@ for name, layout in layouts.items():
         assert at(0x41cdaa, 20) == bytes.fromhex(
             '103900013cf9 08800004 7201 b081 660000b8 13fc')
     print(f'PASS {name}: mode writes, initial clear, four report sequences' +
-          (', HID SET_REPORT dispatch and direct-loop caller' if name == 'neo_3_21' else ''))
+          (', HID SET_REPORT dispatch and direct-loop caller' if name == 'neo_3_15' else ''))
 
-blob = loaded['neo_3_21']
+blob = loaded['neo_3_15']
 
 
 def word(address, signed=False):
@@ -89,7 +89,7 @@ assert at(0x410b2c, 6) == bytes.fromhex('487900410b60')
 assert at(0x44057c, 8) == bytes.fromhex('7c60 cc3900013d06')
 assert at(0x4405b8, 6) == bytes.fromhex('0c060020 6628')
 assert at(0x440d1c, 4) == bytes.fromhex('4214 4eb9')
-print('PASS Neo 3.21: Ctrl+Command+U selects applet 0; System callback anchors')
+print('PASS Neo 3.15: Ctrl+Command+U selects applet 0; System callback anchors')
 assert at(0x41d1ea, 8) == bytes.fromhex('42a7 4eb900423068')
 assert at(0x42309e, 6) == bytes.fromhex('4a2f000f 6712')
 assert at(0x4230ae, 6) == bytes.fromhex('4eb900418794')

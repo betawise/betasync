@@ -18,7 +18,7 @@ a write. It is not a browser
 layout or physical-device test.
 
 The hash-gated catalog and transfer ROM-anchor audits passed. The original Neo
-3.21 receiver passed three isolated MAME cases (good/bad checksums and fragmented
+3.15 receiver passed three isolated MAME cases (good/bad checksums and fragmented
 input) with exact RAM/counter/header assertions. Run it with:
 
 ```sh

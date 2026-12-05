@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run three isolated original Neo 3.21 upload-receiver cases in disposable MAME.
+"""Run three isolated original Neo 3.15 upload-receiver cases in disposable MAME.
 
 Not a physical USB, filesystem, flash-programming or full installed-app test.
 Generated ROM symlinks, NVRAM, logs and config are removed automatically.
@@ -28,5 +28,5 @@ with tempfile.TemporaryDirectory(prefix='betasync-receiver-') as temporary:
         stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=60)
     if result.returncode or 'PASS original Neo block receiver: 3 cases' not in result.stdout or 'FAIL receiver' in result.stdout:
         raise SystemExit('FAIL original receiver probe\n'+result.stdout[-2000:])
-    print('PASS: original Neo 3.21 receiver, exact ACK 43 / NAK 8e, fragmented input, counters and RAM bytes')
+    print('PASS: original Neo 3.15 receiver, exact ACK 43 / NAK 8e, fragmented input, counters and RAM bytes')
     print('3 isolated cases; no LCD oracle, file/flash operations, physical USB or saved sessions; temporary state removed')

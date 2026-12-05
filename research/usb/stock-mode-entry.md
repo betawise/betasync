@@ -16,7 +16,7 @@ from WebUSB.
 
 ## Inputs and scope
 
-The audit hash-gates Neo 3.21 and Neo 3.01 against
+The audit hash-gates Neo 3.15 and Neo 3.01 against
 `../abi-audit/rom-inventory.json`, plus the following original vendor images:
 
 | Image | Entry | SHA-256 |
@@ -26,7 +26,7 @@ The audit hash-gates Neo 3.21 and Neo 3.01 against
 | Neo Calculator | `0168` | `580b066bb82f55f902313f5363d51ed12bc2497f3c0a8ff8bf650d5b04d89ea4` |
 
 Calculator in the extracted Manager distribution is byte-identical to the local
-Neo Calculator. Addresses below are runtime addresses in Neo 3.21 unless noted;
+Neo Calculator. Addresses below are runtime addresses in Neo 3.15 unless noted;
 applet addresses are file-relative. Neo 3.01 was checked for the corresponding
 mode-flag writes, initialization and report tables, not given the same complete
 applet/shortcut analysis. Small ROM and other regional/revision images are not
@@ -110,7 +110,7 @@ and `5e8602`. Its recognizer is `5e8496`.
   at `0366` supplies no direct-mode switch.
 
 None of these three files contains a literal pointer to either examined mode
-global or to the Neo 3.21 recognizer/direct-loop/controller-switch helpers.
+global or to the Neo 3.15 recognizer/direct-loop/controller-switch helpers.
 That check alone would not prove absence; the handler inspection above is the
 additional evidence. Applet message/reply values are not USB setup requests.
 
@@ -183,7 +183,7 @@ are disposable. No screenshots or model-based display validation were used.
 
 ## Connected-key follow-up
 
-The post-attachment path was checked separately with original Neo 3.21 firmware
+The post-attachment path was checked separately with original Neo 3.15 firmware
 and isolated original applet routines in MAME, using only disposable RAM/flash.
 This executes the key routines actually used by the connected path; it is not
 a whole installed-app USB session or physical-cable acceptance test.

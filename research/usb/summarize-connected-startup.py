@@ -25,7 +25,7 @@ profile = {
                      selection_call=0x5c6cb2, selection_entry=0x5c808a, selection_return=0x5c6cb6,
                      sleep_entry=0x5d376a, hot_sleep_call=0x5d5b5c, hot_sleep_return=0x5d5b62,
                      init_dispatch=0x5c7108, callback_calls=[0x5c7538, 0x5c76a2]),
-    'neo_3_21': dict(init_call=0x4171b2, init_entry=0x4171d2, init_return=0x4171b4,
+    'neo_3_15': dict(init_call=0x4171b2, init_entry=0x4171d2, init_return=0x4171b4,
                      handler_slot=0x3e8a, handler_store=0x417ab4,
                      selection_call=0x4171bc, selection_entry=0x41880a, selection_return=0x4171c0,
                      sleep_entry=0x424780, hot_sleep_call=0x426fbc, hot_sleep_return=0x426fc2,

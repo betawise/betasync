@@ -92,7 +92,7 @@ restart-flag clear and restart call. This skips zeroing, not a memory copy.
 
 All three direct references to warm restart in each reviewed SmallROM have this
 clear immediately beforehand (two USB event paths and one serial path):
-AS3000 calls 402272/402348/40320A; Neo 3.01 401702/4017D8/4026BC; Neo 3.21
+AS3000 calls 402272/402348/40320A; Neo 3.01 401702/4017D8/4026BC; Neo 3.15
 401882/401958/402712. The listed PCs are audit evidence, not payload constants.
 
 In AS3000 SmallROM, protocol command 08 reaches 40292C, sets the deferred

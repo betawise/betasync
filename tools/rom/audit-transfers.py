@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only Neo 3.21 transfer anchors, complementing the isolated receiver probe."""
+"""Read-only Neo 3.15 transfer anchors, complementing the isolated receiver probe."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -29,5 +29,5 @@ for address,h in anchors.items():
     expected=bytes.fromhex(h)
     if b[address-0x410000:address-0x410000+len(expected)]!=expected:
         raise SystemExit(f'FAIL anchor {address:06x}')
-print('PASS Neo 3.21 indexed-write/truncate/commit, receiver, program and finalize anchors')
+print('PASS Neo 3.15 indexed-write/truncate/commit, receiver, program and finalize anchors')
 print('Scope: reviewed static instructions, not filesystem/flash execution or physical USB qualification')

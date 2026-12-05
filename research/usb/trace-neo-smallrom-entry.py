@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trace stock Neo 3.21 updater entry in disposable MAME RAM.
+"""Trace stock Neo 3.15 updater entry in disposable MAME RAM.
 
 Synthetic already-connected USB entry: original MainROM 0x18 handler, mode=2,
 then original SmallROM. No USB controller/host enumeration claim. Records every

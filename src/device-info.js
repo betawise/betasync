@@ -9,7 +9,8 @@ export function deviceInformation(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.length !== 64) throw new Error('Expected a 64-byte device-information record.');
   const name=ascii(bytes.subarray(6,25)),build=ascii(bytes.subarray(25,50));
   if (!name) throw new Error('Missing firmware name.');
-  return Object.freeze({ name, build, major:bytes[4], minor:bytes[5], revision:`${bytes[4]}.${String(bytes[5]).padStart(2,'0')}`,
+  // Version components follow the firmware's hexadecimal display convention.
+  return Object.freeze({ name, build, major:bytes[4], minor:bytes[5], revision:`${bytes[4].toString(16)}.${bytes[5].toString(16).padStart(2,'0')}`,
     // Retained as diagnostics, not guessed model, serial number or protocol version.
     revisionBytes:[...bytes.subarray(4,6)].map(b=>b.toString(16).padStart(2,'0')).join(' '),
     hardwareBytes:[...bytes.subarray(50)].map(b=>b.toString(16).padStart(2,'0')).join(' ') });

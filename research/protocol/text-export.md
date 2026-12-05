@@ -15,7 +15,7 @@ firmware-specific exception would need independent evidence.
 
 | Offset | Meaning used by BetaSync |
 | --- | --- |
-| `04`, `05` | Unsigned revision bytes, displayed numerically plus exact hex bytes |
+| `04`, `05` | Unsigned revision bytes, displayed in hexadecimal plus exact raw bytes |
 | `06..18` | Firmware name, bounded 19-byte ASCII field |
 | `19..31` | Build description, bounded 25-byte ASCII field |
 | `32..3f` | Hardware/extension diagnostics, retained as uninterpreted hex |
@@ -29,9 +29,9 @@ view comes separately from the one-byte `01` startup query, not this record. Res
 
 Installed System identity/version is obtained separately using `04` inventory.
 These records can disagree: the reviewed image's static revision bytes are
-`03 11` (numeric 3.17), while its System header version bytes are `03 21`
-(displayed as 3.21 by the applet-metadata format). BetaSync shows both with their
-source labels and never assumes one field establishes the other's format.
+`03 11` (displayed as 3.11), while its System header version bytes are `03 15`
+(displayed as 3.15). BetaSync formats both revisions in hexadecimal, shows both
+with their source labels, and does not assume the two records must agree.
 Requiring a listed System ID zero is a prerequisite, not proof of recovery-mode
 or cross-firmware compatibility. This implementation targets the reviewed normal
 main-ROM environment; SmallROM/recovery remains unsupported.

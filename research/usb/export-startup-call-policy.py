@@ -37,7 +37,7 @@ for capture in a.captures:
     restart_calls={
         'as3000':[0x402272,0x402348,0x40320a],
         'neo_3_01':[0x401702,0x4017d8,0x4026bc],
-        'neo_3_21':[0x401882,0x401958,0x402712],
+        'neo_3_15':[0x401882,0x401958,0x402712],
     }[cfg['variant']]
     for pc in restart_calls:
         off=pc-0x400000

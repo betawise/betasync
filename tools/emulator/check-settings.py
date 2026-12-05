@@ -23,5 +23,5 @@ with tempfile.TemporaryDirectory(prefix='betasync-settings-') as directory:
         stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=60)
     if result.returncode or 'PASS original Neo settings callbacks: 2 cases' not in result.stdout or 'FAIL settings' in result.stdout:
         raise SystemExit('FAIL original settings probe\n'+result.stdout[-2000:])
-    print('PASS: original Neo 3.21 System preference write/read/restore and two-byte startup setting')
+    print('PASS: original Neo 3.15 System preference write/read/restore and two-byte startup setting')
     print('2 isolated cases; no LCD oracle, USB, file/flash operations or saved sessions; temporary state removed')

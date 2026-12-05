@@ -19,7 +19,7 @@ export class Firmware {
   constructor() {
     this.applets = [image(0,0x98,{name:'Synthetic System'})];
     this.files = [{ index:9, name:'Named fixture', tag:255, flags:4, reserve:512, data:enc.encode('before') }];
-    this.version=new Uint8Array(64);this.version.set([3,21],4);this.version.set(enc.encode('Synthetic Neo'),6);this.version.set(enc.encode('Dec 02 2026'),25);
+    this.version=new Uint8Array(64);this.version.set([3,0x15],4);this.version.set(enc.encode('Synthetic Neo'),6);this.version.set(enc.encode('Dec 02 2026'),25);
     this.queue = []; this.trace = []; this.events = []; this.closed = false;
     this.flash = 0x100000; this.ram = 0x40000; this.faults = [];
   }

@@ -55,7 +55,7 @@ for the sum of payload bytes modulo 65536. Verify both header and payload.
 Applet ID is `a000`. Query usage with command `1b`, argument `1`, trailing
 applet ID. Require reply `59`: bytes 1–4 are the logical table size, bytes 5–6
 are the file count **rather than a payload checksum**. No payload follows.
-The independently reviewed Neo 3.21 `FileCreate` routine caps the global native
+The independently reviewed Neo 3.15 `FileCreate` routine caps the global native
 file table at 127 records. Reject counts above this supported limit rather than
 wrapping the one-byte selector or touching special firmware IDs.
 
@@ -136,13 +136,13 @@ applet and experimental write operations are specified in [transfers.md](transfe
 The maintained workspace notes at `../../../betawise/research/usb/README.md`
 (sections “File messages”, “File indexes”, and “40-byte file attribute record”)
 correct older provisional assumptions about the name field and selectors.
-Original Neo 3.21 addresses: usage `412700`, count `43c75e`, indexed resolver
+Original Neo 3.15 addresses: usage `412700`, count `43c75e`, indexed resolver
 `43b6f0`/`43c3e4`, create/table limit `43ad2e` (`43ad5a`), tag table `4495f9`,
 attribute export `43c5ee`, raw-versus-normal branch `411d08`/`411db2`.
 
 Run `python3 tools/rom/audit-neo-catalog.py` from this repository in the AlphaSmart
 workspace, or supply the exact separately obtained ROM path. The script
-hash-checks the Neo 3.21 fixture before checking reviewed instruction anchors.
+hash-checks the Neo 3.15 fixture before checking reviewed instruction anchors.
 No upstream source is linked, imported, or translated into the implementation.
 No ROM or capture is bundled. This static check and the synthetic JS tests do
 not establish physical-device or cross-firmware acceptance.
@@ -154,5 +154,5 @@ specified in [text-export.md](text-export.md). Indexed raw downloads remain the
 backup path for numbered and named files.
 
 The limited [AS3000 hardware check](../validation/hardware-check-2026-12-02.md) uses an 8-byte
-IN endpoint at `81` and transport protocol `0220`; these differ from the Neo 3.21
+IN endpoint at `81` and transport protocol `0220`; these differ from the Neo 3.15
 descriptor example and are discovered/negotiated rather than hardcoded.

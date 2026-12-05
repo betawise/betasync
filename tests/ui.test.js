@@ -140,7 +140,7 @@ test('connection shows independent firmware records and text export keeps exact 
  const env=await environment({text:true});try{
   assert.equal(env.get('download-text').disabled,true);await env.connect();
   assert.equal(env.get('device-info').hidden,false);
-  assert.match(env.get('device-info').children.map(n=>n.textContent).join(' '),/reported revision 3.21.*Installed System: Synthetic System 1.00/);
+  assert.match(env.get('device-info').children.map(n=>n.textContent).join(' '),/reported revision 3.15.*Installed System: Synthetic System 1.00/);
   await env.select();assert.equal(env.get('download-text').disabled,false);
   env.click('download');const original=new Uint8Array(await env.downloads[0].blob.arrayBuffer());assert.deepEqual(original,env.fw.files[0].data);
   await env.click('download-text');assert.equal(env.downloads[1].name.endsWith('.txt'),true);

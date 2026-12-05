@@ -5,7 +5,7 @@ source. The wire facts below come from the workspace's Manager/Neo ROM research,
 including `../../../betawise/research/usb/README.md` and the focused sections
 “Applet List Format”, “Retrieve Applet From Device”, and “Send Applet To Device”
 in `../../../.research-work/neo-re-usb/docs/2026-03-31-smartapplets-dataflow.md`.
-The original Neo 3.21 dispatcher at `410c82` and receiver at `412b20` were
+The original Neo 3.15 dispatcher at `410c82` and receiver at `412b20` were
 reviewed afresh. The generic framing and catalog selectors are in
 [protocol.md](protocol.md); applet settings and INI backup/restore are in
 [settings.md](settings.md). Numeric multibyte fields below are big endian.
@@ -168,7 +168,7 @@ python3 tools/rom/audit-transfers.py
 python3 tools/emulator/check-block-receiver.py
 ```
 
-The Python tools require the separately obtained exact Neo 3.21 main ROM
+The Python tools require the separately obtained exact Neo 3.15 main ROM
 (SHA-256 `32fe55bb50c1b58326bd303f14973b8402ddf8bf6662b210e4d5e9f931c7e6c0`).
 The receiver probe also needs the reviewed SmallROM fixture (SHA-256
 `6402c40878ba28747642ce474361b1596555b2a1f137db79c7ea8bb5b35a9523`) and

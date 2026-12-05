@@ -8,7 +8,7 @@ export const ALPHAWORD = 0xa000;
 export const MAX_FILE = 0x80000;
 // Legacy 8-byte bulk devices can be slow; retain bounded inactivity separately.
 export const transferBudget = bytes => Math.max(120000, 30000 + Math.ceil(bytes / 512) * 1000);
-// Reviewed Neo 3.21 FileCreate bounds the complete native table to 127 records.
+// Reviewed Neo 3.15 FileCreate bounds the complete native table to 127 records.
 export const MAX_CATALOG_FILES = 127;
 export const sum16 = bytes => bytes.reduce((sum, byte) => (sum + byte) & 0xffff, 0);
 const bindingTags = [0x2d, 0x2c, 0x04, 0x0f, 0x0e, 0x0a, 0x01, 0x27];

@@ -46,7 +46,7 @@ differs. Reattaching our adapter between the write and compare triggers that gua
 | --- | --- | --- |
 | AS3000 3.01 | `4D0A64` | `4D0A6A` |
 | Neo 3.01 | `5D4A34` | `5D4A3A` |
-| Neo 3.21 | `425AAA` | `425AB0` |
+| Neo 3.15 | `425AAA` | `425AB0` |
 
 All three hash-pinned images have the same `28BC <handler>; 0C94 <handler>`
 sequence. When vector 28 has changed, the rare maintenance path checks the next

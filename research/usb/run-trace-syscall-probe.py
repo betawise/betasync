@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Execute original Neo 3.21 A-line dispatch with T set; disposable state only.
+"""Execute original Neo 3.15 A-line dispatch with T set; disposable state only.
 
 This isolated syscall probe is not a full connected-boot acceptance test.
 """

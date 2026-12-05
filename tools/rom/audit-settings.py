@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hash-gated Neo 3.21 settings transport/System callback instruction anchors."""
+"""Hash-gated Neo 3.15 settings transport/System callback instruction anchors."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -29,5 +29,5 @@ for address,h in anchors.items():
     expected=bytes.fromhex(h)
     if b[address-0x410000:address-0x410000+len(expected)]!=expected:
         raise SystemExit(f'FAIL anchor {address:06x}')
-print('PASS original Neo 3.21 settings cursor, flags, staging/apply and startup-width anchors')
+print('PASS original Neo 3.15 settings cursor, flags, staging/apply and startup-width anchors')
 print('Static scope only; no USB, firmware writes, settings changes or screen inference')

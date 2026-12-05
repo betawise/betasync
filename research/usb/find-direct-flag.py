@@ -18,7 +18,7 @@ PATTERN = re.compile(
     rb'\x13\xfc\x00\x01\1',          # move.b #1,same absolute-long
     re.S,
 )
-EXPECTED = {'as3000': 0x4523, 'neo_3_01': 0x5955, 'neo_3_21': 0x13cf9}
+EXPECTED = {'as3000': 0x4523, 'neo_3_01': 0x5955, 'neo_3_15': 0x13cf9}
 
 
 def locate(blob):

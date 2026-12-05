@@ -12,7 +12,8 @@ function setup(){
 const mutating=fw=>fw.trace.some(t=>[2,5,6,7,8,0xb,0xd,0xe,0x11,0x14,0x15,0x18,0x1d,0x1e,0x1f,0x20].includes(t[0]));
 test('device information decodes bounded fields and retains uninterpreted hardware bytes',()=>{
  const fw=new Firmware();fw.version.fill(0xff,0,4);fw.version.set([3,0x11],4);fw.version.fill(0xab,50);
- const info=deviceInformation(fw.version);assert.equal(info.revision,'3.17');assert.equal(info.revisionBytes,'03 11');
+ const info=deviceInformation(fw.version);assert.equal(info.revision,'3.11');assert.equal(info.revisionBytes,'03 11');
+ fw.version[5]=0x15;assert.equal(deviceInformation(fw.version).revision,'3.15');
  fw.version[5]=1;assert.equal(deviceInformation(fw.version).revision,'3.01');
  assert.equal(info.name,'Synthetic Neo');assert.equal(info.build,'Dec 02 2026');assert.equal(info.hardwareBytes,'ab '.repeat(14).trim());
  assert.equal(Object.hasOwn(info,'serialNumber'),false);assert.equal(Object.hasOwn(info,'protocolVersion'),false);
@@ -22,7 +23,7 @@ test('device information decodes bounded fields and retains uninterpreted hardwa
 test('00 reads exactly the checksummed 64-byte record and separately obtains System metadata',async()=>{
  const {fw,neo}=setup();const info=await neo.getDeviceInformation();
  assert.deepEqual(fw.trace[0],[0,0,0]);assert.equal(info.system.id,0);assert.equal(info.system.version,'1.00');
- assert.equal(info.revision,'3.21');assert.equal(mutating(fw),false);
+ assert.equal(info.revision,'3.15');assert.equal(mutating(fw),false);
 });
 test('wrong information size, bad checksum and missing System fail closed',async()=>{
  for(const fault of ['size','checksum','system']){

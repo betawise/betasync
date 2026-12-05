@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PROFILES = [
     ('AS3000', 'Ghidra/Alphasmart 3000/SmartApplets/SMALLOS3KROM.OS3KOS', 0x2e42, 0x30b0),
     ('Neo 3.01', 'Ghidra/Alphasmart 3000/SmartApplets/SMALLOS3KNeoROM.OS3KOS', 0x2304, 0x2562),
-    ('Neo 3.21', 'Ghidra/Alphasmart Neo/SmartApplets/smallos3kneorom.os3kos', 0x23f6, 0x25b8),
+    ('Neo 3.15', 'Ghidra/Alphasmart Neo/SmartApplets/smallos3kneorom.os3kos', 0x23f6, 0x25b8),
 ]
 SIGNATURES = [
     ('D1', bytes.fromhex('2044101008c00007108020014cdf58b84e75')),

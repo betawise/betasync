@@ -110,7 +110,7 @@ the tab until reload. Physical USB settings writes remain unqualified.
 
 The implementation is independent of upstream source. Research references:
 `../../../betawise/research/syscalls/applet/messages.md`,
-`../../../betawise/os3k/os3k_applet.h`, original Neo 3.21 System handlers and the
+`../../../betawise/os3k/os3k_applet.h`, original Neo 3.15 System handlers and the
 Manager dispatcher. Community protocol research is credited in the README.
 
 | Operation | Request | Response |
@@ -156,7 +156,7 @@ The stock System resource table advertises Startup SmartApplet as **two bytes**.
 The original handler at `41050c` performs a word copy. A blanket four-byte
 encoding from an earlier host parser is therefore not a valid universal contract.
 
-Original Neo 3.21 anchors: System settings read/write `410226` / `410564`, resource
+Original Neo 3.15 anchors: System settings read/write `410226` / `410564`, resource
 cursor reset `41022e`, static-label handling `4102a0`, current-value handling
 `4102aa`, resource table `44968a`, wire response `411ad2`, staging `411ada`, and
 record application/routing `411bea..411c6e`. The `4c` acknowledgment does not
@@ -174,7 +174,7 @@ python3 tools/rom/audit-builtin-settings.py
 python3 tools/emulator/check-builtin-settings.py
 ```
 
-The optional Python checks require separately obtained, hash-gated Neo 3.21 main
+The optional Python checks require separately obtained, hash-gated Neo 3.15 main
 and SmallROM fixtures and the workspace's `../mame/neodiag`, as described in
 [testing.md](../validation/testing.md). They do not open a physical USB device.
 

@@ -19,7 +19,7 @@ site can have multiple targets.
 | --- | ---: | ---: | ---: | ---: |
 | [AS3000 3.01](as3000.json) | 403 | 398 | 5 | 3 |
 | [Neo 3.01](neo_3_01.json) | 388 | 383 | 5 | 3 |
-| [Neo 3.21](neo_3_21.json) | 463 | 458 | 5 | 3 |
+| [Neo 3.15](neo_3_15.json) | 463 | 458 | 5 | 3 |
 
 ### Three unsafe edges on each ROM
 
@@ -34,9 +34,9 @@ original return slot would not regain control.
 | Neo 3.01 | `40121C → 401328` | Run-main wrapper enters startup, which resets SP at `5C007A`. |
 | Neo 3.01 | `401328 → 5FFF98` | Main trailer tail-jumps into that same startup. |
 | Neo 3.01 | `5C6CB6 → 5C0068` | Foreground entry resets SP at `5C0068`. |
-| Neo 3.21 | `4012D4 → 40143E` | Run-main wrapper enters startup, which resets SP at `410082`. |
-| Neo 3.21 | `40143E → 46FF98` | Main trailer tail-jumps into that same startup. |
-| Neo 3.21 | `4171C6 → 410070` | Foreground entry resets SP at `410070`. |
+| Neo 3.15 | `4012D4 → 40143E` | Run-main wrapper enters startup, which resets SP at `410082`. |
+| Neo 3.15 | `40143E → 46FF98` | Main trailer tail-jumps into that same startup. |
+| Neo 3.15 | `4171C6 → 410070` | Foreground entry resets SP at `410070`. |
 
 AS3000 resets to SP=`3FFF0`; both Neos reset to `7FFF0`. SmallROM also sets SP
 at `40053C` / `4005BC` before its startup calls, but the capture starts before
@@ -55,8 +55,8 @@ prove that they never return during later USB disconnect/cleanup.
 | AS3000 | `4C7F00 → 4CC4BE` | `4C7F06` |
 | Neo 3.01 | `5C767A → 5C76B4` | `5C767C` |
 | Neo 3.01 | `5C7728 → 5CC0E2` | `5C772E` |
-| Neo 3.21 | `417C7E → 417D0E` | `417C82` |
-| Neo 3.21 | `417D8C → 41CA36` | `417D92` |
+| Neo 3.15 | `417C7E → 417D0E` | `417C82` |
+| Neo 3.15 | `417D8C → 41CA36` | `417D92` |
 
 The AS3000 attach dispatcher returned **304 times** before its 305th invocation
 entered USB setup. "It returned previously" is therefore insufficient to decide
@@ -67,7 +67,7 @@ The small effective-target lists for the captured route are:
 ```text
 AS3000: 400BD8 4FFF98 4C0068 4C7E62 4CC4BE
 Neo301: 401328 5FFF98 5C0068 5C76B4 5CC0E2
-Neo321: 40143E 46FF98 410070 417D0E 41CA36
+Neo315: 40143E 46FF98 410070 417D0E 41CA36
 ```
 
 ## Calls that *were* safe on the observed path
@@ -78,7 +78,7 @@ return slots intact, as did native Sleep and the ordinary calls in interrupt
 handlers. No return-slot rewriting was observed in these calls. The JSON
 whitelists include every observed intact-returning edge, not just these examples.
 
-Neo 3.21's `412DB2 → 000490` deserves special treatment. Its wrapper copies
+Neo 3.15's `412DB2 → 000490` deserves special treatment. Its wrapper copies
 `412EB6..413078` to scratch RAM. The audit also instrumented actual RAM opcodes:
 the worker executes RTS at `000650`, returns to `412DB4`, restores the expected
 SP, and does not rewrite its return slot. It is not a nonreturning call. This is
@@ -126,7 +126,7 @@ but statically call an entry that resets SP and discards their caller frame:
 | --- | --- | --- |
 | AS3000 | `402272`, `402348`, `40320A` | `40051E` |
 | Neo 3.01 | `401702`, `4017D8`, `4026BC` | `40059E` |
-| Neo 3.21 | `401882`, `401958`, `402712` | `40059E` |
+| Neo 3.15 | `401882`, `401958`, `402712` | `40059E` |
 
 Both USB restart branches and the serial restart branch are included. The JSON
 also records structurally verified reset-SP/clear-A6/tail-JMP stubs, including
@@ -163,7 +163,7 @@ under the proposed filter remains a required implementation test.
 ```sh
 python3 betasync/research/usb/capture-connected-startup.py /tmp/calls-as --variant as3000 --call-audit
 python3 betasync/research/usb/capture-connected-startup.py /tmp/calls-n301 --variant neo_3_01 --call-audit
-python3 betasync/research/usb/capture-connected-startup.py /tmp/calls-n321 --variant neo_3_21 --call-audit
+python3 betasync/research/usb/capture-connected-startup.py /tmp/calls-n321 --variant neo_3_15 --call-audit
 python3 betasync/research/usb/analyze-startup-calls.py /tmp/calls-as
 python3 betasync/research/usb/analyze-startup-calls.py /tmp/calls-n301
 python3 betasync/research/usb/analyze-startup-calls.py /tmp/calls-n321

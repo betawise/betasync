@@ -19,7 +19,7 @@ if not cfg['neo']:
     b=bytearray(len(flash));b[::2],b[1::2]=flash[1::2],flash[::2];flash=b
 inventory=json.loads((Path(__file__).resolve().parents[3]/'betawise/research/abi-audit/rom-inventory.json').read_text())
 rom=next(r for r in inventory if r['name']==cfg['variant'])
-aline_handler={'as3000':0x4d12d4,'neo_3_01':0x5d5320,'neo_3_21':0x426768}[cfg['variant']]
+aline_handler={'as3000':0x4d12d4,'neo_3_01':0x5d5320,'neo_3_15':0x426768}[cfg['variant']]
 runtime_bytes={}
 def read(pc,n):
     if pc in runtime_bytes:
@@ -142,7 +142,7 @@ with (out/'error.log').open(errors='replace') as log:
             runtime_bytes[address]=(value,size)
         row.update(op=op,length=length,kinds=kinds)
     else:kinds=row['kinds'];op=row.get('op',read(pc,2))
-    init_call={'as3000':0x4c78b6,'neo_3_01':0x5c7108,'neo_3_21':0x41762a}[cfg['variant']]
+    init_call={'as3000':0x4c78b6,'neo_3_01':0x5c7108,'neo_3_15':0x41762a}[cfg['variant']]
     if pc==init_call:
         dest=target(pc,op,regs)
         name=next((x['name'] for x in cfg['applets'] if x['entry']==dest),None)

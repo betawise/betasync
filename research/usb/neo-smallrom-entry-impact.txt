@@ -1,4 +1,4 @@
-Neo 3.21 SmallROM entry RAM impact — 2026-12-02
+Neo 3.15 SmallROM entry RAM impact — 2026-12-02
 
 Result
 ======
@@ -121,7 +121,7 @@ allocation boundaries may help, but cannot prove reconstruction of missing
 metadata. No exact percentage of recoverable user files follows from this
 fixture, since it contains markers, not a representative user's file set.
 
-The AS3000 constants 1042 / 146C must not be transplanted to Neo 3.21.
+The AS3000 constants 1042 / 146C must not be transplanted to Neo 3.15.
 Neo's staged-upload base is 1432, installed at 401D06 after the first 17.
 Its C1C worker overwrite belongs to erase/program operations, not updater
 entry: the small entry response is only eight bytes. This audit intentionally

@@ -32,7 +32,7 @@ trace-bridge profiles. Applet hashes for this run:
 | MicroPython | `55dcdb003e1ed1d98a0460ea35d4f29d2c03aef9fd660ebf4a1c46f48cd946d8` |
 | AlphaWordPlus | `22fc6a9b7ab96b332965074d81e88a61574c82bd118cd0a5122ff17eda348515` |
 
-AS3000 and Neo 3.01 applets start at `408000`; Neo 3.21 applets start at
+AS3000 and Neo 3.01 applets start at `408000`; Neo 3.15 applets start at
 `470000`. The verifier requires each first applet entry to come from the native
 `PEA #$18; MOVEA (A2),A0; JSR (A0)` dispatch, so an empty applet scan cannot pass.
 
@@ -41,7 +41,7 @@ From the workspace root, use an empty disposable output directory per ROM:
 ```sh
 python3 betasync/research/usb/capture-connected-startup.py /tmp/startup-as3000 --variant as3000 --applets /tmp/applets
 python3 betasync/research/usb/capture-connected-startup.py /tmp/startup-neo301 --variant neo_3_01 --applets /tmp/applets
-python3 betasync/research/usb/capture-connected-startup.py /tmp/startup-neo321 --variant neo_3_21 --applets /tmp/applets
+python3 betasync/research/usb/capture-connected-startup.py /tmp/startup-neo315 --variant neo_3_15 --applets /tmp/applets
 ```
 
 The runner invokes `summarize-connected-startup.py`, which checks ordered
@@ -60,7 +60,7 @@ confirmation keys, with no model/vision or screen-content acceptance assertion.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AS3000 3.01 | `40051E` | `4C007A` | `4C7E62` | `4C7F00` | `4CC4BE` | `4CC5A6` | `4CC5AC` |
 | Neo 3.01 | `40059E` | `5C007A` | `5C76B4` | `5C7728` | `5CC0E2` | `5CC168` | `5CC16E` |
-| Neo 3.21 | `40059E` | `410082` | `417D0E` | `417D8C` | `41CA36` | `41CAC2` | `41CAC8` |
+| Neo 3.15 | `40059E` | `410082` | `417D0E` | `417D8C` | `41CA36` | `41CAC2` | `41CAC8` |
 
 All three use the foreground loop's private attach path. Hooking only the public
 SystemHandleEvents syscall would not cover this route. There are **no A-line
@@ -68,7 +68,7 @@ calls between USB entry and the early clear** in these captures. An A-line hook
 must therefore restore tracing before entering that part of the ROM.
 
 Neo 3.01 happened to take a timer interrupt during USB setup: `5CF676` called
-the function loaded from RAM `4364`. AS3000 and Neo 3.21 had no indirect calls in
+the function loaded from RAM `4364`. AS3000 and Neo 3.15 had no indirect calls in
 that interval. This is evidence of a timing-dependent interrupt callback, not a
 callback that all three paths require before the mode clear. Do not rely on a
 periodic interrupt to wake tracing in time.
@@ -84,7 +84,7 @@ skips tracing instructions; it does not skip firmware initialization or delays.
 | --- | --- | --- |
 | AS3000 | `4C745A → 4C7470 → 4C745C` | `4C7460 → 4C8824 → 4C7464` |
 | Neo 3.01 | `5C6CAC → 5C6CC2 → 5C6CAE` | `5C6CB2 → 5C808A → 5C6CB6` |
-| Neo 3.21 | `4171B2 → 4171D2 → 4171B4` | `4171BC → 41880A → 4171C0` |
+| Neo 3.15 | `4171B2 → 4171D2 → 4171B4` | `4171BC → 41880A → 4171C0` |
 
 Initialization and selection account for about 2.52 million recorded instructions
 on AS3000 and 5.47 million on each Neo, before the first foreground applet call.
@@ -116,7 +116,7 @@ required callback in the captured paths, rather than a timer that might fire.
 | --- | --- | --- | --- | --- |
 | AS3000 | `3DFA` | `4C7C70`; next PC `4C7C72` | `4C7CE6 → 4C7CE8` | `4C7E52` (idle) |
 | Neo 3.01 | `3E52` | `5C74C2`; next PC `5C74C4` | `5C7538 → 5C753A` | `5C753A` (focus) |
-| Neo 3.21 | `3E8A` | `417AB4`; next PC `417AB6` | `417B24 → 417B26` | `417B26` (focus) |
+| Neo 3.15 | `3E8A` | `417AB4`; next PC `417AB6` | `417B24 → 417B26` | `417B26` (focus) |
 
 Install **after the stock pointer store**, since an earlier installation gets
 overwritten. A wrapper can save the original handler, restore the stock slot,
@@ -144,7 +144,7 @@ and the latter occurs after the initial reconnect.
 
 ## Result
 
-PASS: AS3000 3.01, Neo 3.01 and Neo 3.21, with the requested applet order and
+PASS: AS3000 3.01, Neo 3.01 and Neo 3.15, with the requested applet order and
 natural entry into their early USB clears. Raw capture files are disposable.
 The existing assembly and device-test binary were not modified. Binary SHA256
 remains `8e11fed377bb5952b5c4607526c7bb06f737bf904932b61dac1143014fcb5b2e`.
@@ -166,7 +166,7 @@ bcs.s   clear_loop
 | --- | --- | --- | --- | --- |
 | AS3000 | `402262`, `402338` | `4031FE` | `418 → 2FFF0` | 48,886 |
 | Neo 3.01 | `4016F2`, `4017C8` | `4026B0` | `418 → 6FFF0` | 114,422 |
-| Neo 3.21 | `401872`, `401948` | `402706` | `418 → 6FFF0` | 114,422 |
+| Neo 3.15 | `401872`, `401948` | `402706` | `418 → 6FFF0` | 114,422 |
 
 Continuous stage-1 tracing adds roughly 146,658 / 343,266 trace exceptions to
 this clear alone. The candidate optimization is to recognize the actual loop
@@ -179,13 +179,13 @@ code and 3FC telemetry are below the first cleared byte, 418.
 
 The worker's own final cleanup is short. Its shared cleanup signatures are
 already checked by `find-erase-cleanup.py`: AS3000 ROM `40309E`, Neo 3.01
-`402550`, Neo 3.21 `4025A0`. Those addresses refer to the ROM source of a worker
+`402550`, Neo 3.15 `4025A0`. Those addresses refer to the ROM source of a worker
 that executes from a RAM copy. Keep the flash read-array command, protection
 restore and register/stack unwind. Directly jumping out of the bus-error handler
 to SmallROM restart would bypass them and the updater's response handling.
 
 After SP is reset, another ordinary returning-call suspension target is SmallROM
 LCD initialization: AS3000 `400644` returns to `400A98`; Neo 3.01 `4007C0`
-returns to `4011E8`; Neo 3.21 `4007C0` returns to `40124A`. These call/return
+returns to `4011E8`; Neo 3.15 `4007C0` returns to `40124A`. These call/return
 addresses are statically verified. This section proposes stage-1 optimizations;
 no new fast-clear or return-trampoline binary has been implemented or tested.

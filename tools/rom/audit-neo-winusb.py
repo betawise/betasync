@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check reviewed Neo 3.21 USB anchors, without executing or modifying firmware.
+"""Check reviewed Neo 3.15 USB anchors, without executing or modifying firmware.
 
 This is a bounded static audit, not a universal applet/API absence proof or a
 Windows binding test. Requires the separately obtained original ROM fixture.
@@ -53,7 +53,7 @@ for address, value in [(0x440950, '0c07 0003'), (0x440956, '3e39 00013d08'),
 public = {int.from_bytes(at(0x44f15e + 4 * i, 4), 'big') for i in range(285)}
 if public.intersection({0x440578, 0x44083a, 0x4404d6}):
     raise SystemExit('FAIL: unexpected public EP0 entry')
-print('PASS: Neo 3.21 ROM hash and reviewed EP0 anchors')
+print('PASS: Neo 3.15 ROM hash and reviewed EP0 anchors')
 print('Direct mode: 081e:bd01, bcdUSB=0100, bcdDevice=0002, class/subclass/protocol=02/01/00')
 print('GET_DESCRIPTOR: fixed ROM data; reviewed string indices 0..4; EE reaches STALL')
 print('Vendor request type: error/stall path, no vendor table at this dispatcher')

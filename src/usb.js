@@ -35,7 +35,7 @@ export class WebUSBTransport {
       if (!configuration) throw new Error('Neo has no USB configuration.');
       if (!this.device.configuration) await this.bounded(this.device.selectConfiguration(configuration.configurationValue), 'Selecting USB configuration');
       const candidates = this.device.configuration.interfaces.flatMap(iface => iface.alternates.map(alt => ({ iface, alt })));
-      // Stock Neo 3.21 advertises class 02/subclass 01/protocol 00, despite
+      // Stock Neo 3.15 advertises class 02/subclass 01/protocol 00, despite
       // speaking the proprietary direct protocol. Also allow a custom ff personality.
       const match = candidates.find(({ alt }) => (alt.interfaceClass === 0xff ||
         (alt.interfaceClass === 0x02 && alt.interfaceSubclass === 0x01 && alt.interfaceProtocol === 0)) &&

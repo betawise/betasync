@@ -22,7 +22,7 @@ The preceding JSR opcode, its actual target and the ADDQ/JSR opcode pair all
 have to match. Neither function address nor the call site's PC is embedded.
 The caller sequence occurs exactly once in each reviewed stock SmallROM; the
 runner independently asserts this before mutating fixtures. AS3000/Neo 3.01
-push zero with CLR.L, whereas Neo 3.21 pushes D7 after clearing it: recognition
+push zero with CLR.L, whereas Neo 3.15 pushes D7 after clearing it: recognition
 does not depend on that encoding difference. This no longer catches the
 incidental Neo GPIO-tail PC that the previous address-based candidate did.
 
@@ -69,7 +69,7 @@ passed on all three ROMs (18 cases): relocated caller/callee, damaged following
 opcode, damaged call opcode, wrong call target, aligned out-of-range return and
 odd in-range return. The negative cases assert unchanged guest return, T and
 trampoline storage. The relocated fixture changes only disposable ROM images;
-this is not a device ROM patch. An odd in-range stack value on Neo 3.21 exposed
+this is not a device ROM patch. An odd in-range stack value on Neo 3.15 exposed
 the need for the alignment guard during development; it is now a regression.
 
 The three-ROM full-upload integration passed: real LCD return trampoline,

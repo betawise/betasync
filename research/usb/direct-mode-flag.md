@@ -9,7 +9,7 @@ Static local-ROM investigation, 2026-12-01. Runtime addresses are hexadecimal.
 |---|---|---|---|---|
 | AS3000 3.01 | `00004523` | `4CC860` | `4CC5A6` | `4E6062`, `4E60F6` |
 | Neo 3.01 | `00005955` | `5CC426` | `5CC168` | `5E856E`, `5E8602` |
-| Neo 3.21 | `00013CF9` | `41CDAA` | `41CAC2` | `440C66`, `440CFA` |
+| Neo 3.15 | `00013CF9` | `41CDAA` | `41CAC2` | `440C66`, `440CFA` |
 
 These are bytes, not pointers or words. The keyboard-loop predicate is
 `(mode & 0xEF) == 1`: bit 4 is suspend state. The descriptor selection tests
@@ -19,7 +19,7 @@ transition. See [stock entry](stock-mode-entry.md) for the native control flow.
 The observed mode-byte states are `00` keyboard/awake, `01` direct/awake,
 `10` keyboard/suspended and `11` direct/suspended. Only bit 0 (direct mode)
 and bit 4 (USB suspend) have recovered meanings; other bits have no recovered
-use. In particular, remote-wakeup enable is held separately (Neo 3.21:
+use. In particular, remote-wakeup enable is held separately (Neo 3.15:
 `13D02` bit 5), not in this byte. The masked equality check deliberately rejects
 values with unexpected bits set; a bit-0-only test is not equivalent.
 
@@ -125,7 +125,7 @@ PASS: actual assembly against the two older Intel paths and all three AMD
 paths, last bounded candidate, missing/invalid matches and odd PC; other saved
 SR bits preserved. This extracts the epilogue into a user-mode test wrapper;
 it does not execute the hardware RTE, ICE setup or actual flash cleanup.
-Neo 3.21 native timeout cleanup returns success, unlike the older workers.
+Neo 3.15 native timeout cleanup returns success, unlike the older workers.
 
 ### One-shot ICE interrupt handler
 
@@ -185,7 +185,7 @@ addresses with at least 28 readable bytes remaining in the supplied ROM range:
 ```
 
 It clears ICR, writes IMR=`00FFFFFF`, then clears ISR/IPR. Match+20 is the trace
-stop: AS3000 3.01 `4CD024`, Neo 3.01 `5CF34C`, Neo 3.21 `41FFCA`. The handler
+stop: AS3000 3.01 `4CD024`, Neo 3.01 `5CF34C`, Neo 3.15 `41FFCA`. The handler
 compares the ordinary frame's saved PC, clears bit 7 at `FFFFF305` to unmask
 EMUIRQ, clears only T in the stacked SR, restores the original vector 9, and
 returns with RTE. It preserves all registers and leaves ICE armed. No ROM
@@ -202,7 +202,7 @@ python3 betasync/research/usb/run-trace-bridge-probe.py
 ```
 
 Result: PASS unique stop discovery against all three SHA-256-checked original
-main ROMs, exact 1 KiB layout, and original Neo 3.21 SmallROM warm restart through
+main ROMs, exact 1 KiB layout, and original Neo 3.15 SmallROM warm restart through
 main interrupt initialization. The runtime probe executes the actual combined
 bus-error entry using a synthetic 14-byte frame and timeout continuation, then
 jumps to original SmallROM `40059E`. It observes installation/restoration of
@@ -221,7 +221,7 @@ binaries, logs and disposable NVRAM under `/tmp` need not be retained.
 ### Earlier warm-start audit: delivery blocker (2026-12-01)
 
 Before the trace bridge above, the combined image had the following delivery blocker.
-Static inspection of Neo 3.21 follows SmallROM `40059E -> 40123A`, main trailer
+Static inspection of Neo 3.15 follows SmallROM `40059E -> 40123A`, main trailer
 `46FF98 -> 410082 -> 417062`, and its interrupt initializer `41FFB6`. The
 deferred restart's clear starts at `418`, and the reviewed main startup uses
 scratch RAM at `490` or above. No overwrite of `300..31F` or direct replacement
@@ -250,16 +250,16 @@ The simple proposal to trace from warm start until the later mode-byte load is
 NOT verified as a working replacement for ICE, even with USB connected at boot.
 All three inventoried main ROMs have an A-line dispatcher that discards its
 six-byte exception frame and tail-jumps to the syscall without restoring SR:
-AS3000 `4D12D4`, Neo 3.01 `5D5320`, Neo 3.21 `426768`. Entry to the exception clears live T; discarding the
+AS3000 `4D12D4`, Neo 3.01 `5D5320`, Neo 3.15 `426768`. Entry to the exception clears live T; discarding the
 frame loses the saved T. A trace handler that merely leaves saved T unchanged
 cannot bridge this syscall.
 
-Pattern: `206F0002301002800000` + mask `03FC` (older) or `07FC` (Neo 3.21) +
+Pattern: `206F0002301002800000` + mask `03FC` (older) or `07FC` (Neo 3.15) +
 `41F9` + the four-byte syscall-table address +
 `D1C05C8F20504ED0`. The final words are `ADDQ.L #6,SP; MOVEA.L (A0),A0;
 JMP (A0)`, not RTE. Each main ROM has exactly one match.
 
-Connected Neo 3.21 keyboard entry delivers `30001` to the foreground applet at
+Connected Neo 3.15 keyboard entry delivers `30001` to the foreground applet at
 `41CBF4/41CBFA`, before the signature hook at `41CDAA`. Stock AlphaWord's
 transport path calls its A-line stubs at file offsets `12EE4/12EE6` (A2E4/A2E8),
 including the shared transfer handler reached from file offset `258`. Therefore
@@ -271,7 +271,7 @@ Reproduce the isolated original-firmware execution test:
 python3 betasync/research/usb/run-trace-syscall-probe.py /tmp/neo-trace-syscall-new
 ```
 
-Use an empty output directory. Requires local original Neo 3.21 main/SmallROM,
+Use an empty output directory. Requires local original Neo 3.15 main/SmallROM,
 GNU m68k GCC/binutils and `mame/neodiag`. The runner hash-checks firmware,
 stages fresh disposable NVRAM, installs a RAM-only observer, and executes a
 strlen syscall through the original A-line dispatcher. Result: PASS—the last
@@ -295,7 +295,7 @@ main/SmallROM files pinned by the runner and `abi-audit/rom-inventory.json`.
 Default output is temporary and automatically removed; an optional empty output
 directory retains diagnostics. Flash, RAM and configuration are disposable.
 
-Result: PASS on AS3000 3.01, Neo 3.01 and Neo 3.21. The actual assembled
+Result: PASS on AS3000 3.01, Neo 3.01 and Neo 3.15. The actual assembled
 `direct-usb-bootstrap.S` executes from a synthetic erase-worker bus-error frame
 through each original SmallROM warm restart and main initializer. Discovery,
 EMUIRQ unmasking, T clearing, vector-9 restoration, and resident/vector retention
@@ -308,7 +308,7 @@ selector's instruction fetch. Write taps reject subsequent comparator changes,
 vector-11C changes, IVR changes, or EMUIRQ remasking after trace restoration.
 At the fetch, IVR=40, EMUIRQ is unmasked and vector 11C still names the resident
 ICE handler. Reviewed load opcodes are AS3000 `4CC860`, Neo 3.01 `5CC426`, and
-Neo 3.21 `41CDAA`; the first two old runner expectations were two bytes too high.
+Neo 3.15 `41CDAA`; the first two old runner expectations were two bytes too high.
 
 No natural hook fetch occurred in the warm-start interval. The runner then
 explicitly enters each unmodified ROM's MOVEQ/MOVE.B selector to observe the
@@ -352,7 +352,7 @@ or change to the syscall's native RTS return address. Other exceptions or explic
 SR writes can still interrupt tracing; arbitrary firmware paths are not proven.
 
 Reproduce: `python3 betasync/research/usb/run-trace-bridge-probe.py --full-upload`.
-Use `--variant as3000`, `neo_3_01`, or `neo_3_21` to select one. Requirements and
+Use `--variant as3000`, `neo_3_01`, or `neo_3_15` to select one. Requirements and
 hash-pinned firmware paths remain in the runner. Diagnostics are disposable by
 default; an optional empty output-directory argument retains them.
 
@@ -369,7 +369,7 @@ and physical-device operation remain unvalidated.
 ### Two-stage A-line retention check (2026-12-02)
 
 Re-ran `python3 betasync/research/usb/run-trace-bridge-probe.py --full-upload`
-with disposable flash/RAM on AS3000 3.01, Neo 3.01 and Neo 3.21. All three
+with disposable flash/RAM on AS3000 3.01, Neo 3.01 and Neo 3.15. All three
 pass warm discovery, two stock A06C calls in stage 2, mode assignment before
 the ROM load, T clearing and trace-vector restoration. The runner now also
 asserts the stock vector 28 at stage-2 dispatcher entry and final shutdown.
@@ -381,7 +381,7 @@ The new focused case is:
 python3 betasync/research/usb/run-trace-bridge-probe.py --full-upload --variant as3000 --discovery-syscall
 ```
 
-Repeat with `neo_3_01` and `neo_3_21`. All three currently FAIL: a stock A06C
+Repeat with `neo_3_01` and `neo_3_15`. All three currently FAIL: a stock A06C
 strlen call before main-ROM discovery returns 3 with vector 28 unchanged and
 vector 24 still pointing at `direct_usb_discover`, but T is clear. Stage 1's
 ordinary RTE return does not bridge an upcoming A-line; the interception exists
@@ -395,7 +395,7 @@ other exceptions, and explicit firmware SR changes remain unverified.
 
 Follow-up startup-order check (2026-12-02): instrumented discovery entry and
 its stage-2 vector handoff on all three original warm-start paths. PASS:
-AS3000 hands off with saved PC `4C007A`, Neo 3.01 at `5C007A`, and Neo 3.21
+AS3000 hands off with saved PC `4C007A`, Neo 3.01 at `5C007A`, and Neo 3.15
 at `410082`; the pending opcode is `2E7C` (MOVEA.L immediate,SP) in every case.
 No pending A-line opcode was observed during stage 1. Thus stage 2 is already
 active before the main entry's first instruction, before applet initialization
@@ -587,7 +587,7 @@ record with stage 1's discovery-handoff PC, and checks the final stage-2 record
 against the original ROM USB-hook address while retaining the existing register,
 stack, mode, and SR assertions.
 
-Result: PASS on AS3000 3.01, Neo 3.01 and Neo 3.21, including both last-PC
+Result: PASS on AS3000 3.01, Neo 3.01 and Neo 3.15, including both last-PC
 assertions. The probe now snapshots syscall results at hook shutdown, before
 the continuing ROM USB loop can reuse its disposable scratch area; asserting
 those scratch bytes only at the next video frame was timing-dependent.
@@ -618,7 +618,7 @@ T-clear input alone is no longer an error in the natural-startup fixture;
 application execution observed with T clear remains an error. This change does
 not claim to repair or validate the emulator's separate interrupt-selection path.
 
-Result: PASS on AS3000 3.01, Neo 3.01 and Neo 3.21 for the controlled STOP
+Result: PASS on AS3000 3.01, Neo 3.01 and Neo 3.15 for the controlled STOP
 probe. Device-test binary: `/tmp/direct-usb-bootstrap-last-pc-t-rearm.bin`,
 1024 bytes, SHA256
 `d169ff81e6012611ef72ca92290f915aa8cd73175c85ec1ba27662793a9b8602`.
@@ -629,7 +629,7 @@ probe. Device-test binary: `/tmp/direct-usb-bootstrap-last-pc-t-rearm.bin`,
 Read the exact requested file
 `/home/kirk/Projects/Alphasmart-clean/neo-re/smartapplets/alpha_usb_bw/AlphaUsb.c`;
 it is byte-identical to the historical workspace copy. No code was changed in
-neo-re. `complete_hid_to_direct` uses Neo 3.21 absolute addresses:
+neo-re. `complete_hid_to_direct` uses Neo 3.15 absolute addresses:
 `41F9A0(1,NULL,0)`, `424780(100)`, byte `13CF9=1`, `44044E()`,
 `424780(100)`, then `44047C()`. `mark_direct_connected` then calls System
 callback `410B26`, and MSG_USB_PLUG returns status 11. Delay 100 is in
@@ -679,7 +679,7 @@ AS3000), so a whole-ROM uniqueness assertion for the clear would be wrong.
 The callback PC and the mode-byte pointer are now stored separately as
 `trace_pc` and `trace_mode`; no instruction operand is inferred from the new
 hook's following instruction. Corresponding new hook PCs are `5CC16E` on Neo
-3.01 and `41CAC8` on Neo 3.21. All previous statements about shutting down at
+3.01 and `41CAC8` on Neo 3.15. All previous statements about shutting down at
 the mode-byte load describe older binaries.
 
 T rearming remains active for all non-hook stage-2 returns. Both trace stages
@@ -703,7 +703,7 @@ USB enumeration or hardware acceptance claims.
 Device-test binary: `/tmp/direct-usb-bootstrap-early-direct.bin`, 1024 bytes,
 SHA256 `8e11fed377bb5952b5c4607526c7bb06f737bf904932b61dac1143014fcb5b2e`.
 
-Result: PASS on AS3000 3.01, Neo 3.01 and Neo 3.21 for STOP recovery, traced
+Result: PASS on AS3000 3.01, Neo 3.01 and Neo 3.15 for STOP recovery, traced
 A-line dispatch, post-clear mode assignment, shutdown and 3FC checks. AS3000's
 additional first-reconnect assertions also PASS.
 

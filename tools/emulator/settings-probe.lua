@@ -1,4 +1,4 @@
--- Isolated System settings callbacks on original Neo 3.21, disposable RAM only.
+-- Isolated System settings callbacks on original Neo 3.15, disposable RAM only.
 -- No USB host, saved session, applet install, file/flash operation or LCD oracle.
 local machine=manager.machine
 local cpu=machine.devices[':maincpu'];local m=cpu.spaces.program

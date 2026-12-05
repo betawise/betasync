@@ -20,7 +20,7 @@ capability path used by OS 2.0. Windows 10/11 support both descriptor generation
 See [OS descriptor support](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/microsoft-defined-usb-descriptors)
 and [OS 2.0 specification](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/microsoft-os-2-0-descriptors-specification).
 
-## Findings in original Neo 3.21
+## Findings in original Neo 3.15
 
 The independently obtained input image is
 `Ghidra/Alphasmart Neo/SmartApplets/os3kneorom.os3kos`, SHA-256
@@ -47,7 +47,7 @@ behavior; current Windows 10/11 discovery must be measured too.
 The existing workspace research in
 `../../../betawise/research/usb/native-usb.md` establishes that `400xx` callbacks
 carry ordinary bulk bytes. They do not receive SETUP requests or descriptor
-queries. Its companion `focus-ownership.md` records a RAM-resident Neo 3.21
+queries. Its companion `focus-ownership.md` records a RAM-resident Neo 3.15
 custom USB engine running in disposable MAME state. That is a useful starting
 point for a custom control engine, not a working WinUSB implementation or a
 physical-board qualification. No permanent flash patch is necessarily required.
@@ -104,7 +104,7 @@ From the workspace root:
 
 ```sh
 python3 betasync/tools/rom/audit-neo-winusb.py
-# Or supply the separately obtained, exact Neo 3.21 ROM path explicitly.
+# Or supply the separately obtained, exact Neo 3.15 ROM path explicitly.
 python3 betasync/tools/rom/audit-neo-winusb.py /path/to/os3kneorom.os3kos
 cd betasync
 npm test

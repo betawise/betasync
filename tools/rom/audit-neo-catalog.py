@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only reviewed Neo 3.21 catalog anchors; not a USB/runtime qualification."""
+"""Read-only reviewed Neo 3.15 catalog anchors; not a USB/runtime qualification."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -26,5 +26,5 @@ for a,h in anchors.items():
     expected=bytes.fromhex(h)
     if b[a-0x410000:a-0x410000+len(expected)]!=expected:
         raise SystemExit(f'FAIL anchor {a:06x}')
-print('PASS reviewed Neo 3.21 count, index/raw-read, binding-tag and table-bound anchors')
+print('PASS reviewed Neo 3.15 count, index/raw-read, binding-tag and table-bound anchors')
 print('Scope: hash-gated static instructions; no USB, device/session changes or screen oracle')

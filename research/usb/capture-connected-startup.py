@@ -14,7 +14,7 @@ HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[2]
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('output',type=Path)
-p.add_argument('--variant',choices=['as3000','neo_3_01','neo_3_21'],required=True)
+p.add_argument('--variant',choices=['as3000','neo_3_01','neo_3_15'],required=True)
 p.add_argument('--call-audit',action='store_true',help='record calls/returns/SP transitions without instruction-loop suppression')
 p.add_argument('--applets',type=Path,default=Path('/tmp/applets'))
 a=p.parse_args();out=a.output.resolve();out.mkdir(parents=True,exist_ok=True)

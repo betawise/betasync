@@ -5,6 +5,10 @@ from pathlib import Path
 path=Path(__file__).resolve().parents[3]/'Ghidra/Alphasmart Neo/SmartApplets/os3kneorom.os3kos'
 b=path.read_bytes()
 if hashlib.sha256(b).hexdigest()!='32fe55bb50c1b58326bd303f14973b8402ddf8bf6662b210e4d5e9f931c7e6c0':raise SystemExit('Unsupported ROM fixture')
+# The static version reply and installed System metadata are distinct records.
+assert b[0x3ffc4:0x3ffc6] == bytes.fromhex('03 11')
+assert b[0x39602:0x39606] == bytes.fromhex('c0 ff ee ad')
+assert b[0x3963e:0x39641] == bytes.fromhex('03 15 20')
 anchors={
  0x410df8:'2cbc0046ffc0', # static version prefix
  0x410e5c:'0caf00000032012c', # first 50 bytes

@@ -39,7 +39,7 @@ and rearms T on every trace. Its measured entry-to-before-RTE cost is **76 cycle
 down from 110 in the device-working A-line candidate (31% less handler work).
 Exception entry/RTE and firmware execution are excluded from this comparison.
 Postincrement ROM signature scans also reduce discovery: the header-match test
-measures 5,989,400 / 5,971,794 / 8,520,878 cycles for AS3000 / Neo 3.01 / Neo 3.21.
+measures 5,989,400 / 5,971,794 / 8,520,878 cycles for AS3000 / Neo 3.01 / Neo 3.15.
 The original A-line candidate measured 8,262,472 / 8,237,438 / 11,833,134.
 
 ## Reproduction and results
@@ -91,7 +91,7 @@ python3 betasync/research/usb/run-trace-bridge-probe.py --profile-lcd --assembly
 
 All three controlled warm integrations passed. Saved-PC trace entries strictly
 inside the LCD entry/actual stack-return interval were 2,554 (AS3000), 647,162
-(Neo 3.01), and 647,167 (Neo 3.21). This excludes the entry/return boundary and
+(Neo 3.01), and 647,167 (Neo 3.15). This excludes the entry/return boundary and
 trampoline costs. These are observed fixture counts, not guaranteed physical
 counts: hardware-timer polling can depend on elapsed time and tracing overhead.
 At the earlier ordinary 98-cycle handler cost, the avoided handler work alone
