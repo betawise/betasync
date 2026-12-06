@@ -38,6 +38,12 @@ what remains in the image; missing or overwritten writing cannot always be
 recovered. Capture is destructive last-resort recovery: read the warning and
 try normal transfers first. Opening an existing BIN does not change the device.
 
+Recovery didn’t work? You can [report a problem](https://github.com/betawise/betasync/issues/new?template=recovery-report.yml)
+or reply to our Reddit announcement. Reports help even without a dump. Keep
+your original BIN, but don’t attach it publicly by default: it can contain
+private or deleted writing, filenames and passwords. If you’re willing to
+share one, discuss a method with a maintainer first.
+
 ## Connection help
 
 Use the HTTPS site and a browser that supports WebUSB. Windows may require the

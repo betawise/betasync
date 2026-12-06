@@ -96,6 +96,7 @@ test('interrupted capture automatically downloads a partial BIN without zero pad
   const env = await environment({ configured: true, failAfter: 3 }); try {
     await env.get('capture').click();
     assert.match(env.get('status').textContent, /Cable disconnected/);
+    assert.equal(env.get('recovery-help').open,true);
     assert.equal(env.downloads.length, 1); assert.match(env.downloads[0].name, /^alphasmart-3000-ram-\d{14}-partial-24\.bin$/);
     const bytes = new Uint8Array(await env.downloads[0].blob.arrayBuffer());
     assert.equal(bytes.length, 24); assert.deepEqual([...bytes.subarray(0, 8)], [0, 4, 0, 0, 0x52, 0x41, 0x4d, 0x44]);

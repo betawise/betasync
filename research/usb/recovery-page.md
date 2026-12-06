@@ -207,3 +207,15 @@ form terminators differ. See [Neo recovery qualification](neo-recovery.md) for
 reproduction, measured results and the limits of the SmallROM-entry fixture.
 The current Node 22 suite passes 169 tests, including profile selection,
 partial images, unchanged raw downloads, 512 KiB handoff and acknowledgment.
+
+## Voluntary failure reports
+
+Capture/recovery errors and empty scans open a help disclosure with a GitHub
+recovery-report form. Users may instead reply to the Reddit announcement.
+Reports ask for model/firmware/profile, browser/OS, symptoms, capture size and
+completeness, prior readability and loading history. No image bytes, filenames,
+document text, error strings or browser metadata are inserted into the issue
+URL or transmitted automatically. Empty output is not treated as proof of
+random RAM: profile mismatches, incomplete capture and earlier load failures
+remain possible explanations. BIN sharing is optional, with explicit public
+content cautions and a request to agree on a method before sharing.

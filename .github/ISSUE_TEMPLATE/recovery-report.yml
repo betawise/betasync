@@ -1,0 +1,45 @@
+name: RAM recovery problem
+description: Help diagnose a capture or image recovery failure, without uploading private writing.
+title: '[Recovery] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports are public. Please do not attach your BIN by default: RAM may contain private or deleted writing, filenames and passwords. Remove private details from errors and screenshots. A report is useful without a dump. Nothing is uploaded automatically by BetaSync.
+  - type: input
+    id: device
+    attributes:
+      label: AlphaSmart model and firmware
+      placeholder: For example, Neo with System 3.15; say if unknown.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: Include versions if known.
+  - type: input
+    id: profile
+    attributes:
+      label: Selected recovery profile
+      placeholder: AS3000, Neo 3.01, Neo 3.15, or capture failed before this step.
+  - type: textarea
+    id: failure
+    attributes:
+      label: What happened?
+      description: Include steps, expected behavior, errors with private details removed, and whether capture completed or stopped early. For a saved image, include its byte size if known.
+    validations:
+      required: true
+  - type: textarea
+    id: before
+    attributes:
+      label: What was on the device before recovery?
+      description: Was writing readable before SmallROM? How were files loaded (typing, Manager, neotools, etc.)? Did another tool or recovery attempt run first? No actual document text or filenames are needed.
+  - type: dropdown
+    id: sample
+    attributes:
+      label: Would you consider sharing a sample for diagnosis?
+      description: Entirely optional. Do not attach an image here; agree on a method with a maintainer first. Only share if you are comfortable disclosing everything it contains. Recovery is not guaranteed.
+      options:
+        - I prefer not to share a RAM image
+        - I may be willing to share one; please discuss a method first

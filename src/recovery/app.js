@@ -15,7 +15,7 @@ let lastPaint = 0, imageDate = new Date(), finished = false;
 let reviews = new Map(), ranges = new Map();
 const prefix = () => storage.subarray(0, received);
 const decoding = () => ({ skipHidden: !$('include-hidden').checked, glyphProfile: $('glyph-profile').value || 'annotate', includeForms: $('include-forms').checked, encoding:activeProfile.encoding });
-const status = (message, error = false) => { $('status').textContent = message; $('status').className = error ? 'error' : ''; };
+const status = (message, error = false) => { $('status').textContent = message; $('status').className = error ? 'error' : ''; if (error) $('recovery-help').open=true; };
 function controls() {
   for (const id of ['image-input', 'damage']) $(id).disabled = busy;
   for (const id of ['save-raw', 'inspect-range']) $(id).disabled = !received;
@@ -113,6 +113,7 @@ function analyze() {
   const suspect = report.candidates.filter(c => c.kind === 'file' && c.contentWarnings.length).length;
   $('candidate-count').textContent = `${report.candidates.length} recovery candidates`;
   $('analysis-status').textContent = `${report.scannedBytes.toLocaleString()} file-arena bytes scanned · ${report.damageApplied ? 'Conservative SmallROM workspace mask applied' : 'No SmallROM damage mask applied'} · ${report.complete ? 'Full image analyzed' : 'Analysis of received prefix'}${suspect ? ` · ${suspect} file(s) contain NUL glyph bytes without readable ASCII; verify the original load/readback` : ''}${report.omittedFragments ? ` · ${report.omittedFragments} additional fragments omitted from the list; raw RAM is retained` : ''}`;
+  if (received && !report.candidates.length) $('recovery-help').open=true;
   renderCandidates();
 }
 function progress(force = false) {

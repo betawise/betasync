@@ -70,6 +70,7 @@ test('manual range validation never exports uncaptured bytes', async () => {
     await env.load('partial.bin', new Uint8Array(512));
     env.get('range-start').value = '100'; env.get('range-end').value = '300';
     await env.click('inspect-range'); assert.match(env.get('status').textContent, /out of range/);
+    assert.equal(env.get('recovery-help').open,true);
     assert.equal(env.downloads.length, 0);
     await env.load('oversized.bin', new Uint8Array(0x80001));
     assert.match(env.get('status').textContent, /524,288/);

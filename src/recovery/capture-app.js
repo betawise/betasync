@@ -11,7 +11,7 @@ let ramSize = RAM_SIZE;
 let image = new Uint8Array(NEO_RAM_SIZE), received = 0, source = {}, busy = false;
 let capturedAt = new Date();
 let controller = null, started = 0, lastPaint = 0;
-const status = (message, error = false) => { $('status').textContent = message; $('status').className = error ? 'error' : ''; };
+const status = (message, error = false) => { $('status').textContent = message; $('status').className = error ? 'error' : ''; if (error) $('recovery-help').open=true; };
 function controls() {
   $('capture').disabled = busy || !supported || !acknowledged;
   $('stop').disabled = !controller || controller.signal.aborted;
