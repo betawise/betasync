@@ -1,3 +1,4 @@
+import { mockGlobals } from './fixtures/globals.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +17,6 @@ class Element {
 }
 let serial=0;
 async function environment({ settings = false, text = false, management = false, remembered = false } = {}) {
-  const old={document:globalThis.document,navigator:globalThis.navigator,window:globalThis.window,URL:globalThis.URL};
   const nodes=new Map([...fs.readFileSync(new URL('../index.html',import.meta.url),'utf8').matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   const doc={body:new Element('body'),getElementById:id=>nodes.get(id),createElement:tag=>new Element(tag),querySelectorAll(selector){
     const found=new Set(),classes=selector.split(',').map(s=>s.trim().slice(1));
@@ -53,13 +53,13 @@ async function environment({ settings = false, text = false, management = false,
   const downloads=[],urlStore=new Map();let urlCount=0;
   const create=doc.createElement;
   doc.createElement=tag=>{const node=create(tag);if(tag==='a')node.onclick=()=>downloads.push({name:node.download,blob:urlStore.get(node.href)});return node;};
-  Object.assign(globalThis,{document:doc,window:{isSecureContext:true},navigator:{usb:{getDevices:async()=>remembered?[device]:[],requestDevice:async()=>{if(remembered)throw new Error('Redundant device chooser');return device;},addEventListener:(name,fn)=>listeners.set(name,fn)}},
+  const restoreGlobals = mockGlobals({document:doc,window:{isSecureContext:true},navigator:{usb:{getDevices:async()=>remembered?[device]:[],requestDevice:async()=>{if(remembered)throw new Error('Redundant device chooser');return device;},addEventListener:(name,fn)=>listeners.set(name,fn)}},
     URL:{createObjectURL:blob=>{const id=`fixture:${++urlCount}`;urlStore.set(id,blob);return id;},revokeObjectURL:()=>{}}});
   await import(`../src/app.js?ui=${++serial}`);
   const get=id=>nodes.get(id),change=id=>get(id).onchange?.(),click=id=>get(id).click();
   const file=(id,name,bytes)=>{get(id).files=[{name,size:bytes.length,arrayBuffer:async()=>Uint8Array.from(bytes).buffer}];change(id);};
   return {fw,device,doc,get,change,click,file,downloads,async connect(){await click('connect');},
-    async select(){await doc.querySelectorAll('.file')[0].click();},close(){Object.assign(globalThis,old);}};
+    async select(){await doc.querySelectorAll('.file')[0].click();},close(){restoreGlobals();}};
 }
 const isMutating=fw=>fw.trace.some(t=>[0x1f,6,2,0x0b,7,0x15].includes(t[0]));
 

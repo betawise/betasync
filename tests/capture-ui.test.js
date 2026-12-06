@@ -1,3 +1,4 @@
+import { mockGlobals } from './fixtures/globals.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +17,6 @@ let serial = 0;
 async function environment({ configured = false, failAfter = null, ramSize = 0x40000 } = {}) {
   const html = fs.readFileSync(new URL('../capture.html', import.meta.url), 'utf8');
   const nodes = new Map([...html.matchAll(/id="([^"]+)"/g)].map(m => [m[1], new Element()]));
-  const old = { document: globalThis.document, navigator: globalThis.navigator, window: globalThis.window, URL: globalThis.URL };
   const commands = { ...captureCommands }, trace = [], downloads = [], blobs = new Map();
   let reads = 0, uploadRemaining = 0; const acknowledgements = [];
   const alt = { alternateSetting: 0, interfaceClass: 2, interfaceSubclass: 1, interfaceProtocol: 0,
@@ -53,7 +53,7 @@ async function environment({ configured = false, failAfter = null, ramSize = 0x4
     captureCommands.command02 = async usb => usb.write(Uint8Array.of(2));
     captureCommands.command17 = async usb => usb.write(Uint8Array.of(0x17));
   }
-  Object.assign(globalThis, {
+  const restoreGlobals = mockGlobals({
     window: { isSecureContext: true }, navigator: { usb: { async requestDevice() { return device; } } },
     document: { body: new Element(), getElementById: id => nodes.get(id), createElement(tag) {
       const el = new Element(); if (tag === 'a') el.onclick = () => downloads.push({ name: el.download, blob: blobs.get(el.href) }); return el;
@@ -62,7 +62,7 @@ async function environment({ configured = false, failAfter = null, ramSize = 0x4
   });
   await import(`../src/recovery/capture-app.js?test=${++serial}`);
   return { get: id => nodes.get(id), trace, downloads, reads: () => reads,
-    close() { Object.assign(globalThis, old); Object.assign(captureCommands, commands); } };
+    close() { restoreGlobals(); Object.assign(captureCommands, commands); } };
 }
 test('capture page uploads configured payload then treats 17 response as raw RAM', async () => {
   const env = await environment(); try {

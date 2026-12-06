@@ -1,3 +1,4 @@
+import { mockGlobals } from './fixtures/globals.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,13 +15,12 @@ class Element {
 }
 let serial = 0;
 async function environment({ usb = false } = {}) {
-  const old = { document: globalThis.document, navigator: globalThis.navigator, window: globalThis.window, URL: globalThis.URL };
   const html = fs.readFileSync(new URL('../recovery.html', import.meta.url), 'utf8');
   const nodes = new Map([...html.matchAll(/id="([^"]+)"/g)].map(m => [m[1], new Element()]));
   const get = id => nodes.get(id);
   get('damage').value = 'auto'; get('filter').value = 'all'; get('include-hidden').checked = true; get('include-forms').checked = true;
   const downloads = [], urls = new Map(); let chooserCalls = 0;
-  Object.assign(globalThis, {
+  const restoreGlobals = mockGlobals({
     window: { isSecureContext: true, location: { hash: '' } }, navigator: usb ? { usb: { async requestDevice() { chooserCalls++; throw new Error('Chooser cancelled'); } } } : {},
     document: { getElementById: get, body: new Element('body'), createElement(tag) {
       const el = new Element(tag);
@@ -33,7 +33,7 @@ async function environment({ usb = false } = {}) {
   return { get, downloads, chooserCalls: () => chooserCalls,
     async load(name, bytes) { get('image-input').files = [{ name, size: bytes.length, arrayBuffer: async () => bytes.slice().buffer }]; await get('image-input').onchange(); },
     async click(id) { return get(id).click(); },
-    close() { Object.assign(globalThis, old); } };
+    close() { restoreGlobals(); } };
 }
 
 test('offline recovery UI carves text, offers independent downloads, manual ranges and a BIN backup', async () => {
