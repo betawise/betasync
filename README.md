@@ -34,11 +34,12 @@ the device can prevent connection.
 ## Download documents and backups
 
 For an AS3000 RAM dump, use [Capture RAM](capture.html) for Small ROM entry
-instructions, WebUSB acquisition, and automatic raw/ZIP downloads. The
+instructions, WebUSB acquisition, and an automatic timestamped BIN download. The
 `02`/`17` recovery exchanges and the RAM dump payload/trigger constants live in
 `src/recovery/capture-commands.js`.
-The independent [RAM image browser](recovery.html) opens raw images or RAM ZIPs,
-reconstructs candidate files, and scans for orphaned text.
+The independent [RAM image browser](recovery.html) opens raw BIN images,
+reconstructs candidate files, and scans for orphaned text. Review candidates
+one at a time and download the individual files you want to keep.
 See [recovery notes](research/usb/recovery-page.md) for prerequisites and limits.
 
 Choose an applet from the dropdown (AlphaWord is selected by default), then
