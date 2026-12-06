@@ -6,13 +6,14 @@ import { offerImage } from './handoff.js';
 
 const $ = id => document.getElementById(id);
 const supported = !!navigator.usb && window.isSecureContext;
+let acknowledged = false;
 let ramSize = RAM_SIZE;
 let image = new Uint8Array(NEO_RAM_SIZE), received = 0, source = {}, busy = false;
 let capturedAt = new Date();
 let controller = null, started = 0, lastPaint = 0;
 const status = (message, error = false) => { $('status').textContent = message; $('status').className = error ? 'error' : ''; };
 function controls() {
-  $('capture').disabled = busy || !supported;
+  $('capture').disabled = busy || !supported || !acknowledged;
   $('stop').disabled = !controller || controller.signal.aborted;
   $('browse-capture').disabled = !received || busy || ramSize !== RAM_SIZE;
 }
@@ -36,7 +37,7 @@ function save() {
   $('download-status').textContent = `Download offered: ${name}. Your original RAM bytes are preserved in the BIN file.`;
 }
 $('capture').onclick = async () => {
-  if (busy) return;
+  if (busy || !acknowledged) return;
   let transport, captureStarted = false;
   try {
     busy = true; $('capture-results').hidden = false; controls(); status('Choose the AlphaSmart 3000 or Neo in the USB device chooser.');
@@ -85,3 +86,16 @@ function showPreparation() {
 $('prepare-next').onclick = () => { preparation=Math.min(3,preparation+1); showPreparation(); };
 $('prepare-back').onclick = () => { if (!busy) { preparation=Math.max(1,preparation-1); showPreparation(); } };
 showPreparation();
+
+$('risk-ack').onchange = () => {
+  $('begin-recovery').disabled = !$('risk-ack').checked;
+  if (!$('risk-ack').checked && !busy) {
+    acknowledged=false; $('smallrom-steps').hidden=true;
+    $('begin-recovery').hidden=false; controls();
+  }
+};
+$('begin-recovery').onclick = () => {
+  if (!$('risk-ack').checked) return;
+  acknowledged=true; $('smallrom-steps').hidden=false;
+  $('begin-recovery').hidden=true; controls();
+};

@@ -2,6 +2,7 @@ import { mockGlobals } from './fixtures/globals.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { URL as NodeURL } from 'node:url';
 import { webcrypto } from 'node:crypto';
 import { captureCommands, RAM_DUMP_PAYLOAD } from '../src/recovery/capture-commands.js';
 import { offerImage, receiveImage } from '../src/recovery/handoff.js';
@@ -14,7 +15,7 @@ class Element {
   remove() {}
 }
 let serial = 0;
-async function environment({ configured = false, failAfter = null, ramSize = 0x40000 } = {}) {
+async function environment({ configured = false, failAfter = null, ramSize = 0x40000, acknowledged = true } = {}) {
   const html = fs.readFileSync(new URL('../capture.html', import.meta.url), 'utf8');
   const nodes = new Map([...html.matchAll(/id="([^"]+)"/g)].map(m => [m[1], new Element()]));
   const commands = { ...captureCommands }, trace = [], downloads = [], blobs = new Map();
@@ -61,6 +62,7 @@ async function environment({ configured = false, failAfter = null, ramSize = 0x4
     URL: { createObjectURL(blob) { const key = String(blobs.size); blobs.set(key, blob); return key; }, revokeObjectURL() {} },
   });
   await import(`../src/recovery/capture-app.js?test=${++serial}`);
+  if (acknowledged) { nodes.get('risk-ack').checked=true; nodes.get('risk-ack').onchange(); nodes.get('begin-recovery').click(); }
   return { get: id => nodes.get(id), trace, downloads, reads: () => reads,
     close() { restoreGlobals(); Object.assign(captureCommands, commands); } };
 }
@@ -156,4 +158,25 @@ test('capture preparation shows one instruction at a time and allows going back'
     assert.equal(env.get('prepare-2').hidden, false);
     assert.equal(env.get('connect-options').hidden, true);
   } finally { env.close(); }
+});
+
+test('destructive capture requires acknowledgment while existing BIN links stay available', async () => {
+  const env=await environment({acknowledged:false});
+  try {
+    assert.equal(env.get('capture').disabled,true);
+    // Even a direct handler call cannot reach USB before acceptance.
+    await env.get('capture').onclick(); assert.deepEqual(env.trace,[]);
+    env.get('risk-ack').checked=true; env.get('risk-ack').onchange();
+    assert.equal(env.get('begin-recovery').disabled,false);
+    await env.get('begin-recovery').click();
+    assert.equal(env.get('smallrom-steps').hidden,false);
+    assert.equal(env.get('capture').disabled,false);
+    env.get('risk-ack').checked=false; env.get('risk-ack').onchange();
+    assert.equal(env.get('smallrom-steps').hidden,true);
+    assert.equal(env.get('capture').disabled,true);
+    const html=fs.readFileSync(new NodeURL('../capture.html',import.meta.url),'utf8');
+    assert.match(html,/Last-resort recovery: this can destroy data/);
+    assert.match(html.slice(0,html.indexOf('id="smallrom-steps"')),/href="recovery.html"/);
+    assert.match(html, /id="smallrom-steps" hidden/);
+  } finally {env.close();}
 });

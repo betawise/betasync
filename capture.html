@@ -10,6 +10,15 @@
   <header><a class="brand" href="./"><span class="brand-mark">β</span> BetaSync</a><span class="badge">RAM Capture</span><a class="back-link" href="recovery.html">Browse a RAM image</a></header>
   <main class="recovery-main">
     <section class="intro"><p class="eyebrow">ALPHASMART RAM RECOVERY</p><h1>Let’s recover your writing.</h1><p>We’ll save your RAM first, then walk through the files it contains.</p><a class="button-link" href="recovery.html">Already have a BIN file? Open it here →</a></section>
+    <section id="risk-warning" class="recovery-danger" aria-labelledby="risk-title">
+      <h2 id="risk-title">Last-resort recovery: this can destroy data.</h2>
+      <p>Entering SmallROM and connecting for capture overwrites parts of RAM, including some filenames and file information. Try normal document transfer first.</p>
+      <p>Continue only if normal recovery is unavailable and you accept that some data may be permanently lost. Capturing RAM cannot restore bytes that have already been overwritten.</p>
+      <label class="check"><input id="risk-ack" type="checkbox"> I understand that this process can permanently destroy data, and I need last-resort recovery.</label>
+      <button id="begin-recovery" disabled>Continue to SmallROM instructions</button>
+      <p><a href="recovery.html">Open an existing BIN instead — read-only, no device changes</a></p>
+    </section>
+    <div id="smallrom-steps" hidden>
     <p id="step-count" class="eyebrow" role="status">Step 1 of 4</p>
     <section class="source-card" aria-labelledby="prepare-title"><h2 id="prepare-title">Enter Small ROM</h2>
       <div id="prepare-1"><p>Turn your AlphaSmart off. Hold these four keys, then turn it on:</p><p class="key-chord"><strong>Right Shift + Comma (,) + Period (.) + Slash (/)</strong></p><p>Keep holding until you see <strong>Enter Small ROM Password:</strong>.</p></div>
@@ -33,6 +42,7 @@ Connected to computer via USB.</pre><p>Next, choose your AlphaSmart in the brows
 python3 -m http.server 4173 --bind 127.0.0.1</pre><p>Then open <a href="http://127.0.0.1:4173/capture.html">http://127.0.0.1:4173/capture.html</a> in a WebUSB-capable browser. Keep that terminal running while using the page.</p></div>
       </div>
     </section>
+    </div>
     <footer><span>Your RAM stays on your devices.</span><a href="recovery.html">Open a saved image</a><a href="research/usb/recovery-page.md">Recovery notes</a></footer>
   </main>
 </body>
