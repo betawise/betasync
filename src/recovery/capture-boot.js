@@ -6,6 +6,8 @@
   const support = document.getElementById('usb-support');
   const help = document.getElementById('startup-help');
   const fail = message => {
+    document.getElementById('capture-results').hidden = false;
+    document.getElementById('connect-options').hidden = false;
     button.disabled = true;
     status.textContent = message;
     status.className = 'error';

@@ -14,7 +14,8 @@ function smallromPresent(b) {
   return b.length >= 0xe8a && signature.every((v, i) => b[0xc1c + i] === v) && u32(b, 0xd82) === 0x0aaa47eb;
 }
 
-export function scanRAM(bytes, { damage = 'auto', carve = true } = {}) {
+export function scanRAM(bytes, { damage = 'auto', carve = true, skipHidden = false, glyphProfile = 'annotate', includeForms = false } = {}) {
+  const decoding = { skipHidden, glyphProfile, includeForms };
   if (!(bytes instanceof Uint8Array) || bytes.length > PROFILE.size) throw new Error('Expected up to 256 KiB of raw AS3000 RAM starting at address zero.');
   const smallrom = damage === 'yes' || damage === 'auto' && smallromPresent(bytes);
   // Conservative envelopes: marker-equal bytes inside these writes are not proof
@@ -93,7 +94,7 @@ export function scanRAM(bytes, { damage = 'auto', carve = true } = {}) {
     const availableEnd = Math.min(allocationEnd, bytes.length);
     if (availableEnd <= r.start) continue;
     const allocation = bytes.subarray(r.start, availableEnd);
-    const decodedAllocation = decodeText(allocation);
+    const decodedAllocation = decodeText(allocation, decoding);
     for (const option of lengths) {
       if (option.length <= allocation.length) {
         const gap = decodedAllocation.gaps.find(g => g.end === option.length);
@@ -104,7 +105,7 @@ export function scanRAM(bytes, { damage = 'auto', carve = true } = {}) {
     const primary = lengths[0]?.length ?? r.capacity;
     const end = Math.min(r.start + primary, bytes.length);
     const complete = allocationEnd <= bytes.length;
-    const analysis = decodeText(bytes.subarray(r.start, end));
+    const analysis = decodeText(bytes.subarray(r.start, end), decoding);
     evidence.push(...lengths.map(v => `${v.length} bytes: ${v.reason}`));
     if (r.fileId === null) evidence.push('File ID damaged; numbering can be reconstructed within the owning applet/user group.');
     if (!complete) evidence.push('Allocation has not been fully received.');
@@ -126,7 +127,7 @@ export function scanRAM(bytes, { damage = 'auto', carve = true } = {}) {
         if (candidates.filter(c => c.kind === 'fragment').length >= 512) {
           omittedFragments++; start = null; letters = 0; meaningful = 0; return;
         }
-        const analysis = decodeText(bytes.subarray(start, end));
+        const analysis = decodeText(bytes.subarray(start, end), decoding);
         const overlaps = files.filter(c => start < c.allocationEnd && end > c.start).map(c => c.slot);
         candidates.push({ key: `fragment-${start}`, kind: 'fragment', name: `Text fragment at ${hex(start)}`, start, end,
           allocationEnd: end, lengths: [], confidence: 'Fragment', complete: end < Math.min(bytes.length, top),
@@ -151,6 +152,6 @@ export function scanRAM(bytes, { damage = 'auto', carve = true } = {}) {
     smallrom, arenaEnd: top, lastSlot, candidates, omittedFragments, scannedBytes: Math.max(0, Math.min(bytes.length, top) - PROFILE.arena),
     notes: ['Raw image is unchanged. A USB dump is a live stream, not an atomic snapshot.',
       'Header consistent does not certify original contents or boundaries. Alternatives and allocation tails remain available.',
-      'AS3000 native plain-byte conversion omits gap/format records, converts A1/A3/AD, and defaults to retaining hidden writing. Unicode export annotates unmapped glyphs; native text bytes are also retained.',
+      `AS3000 control conversion omits gap/format records and converts A1/A3/AD. Hidden writing is ${skipHidden ? 'excluded' : 'included'}; stored form markup is ${includeForms ? 'retained without evaluation' : 'omitted'}. Unicode glyph profile: ${glyphProfile}; native text bytes are also retained.`,
       'Content carving runs independently of headers, but is conservative and may miss damaged, non-ASCII, binary, or applet-specific documents. Manual ranges remain available.'] };
 }

@@ -14,5 +14,7 @@
   {"name":"escaped literal gap","raw":"61b0a7b062","plain":"61a762"},
   {"name":"AS3000 form envelope","raw":"61a83c464f524d3e3c2f464f524d3ea962","plain":"6162"},
   {"name":"non ASCII native bytes are not guessed as Unicode","raw":"e9808d810a","plain":"e9808d810a"},
-  {"name":"bounded gap","raw":"48656c6c6fa7a7a7a7a7a7a7a7776f726c640d","plain":"48656c6c6f776f726c640d","gap":[5,13]}
+  {"name":"bounded gap","raw":"48656c6c6fa7a7a7a7a7a7a7a7776f726c640d","plain":"48656c6c6f776f726c640d","gap":[5,13]},
+  {"name":"NUL, 8F and 80 are glyph bytes, not AS3000 gap delimiters","raw":"008f80a7a700","plain":"008f8000","gap":[3,5]},
+  {"name":"US glyph bytes pass through original AS3000 plain conversion","raw":"001d9dc9b0bdb011a10d","plain":"001d9dc9bd11200d"}
 ]

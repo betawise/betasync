@@ -1,22 +1,27 @@
+import { ramFilename } from './filename.js';
+import { boundaryClue } from './review.js';
 import { scanRAM, decodeText, hex, PROFILE } from './scan.js';
 import { receiveImage } from './handoff.js';
 const RAM_SIZE = PROFILE.size;
-import { recoveryArchive, readRecoveryZIP, candidateStem } from './archive.js';
+import { candidateStem } from './archive.js';
 
 const $ = id => document.getElementById(id);
 let storage = new Uint8Array(RAM_SIZE), received = 0, source = {}, report = null;
 let busy = false, selectedKey = null, manual = [], choices = new Map();
-let lastPaint = 0;
+let lastPaint = 0, imageDate = new Date(), finished = false;
+let reviews = new Map(), ranges = new Map();
 const prefix = () => storage.subarray(0, received);
-const decoding = () => ({ skipHidden: !$('include-hidden').checked });
+const decoding = () => ({ skipHidden: !$('include-hidden').checked, glyphProfile: $('glyph-profile').value || 'annotate', includeForms: $('include-forms').checked });
 const status = (message, error = false) => { $('status').textContent = message; $('status').className = error ? 'error' : ''; };
 function controls() {
   for (const id of ['image-input', 'damage']) $(id).disabled = busy;
-  for (const id of ['save-raw', 'save-zip', 'inspect-range']) $(id).disabled = !received;
+  for (const id of ['save-raw', 'inspect-range']) $(id).disabled = !received;
 }
 function reset(bytes, metadata) {
   storage = new Uint8Array(RAM_SIZE); storage.set(bytes); received = bytes.length; source = metadata;
   report = null; manual = []; choices = new Map(); selectedKey = null;
+  reviews = new Map(); ranges = new Map(); finished = false; imageDate = new Date();
+  $('open-image').hidden = true; $('walker').hidden = false;
 }
 function download(bytes, name, type = 'application/octet-stream') {
   const url = URL.createObjectURL(new Blob([bytes], { type })), link = document.createElement('a');
@@ -32,35 +37,47 @@ function number(id, max) {
 }
 function chosen(c) {
   const wanted = choices.get(c.key);
-  return wanted == null ? c : { ...c, end: Math.min(c.start + wanted, received) };
+  return ranges.has(c.key) ? { ...c, ...ranges.get(c.key) } : wanted == null ? c : { ...c, end: Math.min(c.start + wanted, received) };
 }
 function allCandidates() { return [...(report?.candidates || []), ...manual]; }
 function detail() {
   const original = allCandidates().find(c => c.key === selectedKey);
-  $('detail').hidden = !original;
+  $('detail').hidden = !original || finished;
+  reviewControls();
   if (!original) return;
   const c = chosen(original), raw = storage.subarray(c.start, c.end), decoded = decodeText(raw, decoding());
   $('candidate-title').textContent = c.name;
+  $('review-start').value = c.start.toString(16); $('review-end').value = c.end.toString(16);
+  const following = walkCandidates()[walkCandidates().findIndex(v => v.key === c.key)+1];
+  const next = following && chosen(following);
+  $('share-boundary').disabled = !next || c.end >= next.end;
+  const tail = decoded.text.slice(-180), head = next ? decodeText(storage.subarray(next.start, next.end), decoding()).text.slice(0,180) : '';
+  $('boundary-before').textContent = tail || '(No decoded text)';
+  $('boundary-after').textContent = next ? head || '(No decoded text)' : '(Last candidate)';
+  const clue = next ? boundaryClue(c, next, tail, head) : '';
+  $('boundary-hint').hidden = !clue; $('boundary-hint').textContent = clue;
   $('candidate-kind').textContent = c.confidence;
-  $('candidate-meta').textContent = `${hex(c.start)}–${hex(c.end)} (end exclusive) · ${raw.length.toLocaleString()} received bytes · ${decoded.gaps.length} gap(s)`;
+  $('candidate-meta').textContent = `${hex(c.start)}–${hex(c.end)} (end exclusive) · ${raw.length.toLocaleString()} stored bytes · ${decoded.decodedBytes.toLocaleString()} decoded native text bytes · ${decoded.gapBytes.toLocaleString()} gap bytes excluded`;
   const select = $('length-choice'); select.replaceChildren();
-  const options = [...c.lengths.map(v => ({ value: v.length, label: `${v.length.toLocaleString()} bytes · ${v.reason}` }))];
+  const options = [...c.lengths.map(v => ({ value: v.length, label: `${v.length.toLocaleString()} stored bytes · ${v.reason}` }))];
   const full = c.allocationEnd - c.start;
   if (!options.some(v => v.value === full)) options.push({ value: full, label: `${full.toLocaleString()} bytes · full allocation / candidate range; may include stale tail` });
+  if (ranges.has(c.key)) options.push({value:c.end-c.start, label:`${(c.end-c.start).toLocaleString()} stored bytes · your selected boundaries`});
   for (const item of options) {
     const option = document.createElement('option'); option.value = String(item.value); option.textContent = item.label;
     select.append(option);
   }
-  select.value = String(choices.get(c.key) ?? (original.end - original.start));
+  select.value = String(ranges.has(c.key) ? c.end-c.start : choices.get(c.key) ?? (original.end - original.start));
   if (!options.some(v => String(v.value) === select.value)) select.value = String(options[0]?.value ?? 0);
   $('candidate-preview').textContent = decoded.text.slice(0, 50000) + (decoded.text.length > 50000 ? '\n[Preview shortened; download contains the whole selected range.]' : '');
   $('evidence').replaceChildren();
-  for (const line of [...c.evidence, ...(!c.complete ? ['This range may change as more RAM arrives. Downloads currently contain only received bytes.'] : [])]) {
+  for (const line of [...decoded.contentWarnings, ...c.evidence, ...(!c.complete ? ['This range may change as more RAM arrives. Downloads currently contain only received bytes.'] : [])]) {
     const li = document.createElement('li'); li.textContent = line; $('evidence').append(li);
   }
   $('download-allocation').disabled = c.kind !== 'file';
 }
 function renderCandidates() {
+  if (!selectedKey && !finished) selectedKey = walkCandidates()[0]?.key ?? null;
   const filter = $('filter').value;
   const list = allCandidates().filter(c => filter === 'all' || c.kind === filter);
   const container = $('candidates'), scroll = container.scrollTop;
@@ -74,16 +91,17 @@ function renderCandidates() {
     const button = document.createElement('button'); button.className = 'candidate';
     button.setAttribute('aria-pressed', String(c.key === selectedKey));
     const title = document.createElement('strong'); title.textContent = c.name;
-    const info = document.createElement('small'); info.textContent = `${c.confidence} · ${hex(c.start)} · ${(c.end - c.start).toLocaleString()} bytes`;
-    button.append(title, info); button.onclick = () => { selectedKey = c.key; renderCandidates(); }; container.append(button);
+    const info = document.createElement('small'); info.textContent = `${c.confidence} · ${hex(c.start)} · ${(c.end - c.start).toLocaleString()} stored bytes · ${c.decodedBytes.toLocaleString()} decoded text bytes`;
+    button.append(title, info); button.onclick = () => { selectedKey = c.key; finished = false; renderCandidates(); }; container.append(button);
   }
   container.scrollTop = scroll;
   detail();
 }
 function analyze() {
-  report = scanRAM(prefix(), { damage: $('damage').value });
+  report = scanRAM(prefix(), { damage: $('damage').value, ...decoding() });
+  const suspect = report.candidates.filter(c => c.kind === 'file' && c.contentWarnings.length).length;
   $('candidate-count').textContent = `${report.candidates.length} recovery candidates`;
-  $('analysis-status').textContent = `${report.scannedBytes.toLocaleString()} file-arena bytes scanned · ${report.smallrom ? 'Measured SmallROM damage excluded from trusted fields' : 'No SmallROM damage mask applied'} · ${report.complete ? 'Full image analyzed' : 'Analysis of received prefix'}${report.omittedFragments ? ` · ${report.omittedFragments} additional fragments omitted from the list; raw RAM is retained` : ''}`;
+  $('analysis-status').textContent = `${report.scannedBytes.toLocaleString()} file-arena bytes scanned · ${report.smallrom ? 'Measured SmallROM damage excluded from trusted fields' : 'No SmallROM damage mask applied'} · ${report.complete ? 'Full image analyzed' : 'Analysis of received prefix'}${suspect ? ` · ${suspect} file(s) contain NUL glyph bytes without readable ASCII; verify the original load/readback` : ''}${report.omittedFragments ? ` · ${report.omittedFragments} additional fragments omitted from the list; raw RAM is retained` : ''}`;
   renderCandidates();
 }
 function progress(force = false) {
@@ -96,37 +114,67 @@ function progress(force = false) {
   analyze(); controls();
 }
 
+function walkCandidates() { return allCandidates().sort((a,b) => a.start-b.start || a.end-b.end); }
+function reviewControls() {
+  const list = walkCandidates(), index = list.findIndex(c => c.key === selectedKey);
+  $('review-progress').textContent = list.length ? finished ? 'Review complete' : `File or fragment ${index+1} of ${list.length}` : 'No writing found';
+  $('review-state').textContent = reviews.get(selectedKey) === 'confirmed' ? 'You confirmed these boundaries.' : 'Check the beginning and ending before confirming.';
+  $('review-back').disabled = !list.length || (!finished && index <= 0);
+  $('review-skip').disabled = $('review-confirm').disabled = !list.length || finished;
+  $('review-complete').hidden = !finished;
+  $('review-summary').textContent = `${[...reviews.values()].filter(v => v === 'confirmed').length} confirmed · ${list.length - [...reviews.values()].filter(v => v === 'confirmed').length} still available to review.`;
+}
+function advance(decision) {
+  if (!selectedKey || finished) return;
+  reviews.set(selectedKey, decision);
+  const list=walkCandidates(), index=list.findIndex(c => c.key === selectedKey);
+  if (index+1 < list.length) selectedKey=list[index+1].key;
+  else finished=true;
+  renderCandidates();
+}
+$('review-confirm').onclick = () => advance('confirmed');
+$('review-skip').onclick = () => advance('skipped');
+$('review-back').onclick = () => { const list=walkCandidates(), i=list.findIndex(c=>c.key===selectedKey); selectedKey=list[finished ? list.length-1 : Math.max(0,i-1)]?.key; finished=false; renderCandidates(); };
+$('review-restart').onclick = () => { finished=false; selectedKey=walkCandidates()[0]?.key; renderCandidates(); };
+$('share-boundary').onclick = () => {
+  const list=walkCandidates(), i=list.findIndex(c=>c.key===selectedKey);
+  const current=selected(), next=list[i+1] && chosen(list[i+1]);
+  if (!next || current.end>=next.end) return;
+  ranges.set(next.key,{start:current.end,end:next.end}); reviews.delete(next.key);
+  detail(); status('Next file now starts at this file’s end. Review both files before confirming.');
+};
+$('apply-boundary').onclick = () => {
+  try {
+    const start=number('review-start',received), end=number('review-end',received);
+    if (end<=start) throw new Error('End must be after start and within the captured image.');
+    ranges.set(selectedKey,{start,end}); reviews.delete(selectedKey); detail();
+    status('Selected boundaries updated. Review them before confirming.');
+  } catch(error) { status(error.message,true); }
+};
+
 $('image-input').onchange = async () => {
   if (busy) return;
   const file = $('image-input').files[0]; if (!file) return;
   try {
-    if (file.size > 32 * 1024 * 1024) throw new Error('Image or ZIP exceeds 32 MiB.');
+    if (file.size > RAM_SIZE) throw new Error('Choose a raw AS3000 RAM prefix of 1–262,144 bytes starting at address zero.');
     busy = true; controls(); status('Opening image…');
     const data = new Uint8Array(await file.arrayBuffer());
-    const zip = data[0] === 0x50 && data[1] === 0x4b && data[2] === 3 && data[3] === 4;
-    const bytes = zip ? readRecoveryZIP(data) : data;
+    if (data[0] === 0x50 && data[1] === 0x4b && data[2] === 3 && data[3] === 4) throw new Error('Choose the raw BIN backup, not a ZIP archive.');
+    const bytes = data;
     if (!bytes.length || bytes.length > RAM_SIZE) throw new Error('Choose a raw AS3000 RAM prefix of 1–262,144 bytes starting at address zero.');
-    reset(bytes, { kind: zip ? 'recovery-zip' : 'raw-file', name: file.name });
+    reset(bytes, { kind: 'raw-file', name: file.name });
     status(`${file.name}: ${bytes.length === RAM_SIZE ? 'complete RAM image' : 'partial RAM image; missing bytes are not padded'}.`);
   } catch (error) { status(error.message, true); }
   finally { busy = false; progress(true); controls(); $('image-input').value = ''; }
 };
-$('damage').onchange = () => analyze();
+$('change-image').onclick = () => { $('open-image').hidden = false; };
+$('damage').onchange = () => { reviews.clear(); finished=false; analyze(); };
 $('filter').onchange = renderCandidates;
-$('include-hidden').onchange = detail;
-$('length-choice').onchange = () => { choices.set(selectedKey, Number($('length-choice').value)); detail(); };
-$('save-raw').onclick = () => download(prefix().slice(), received === RAM_SIZE ? 'as3000-ram.bin' : `as3000-ram-partial-${received}.bin`);
-$('save-zip').onclick = async () => {
-  const image = prefix().slice(), selected = allCandidates().filter(c => c.kind !== 'manual').map(chosen);
-  $('save-zip').disabled = true;
-  try {
-    // Selected extents are recorded in provenance; full allocations retain tails.
-    const zip = await recoveryArchive(image, { source: { ...source, selectedExtents: selected.map(c => ({ key: c.key, start: c.start, end: c.end })) },
-      damage: $('damage').value, manual: manual.map(chosen), ...decoding() });
-    download(zip, image.length === RAM_SIZE ? 'as3000-recovery.zip' : `as3000-recovery-partial-${image.length}.zip`, 'application/zip');
-  } catch (error) { status(error.message, true); }
-  finally { controls(); }
-};
+$('include-hidden').onchange = analyze;
+$('include-forms').onchange = analyze;
+$('glyph-profile').onchange = analyze;
+$('length-choice').onchange = () => { ranges.delete(selectedKey); reviews.delete(selectedKey); choices.set(selectedKey, Number($('length-choice').value)); detail(); };
+$('save-raw').onclick = () => download(prefix().slice(), ramFilename(RAM_SIZE, received, imageDate));
 function selected() { const c = allCandidates().find(c => c.key === selectedKey); return c && chosen(c); }
 $('download-raw').onclick = () => { const c = selected(); if (c) download(storage.slice(c.start, c.end), `${candidateStem(c)}.raw`); };
 $('download-text').onclick = () => { const c = selected(); if (c) download(new TextEncoder().encode(decodeText(storage.subarray(c.start, c.end), decoding()).text), `${candidateStem(c)}.txt`, 'text/plain;charset=utf-8'); };
@@ -140,7 +188,7 @@ $('inspect-range').onclick = () => {
     if (!manual.some(c => c.key === key)) manual.push({ key, kind: 'manual', name: `Custom range ${hex(start)}–${hex(end)}`,
       start, end, allocationEnd: end, lengths: [], confidence: 'Manual range', complete: true,
       evidence: ['User-selected byte range; no file boundary is implied.'], ...decodeText(storage.subarray(start, end)) });
-    selectedKey = key; $('filter').value = 'all'; renderCandidates();
+    selectedKey = key; finished = false; $('filter').value = 'all'; renderCandidates();
   } catch (error) { status(error.message, true); }
 };
 controls();

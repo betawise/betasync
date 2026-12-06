@@ -3,6 +3,13 @@
 // Native byte equivalents: A1 -> space, A3 -> tab, AD -> hyphen.
 // A4 layout marker, A7 gap, A8..A9 form, B0 literal, B1/B2 flags,
 // B3/B4/B7 fixed records, B8/B9/BA/BB/BE/BF length-framed records.
+import { NEO_US } from '../neo-us.js';
+// Explicit neotools default character-map conventions. Seven Unicode labels
+// differ from the human-reviewed display repertoire; selecting this profile
+// reproduces that interchange map, not a claim about custom-font rendering.
+const interchangeGlyphs = new Map([[0, '■'], [6, '❏'], [0x16, '↩'], [0x17, '□'],
+  [0x1b, 'θ'], [0x81, '¬'], [0x90, '‵']]);
+const US_GLYPHS = NEO_US.map((glyph, code) => interchangeGlyphs.get(code) ?? glyph);
 export const FIXED = new Set([0xb0, 0xb1, 0xb2, 0xb3, 0xb4, 0xb7]);
 export const VARIABLE = new Set([0xb8, 0xb9, 0xba, 0xbb, 0xbe, 0xbf]);
 const equivalents = new Map([[0xa1, 32], [0xa3, 9], [0xad, 45]]);
@@ -12,9 +19,10 @@ const hostASCII = b => b === 9 || b === 13 || b >= 32 && b <= 126;
 // are surfaced and scanning resumes, rather than trusting an out-of-bounds size.
 // Default recovery policy includes hidden writing; skipHidden:true follows the
 // native plain export's hidden-region policy. Forms are not expanded/evaluated.
-export function decodeText(bytes, { skipHidden = false } = {}) {
+export function decodeText(bytes, { skipHidden = false, glyphProfile = 'annotate', includeForms = false } = {}) {
+  if (!['annotate', 'us'].includes(glyphProfile)) throw new Error('Unknown text glyph profile.');
   const plain = [], gaps = [], warnings = [];
-  let issues = 0, records = 0, printable = 0, flags = 0;
+  let issues = 0, records = 0, printable = 0, flags = 0, formBytes = 0;
   const emit = b => { if (!skipHidden || !(flags & 1)) { plain.push(b); if (hostASCII(b)) printable++; } };
   for (let i = 0; i < bytes.length;) {
     const b = bytes[i];
@@ -42,7 +50,13 @@ export function decodeText(bytes, { skipHidden = false } = {}) {
       warnings.push({ offset: i, kind: 'malformed-variable-record' }); issues++;
     } else if (b === 0xa8) {
       const end = bytes.indexOf(0xa9, i + 1);
-      if (end >= 0) { records++; i = end + 1; continue; }
+      if (end >= 0) {
+        records++; formBytes += end + 1 - i;
+        // Recovery may retain stored markup, without interpreting/evaluating it.
+        // Native plain export omits this envelope; keep that policy selectable.
+        if (includeForms) for (let j = i + 1; j < end; j++) emit(bytes[j]);
+        i = end + 1; continue;
+      }
       warnings.push({ offset: i, kind: 'unterminated-form' }); issues++;
     } else if (b === 0xa9) { warnings.push({ offset: i, kind: 'unmatched-form-end' }); issues++; }
     emit(b); i++;
@@ -51,8 +65,16 @@ export function decodeText(bytes, { skipHidden = false } = {}) {
   for (const b of plain) {
     if (b === 13) text += '\n';
     else if (hostASCII(b)) text += String.fromCharCode(b);
+    else if (glyphProfile === 'us') text += US_GLYPHS[b];
     else { text += `[${b.toString(16).padStart(2, '0')}]`; unmapped++; }
   }
-  return { text, plainBytes: Uint8Array.from(plain), gaps, issues: issues + unmapped,
+  const gapBytes = gaps.reduce((sum, gap) => sum + gap.end - gap.start, 0);
+  const nulBytes = plain.reduce((sum, b) => sum + Number(b === 0), 0);
+  const contentWarnings = [];
+  if (nulBytes && !printable) contentWarnings.push(
+    `The decoded stream contains ${nulBytes.toLocaleString()} NUL glyph byte(s) and no readable ASCII. ` +
+    'These bytes are present in RAM. If letters were expected, removing gaps will not recover them. Check the source encoding and a normal-mode readback before repeating capture.');
+  return { text, plainBytes: Uint8Array.from(plain), gaps, gapBytes, storedBytes: bytes.length,
+    decodedBytes: plain.length, formBytes, nulBytes, contentWarnings, issues: issues + unmapped,
     malformed: issues, unmapped, warnings, records, printable, hiddenRegionAtEnd: !!(flags & 1) };
 }

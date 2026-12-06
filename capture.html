@@ -9,27 +9,29 @@
 <body>
   <header><a class="brand" href="./"><span class="brand-mark">β</span> BetaSync</a><span class="badge">RAM Capture</span><a class="back-link" href="recovery.html">Browse a RAM image</a></header>
   <main class="recovery-main">
-    <section class="intro"><p class="eyebrow">AS3000 / NEO · SMALL ROM</p><h1>Save a copy of your RAM.</h1><p>Enter Small ROM mode, connect by USB, and capture the remaining RAM. Capture saves all 256 KiB on AS3000 or 512 KiB on Neo. The dump downloads automatically when capture finishes. The separate image browser currently analyzes AS3000 images only.</p></section>
-    <section class="source-card" aria-labelledby="prepare-title"><h2 id="prepare-title">Prepare your AlphaSmart</h2>
-      <ol class="entry-steps">
-        <li>Turn the AlphaSmart off. Hold <strong>Right Shift + Comma (,) + Period (.) + Slash (/)</strong>, then turn it on while holding those keys.</li>
-        <li>When <strong>Enter Small ROM Password:</strong> appears, release the keys. Type <strong>E R N I E</strong> slowly, pressing and releasing each key separately. No Enter is needed after the five letters.</li>
-        <li>The display should read:<pre class="lcd-message">Small ROM Updater:
-Waiting for USB or AlphaHub connection.</pre></li>
-        <li>Connect the USB cable to this computer. Wait for:<pre class="lcd-message">Small ROM Updater:
-Connected to computer via USB.</pre>Close any other program or browser tab using the AlphaSmart.</li>
-      </ol>
+    <section class="intro"><p class="eyebrow">ALPHASMART RAM RECOVERY</p><h1>Let’s recover your writing.</h1><p>We’ll save your RAM first, then walk through the files it contains.</p><a class="button-link" href="recovery.html">Already have a BIN file? Open it here →</a></section>
+    <p id="step-count" class="eyebrow" role="status">Step 1 of 4</p>
+    <section class="source-card" aria-labelledby="prepare-title"><h2 id="prepare-title">Enter Small ROM</h2>
+      <div id="prepare-1"><p>Turn your AlphaSmart off. Hold these four keys, then turn it on:</p><p class="key-chord"><strong>Right Shift + Comma (,) + Period (.) + Slash (/)</strong></p><p>Keep holding until you see <strong>Enter Small ROM Password:</strong>.</p></div>
+      <div id="prepare-2" hidden><p>Release the keys. Type <strong>E R N I E</strong> slowly, pressing and releasing each key separately. You don’t need to press Enter.</p><p>The screen should say:</p><pre class="lcd-message">Small ROM Updater:
+Waiting for USB or AlphaHub connection.</pre></div>
+      <div id="prepare-3" hidden><p>Connect the USB cable to this computer. Close other programs or tabs using the AlphaSmart.</p><p>Wait until the screen says:</p><pre class="lcd-message">Small ROM Updater:
+Connected to computer via USB.</pre><p>Next, choose your AlphaSmart in the browser’s USB chooser. A BIN backup will download when capture finishes.</p></div>
+      <div id="prepare-navigation" class="actions wizard-navigation"><button id="prepare-back" hidden>Back</button><button id="prepare-next" class="primary">I see the password prompt →</button></div>
+      <div id="connect-options" hidden>
       <p class="muted">Use Chrome or a WebUSB-capable Chromium browser on HTTPS or localhost. If the device is absent from the chooser, check its screen, cable, and USB driver or permissions.</p>
-      <div class="capture-options"><label for="download-format">Automatic download</label><select id="download-format"><option value="raw">Raw RAM image (.bin)</option><option value="zip">ZIP with RAM image and capture details</option></select></div>
-      <div class="actions"><button id="capture" class="primary" disabled>Connect &amp; capture RAM</button><button id="stop" disabled>Stop capture</button></div><p id="usb-support" class="muted"></p>
-      <div id="startup-help" class="caution" hidden><p>Start a local server from the BetaSync directory:</p><pre>cd /home/kirk/Projects/Alphasmart/betasync
-python3 -m http.server 4173 --bind 127.0.0.1</pre><p>Then open <a href="http://127.0.0.1:4173/capture.html">http://127.0.0.1:4173/capture.html</a> in a WebUSB-capable browser. Keep that terminal running while using the page.</p></div>
-    </section>
-    <section class="capture-panel" aria-labelledby="capture-title"><div class="section-heading"><h2 id="capture-title">Capture progress</h2><div class="actions"><button id="save-raw" disabled>Download RAM .bin</button><button id="save-zip" disabled>Download dump ZIP</button></div></div>
+      <div class="actions"><button id="capture" class="primary" disabled>Connect &amp; capture RAM</button><button id="stop" disabled>Stop capture</button></div>
+      <!-- Capture progress stays directly beneath the action that starts it. -->
+    <section id="capture-results" class="capture-panel" hidden aria-labelledby="capture-title"><h3 id="capture-title" class="sr-only">Capture progress</h3>
       <p id="status" role="status" aria-live="polite">Follow the steps above, then connect your AlphaSmart.</p><progress id="capture-progress" max="262144" value="0" aria-label="RAM bytes received"></progress>
       <div class="metrics"><span id="byte-count">0 / 262,144 bytes</span><span id="rate">Waiting for capture</span></div>
       <p id="download-status" role="status" class="muted">The original received bytes will be saved. Interrupted captures remain downloadable as partial images.</p>
-      <button id="browse-capture" disabled>Browse this RAM image</button>
+      <button id="browse-capture" disabled>Next: review recovered files →</button>
+    </section>
+      <p id="usb-support" class="muted"></p>
+      <div id="startup-help" class="caution" hidden><p>Start a local server from the BetaSync directory:</p><pre>cd /home/kirk/Projects/Alphasmart/betasync
+python3 -m http.server 4173 --bind 127.0.0.1</pre><p>Then open <a href="http://127.0.0.1:4173/capture.html">http://127.0.0.1:4173/capture.html</a> in a WebUSB-capable browser. Keep that terminal running while using the page.</p></div>
+      </div>
     </section>
     <footer><span>Your RAM stays on your devices.</span><a href="recovery.html">Open a saved image</a><a href="research/usb/recovery-page.md">Recovery notes</a></footer>
   </main>

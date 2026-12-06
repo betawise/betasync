@@ -47,7 +47,7 @@ emu.register_frame_done(function()
  frame=frame+1
  local ok,err=pcall(function()
   assert(frame<1200,'bounded conversion deadline')
-  if phase=='wait' then if frame>=540 then run()end;return end
+  if phase=='wait' then if m:read_u32(0x28)>=0x4c0000 and m:read_u32(0x28)<0x500000 and cpu.state.PC.value>=0x4c0000 and cpu.state.PC.value<0x500000 then run()end;return end
   local pc=cpu.state.PC.value;if pc~=code+6 and pc~=code+8 then return end
   eq(cpu.state.SP.value,stack);cases[index].check();run()
  end)

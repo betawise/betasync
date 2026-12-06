@@ -116,7 +116,9 @@ character classes at `4EA8FE`, plain dispatch at `4D5786`, forward walker at
 `4D7A46`. In particular AS3000 uses **A1 space, A3 tab, AD hyphen**, unlike the
 Neo control-byte positions. A4 layout markers and native gap/format/opaque
 records are omitted; B0 literals are unwrapped; B1/B2 update region flags;
-AS3000 forms use A8..A9 and are skipped without expression evaluation.
+AS3000 forms use A8..A9. Native plain export omits them; recovery can retain
+the stored markup without expression evaluation (enabled by default in the
+browser). Raw storage remains independently downloadable.
 
 Recovery includes hidden writing by default. Uncheck that option to use the
 native plain export's hidden-region policy; protected text remains. `.text8`
@@ -128,7 +130,12 @@ Malformed tokens are annotated and scanning resumes rather than following an
 untrusted length. This deliberately differs from firmware behavior on invalid
 input. Gaps are inferred from A7 runs, not a trusted editor descriptor. Native
 forms and opaque payloads remain recoverable in raw files even when omitted
-from readable text. No universal file-start or EOF sentinel is assumed.
+from readable text. Stored bytes, excluded gap bytes and decoded native-text
+bytes are shown separately: a gap-only 512-byte file has zero text bytes. NUL
+glyph/no-ASCII diagnostics expose suspect stored content rather than erasing
+zero bytes or guessing the missing letters. The optional neotools US glyph
+profile maps extended text after AS3000 parsing; conservative annotations
+remain available for unknown/custom fonts. No universal file-start or EOF sentinel is assumed.
 
 ## Reproduce checks
 
@@ -140,12 +147,12 @@ python3 tools/emulator/check-recovery-text.py
 ```
 
 The emulator check needs the workspace MAME binary/AS3000 ROM fixtures and shared
-RAM fixture constructor. It executes the original AS3000 TextScanRead with 16
+RAM fixture constructor. It executes the original AS3000 TextScanRead with 18
 independently authored byte cases, checks output bytes and the output boundary,
 then compares JavaScript against those same expectations. Temporary RAM/config/
 NVRAM are discarded; no saved session, physical USB, screens, or model oracle.
 
-2026-12-03 result: native and JavaScript outputs match all 16 cases. Host checks
+2026-12-03 result: native and JavaScript outputs match all 18 cases. Host checks
 cover neighbor reconstruction, upper-word corruption (including an in-range
 pointer), alternative lengths, orphan carving, partial images, streaming and
 cancellation, recovery upload ACKs and ordered setup, automatic complete/partial
@@ -154,3 +161,40 @@ and manual bounds. The complete marked hardware dump detects SmallROM and yields
 zero false recovery candidates. Browser visual QA was unavailable because the
 preview tool failed before opening a tab. Physical WebUSB capture in this page
 and recovery accuracy on populated damaged user images remain untested.
+
+## Populated-file follow-up
+
+The supplied populated hardware dump exposed an installed neotools bytes/str
+load bug, independently reproduced against its source files. See the
+[diagnosis and corrected load/round-trip procedure](populated-ram-roundtrip.md).
+The new integration runner uses actual original-firmware USB file transfers,
+raw readback, native power-on chord/password, and the production RAM dumper,
+with a declared NOR-identification hardware fixture. No user session or physical
+device participates in that regression. Readable recovery retains stored form
+markup without evaluation when requested, and records its Unicode glyph policy.
+
+## Guided capture and image review
+
+Capture now presents the power-on chord, password, and USB connection as
+separate steps. The first screen links directly to opening an existing BIN.
+Capture progress appears directly under the capture button and remains visible
+after completion. A capture automatically downloads a raw backup named
+`alphasmart-3000-ram-YYYYMMDDhhmmss.bin` using local capture time; partial captures
+include their received size. The next button transfers a copy to the image
+walker. Neo captures remain downloadable but cannot enter the AS3000 walker.
+
+Opening an image starts a single-candidate review in physical address order.
+Confirm, skip, previous, and jump controls preserve access to all candidates.
+Boundary details show this ending and the next beginning. Overlap and touching
+alphabetic fragments are review cues only, never automatic boundary changes.
+The user can edit byte bounds and explicitly carry an end forward as the next
+candidate's start. Original RAM is never changed. The pages use BIN backups and individual file
+downloads only; there are no ZIP controls. Review decisions remain in the
+current page session.
+
+Reproduce with `npm test` from betasync. UI regressions exercise ordered capture
+steps, timestamped complete/partial downloads, opening an image directly,
+confirm/skip/back, explicit boundary propagation, invalid-range rejection, and
+BIN backup preservation. Deterministic fixtures cover word-fragment hints and prevent
+joining text across a gap. Browser visual preview was unavailable during this
+iteration; these checks exercise the DOM event handlers locally.

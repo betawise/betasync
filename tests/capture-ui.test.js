@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { captureCommands, RAM_DUMP_PAYLOAD } from '../src/recovery/capture-commands.js';
-import { readRecoveryZIP } from '../src/recovery/archive.js';
 import { offerImage, receiveImage } from '../src/recovery/handoff.js';
 
 globalThis.crypto ??= webcrypto;
@@ -19,7 +18,6 @@ async function environment({ configured = false, failAfter = null, ramSize = 0x4
   const nodes = new Map([...html.matchAll(/id="([^"]+)"/g)].map(m => [m[1], new Element()]));
   const old = { document: globalThis.document, navigator: globalThis.navigator, window: globalThis.window, URL: globalThis.URL };
   const commands = { ...captureCommands }, trace = [], downloads = [], blobs = new Map();
-  nodes.get('download-format').value = 'raw';
   let reads = 0, uploadRemaining = 0; const acknowledgements = [];
   const alt = { alternateSetting: 0, interfaceClass: 2, interfaceSubclass: 1, interfaceProtocol: 0,
     endpoints: [{ direction: 'in', endpointNumber: 1, type: 'bulk', packetSize: 8 }, { direction: 'out', endpointNumber: 1, type: 'bulk', packetSize: 8 }] };
@@ -77,21 +75,27 @@ test('capture page uploads configured payload then treats 17 response as raw RAM
 });
 test('configured capture runs both hooks in order and automatically downloads exact complete raw RAM', async () => {
   const env = await environment({ configured: true }); try {
+    await env.get('prepare-next').click(); await env.get('prepare-next').click();
     await env.get('capture').click();
     assert.deepEqual(env.trace, ['open', 'claim', 2, 0x17, 'close']);
+    assert.equal(env.get('capture-results').hidden, false);
+    assert.equal(env.get('connect-options').hidden, false, 'progress remains visible after completion');
+    assert.equal(env.get('save-zip'), undefined);
+    assert.equal(env.get('save-raw'), undefined);
+    assert.equal(env.get('download-format'), undefined);
     assert.equal(env.reads(), 32768); assert.equal(env.downloads.length, 1);
-    assert.equal(env.downloads[0].name, 'as3000-ram.bin');
+    assert.match(env.downloads[0].name, /^alphasmart-3000-ram-\d{14}\.bin$/);
     assert.equal(env.downloads[0].blob.size, 0x40000);
     assert.equal(env.get('capture-progress').value, 0x40000);
     assert.equal(env.get('browse-capture').disabled, false);
   } finally { env.close(); }
 });
-test('interrupted capture automatically downloads a reopenable partial ZIP without zero padding', async () => {
+test('interrupted capture automatically downloads a partial BIN without zero padding', async () => {
   const env = await environment({ configured: true, failAfter: 3 }); try {
-    env.get('download-format').value = 'zip'; await env.get('capture').click();
+    await env.get('capture').click();
     assert.match(env.get('status').textContent, /Cable disconnected/);
-    assert.equal(env.downloads.length, 1); assert.equal(env.downloads[0].name, 'as3000-ram-partial-24.zip');
-    const bytes = readRecoveryZIP(new Uint8Array(await env.downloads[0].blob.arrayBuffer()));
+    assert.equal(env.downloads.length, 1); assert.match(env.downloads[0].name, /^alphasmart-3000-ram-\d{14}-partial-24\.bin$/);
+    const bytes = new Uint8Array(await env.downloads[0].blob.arrayBuffer());
     assert.equal(bytes.length, 24); assert.deepEqual([...bytes.subarray(0, 8)], [0, 4, 0, 0, 0x52, 0x41, 0x4d, 0x44]);
   } finally { env.close(); }
 });
@@ -125,18 +129,31 @@ test('image browser accepts only the requesting opener and keeps manual file bro
 
 test('Neo capture receives all 512 KiB, labels downloads and prevents AS3000 analysis', async () => {
   const env = await environment({ ramSize: 0x80000 }); try {
-    env.get('download-format').value = 'zip';
     await env.get('capture').click();
     assert.match(env.get('status').textContent, /Neo RAM capture complete/);
     assert.equal(env.reads(), 65536);
     assert.equal(env.get('capture-progress').max, 0x80000);
     assert.equal(env.get('capture-progress').value, 0x80000);
     assert.equal(env.get('browse-capture').disabled, true);
-    assert.equal(env.downloads[0].name, 'neo-ram.zip');
-    // Inspect the manifest without passing a Neo image to the AS3000 parser.
-    const bytes = new Uint8Array(await env.downloads[0].blob.arrayBuffer());
-    const text = new TextDecoder().decode(bytes);
-    assert.match(text, /"expectedBytes": 524288/);
-    assert.match(text, /"complete": true/);
+    assert.match(env.downloads[0].name, /^alphasmart-neo-ram-\d{14}\.bin$/);
+    assert.equal(env.downloads[0].blob.size, 0x80000);
+  } finally { env.close(); }
+});
+
+test('capture preparation shows one instruction at a time and allows going back', async () => {
+  const env = await environment(); try {
+    assert.equal(env.get('prepare-1').hidden, false);
+    assert.equal(env.get('prepare-2').hidden, true);
+    assert.equal(env.get('connect-options').hidden, true);
+    await env.get('prepare-next').click();
+    assert.equal(env.get('prepare-1').hidden, true);
+    assert.equal(env.get('prepare-2').hidden, false);
+    await env.get('prepare-next').click();
+    assert.equal(env.get('connect-options').hidden, false);
+    assert.equal(env.get('capture-results').hidden, false);
+    assert.equal(env.get('prepare-next').hidden, true);
+    await env.get('prepare-back').click();
+    assert.equal(env.get('prepare-2').hidden, false);
+    assert.equal(env.get('connect-options').hidden, true);
   } finally { env.close(); }
 });

@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
-import { readRecoveryZIP } from '../src/recovery/archive.js';
 
 globalThis.crypto ??= webcrypto;
 class Element {
@@ -19,7 +18,7 @@ async function environment({ usb = false } = {}) {
   const html = fs.readFileSync(new URL('../recovery.html', import.meta.url), 'utf8');
   const nodes = new Map([...html.matchAll(/id="([^"]+)"/g)].map(m => [m[1], new Element()]));
   const get = id => nodes.get(id);
-  get('damage').value = 'auto'; get('filter').value = 'all'; get('include-hidden').checked = true;
+  get('damage').value = 'auto'; get('filter').value = 'all'; get('include-hidden').checked = true; get('include-forms').checked = true;
   const downloads = [], urls = new Map(); let chooserCalls = 0;
   Object.assign(globalThis, {
     window: { isSecureContext: true, location: { hash: '' } }, navigator: usb ? { usb: { async requestDevice() { chooserCalls++; throw new Error('Chooser cancelled'); } } } : {},
@@ -37,7 +36,7 @@ async function environment({ usb = false } = {}) {
     close() { Object.assign(globalThis, old); } };
 }
 
-test('offline recovery UI carves text, offers independent downloads, manual ranges and a reopenable ZIP', async () => {
+test('offline recovery UI carves text, offers independent downloads, manual ranges and a BIN backup', async () => {
   const env = await environment();
   try {
     assert.equal(env.get('capture'), undefined, 'image browser does not own WebUSB capture');
@@ -46,7 +45,7 @@ test('offline recovery UI carves text, offers independent downloads, manual rang
     await env.load('partial.bin', bytes);
     assert.match(env.get('status').textContent, /partial RAM image/);
     assert.equal(env.get('capture-progress').value, bytes.length);
-    assert.equal(env.get('save-zip').disabled, false);
+    assert.equal(env.get('save-zip'), undefined);
     await env.get('candidates').children[0].click();
     assert.match(env.get('candidate-preview').textContent, /surviving document/);
     await env.click('download-text'); await env.click('download-raw'); await env.click('download-native');
@@ -56,10 +55,10 @@ test('offline recovery UI carves text, offers independent downloads, manual rang
     assert.match(env.downloads[2].name, /\.text8$/);
     env.get('range-start').value = '4558'; env.get('range-end').value = '4570';
     await env.click('inspect-range'); assert.match(env.get('candidate-title').textContent, /Custom range/);
-    await env.click('save-zip');
-    const zip = new Uint8Array(await env.downloads.at(-1).blob.arrayBuffer());
-    assert.deepEqual(readRecoveryZIP(zip), bytes);
-    await env.load('recovery.zip', zip);
+    await env.click('save-raw');
+    const backup = new Uint8Array(await env.downloads.at(-1).blob.arrayBuffer());
+    assert.deepEqual(backup, bytes);
+    await env.load('backup.bin', backup);
     assert.match(env.get('status').textContent, /partial RAM image/);
     assert.equal(env.get('capture-progress').value, bytes.length);
   } finally { env.close(); }
@@ -75,5 +74,63 @@ test('manual range validation never exports uncaptured bytes', async () => {
     await env.load('oversized.bin', new Uint8Array(0x40001));
     assert.match(env.get('status').textContent, /262,144/);
     assert.equal(env.get('capture-progress').value, 512);
+  } finally { env.close(); }
+});
+
+test('UI distinguishes an empty padded file from stored NUL glyphs', async () => {
+  const env = await environment();
+  try {
+    const bytes = new Uint8Array(0x5000), v = new DataView(bytes.buffer);
+    v.setUint32(0x1042, 0x4558); v.setUint32(0x1046, 512);
+    v.setUint32(0x104e, 512); bytes.fill(0xa7, 0x4558, 0x4758);
+    await env.load('gap-only.bin', bytes);
+    await env.get('candidates').children[0].click();
+    assert.match(env.get('candidate-meta').textContent, /512 stored bytes · 0 decoded native text bytes · 512 gap bytes excluded/);
+    assert.equal(env.get('candidate-preview').textContent, '');
+    bytes.fill(0, 0x4558, 0x4758);
+    await env.load('nul-data.bin', bytes);
+    await env.get('candidates').children[0].click();
+    assert.match(env.get('analysis-status').textContent, /verify the original load/);
+    assert.match(env.get('evidence').children[0].textContent, /present in RAM/);
+    env.get('glyph-profile').value = 'us'; env.get('glyph-profile').onchange();
+    assert.equal(env.get('candidate-preview').textContent, '■'.repeat(512));
+    assert.match(env.get('evidence').children[0].textContent, /present in RAM/);
+    await env.click('download-raw');
+    assert.equal(env.downloads[0].blob.size, 512);
+  } finally { env.close(); }
+});
+
+test('walker reviews files in order, carries an explicit boundary forward and preserves review decisions', async () => {
+  const env = await environment();
+  try {
+    const bytes = new Uint8Array(0x5000), v = new DataView(bytes.buffer);
+    for (const [slot, start, text] of [[0,0x4558,'The first document.'],[1,0x4758,'The second document.']]) {
+      const table=0x1042+slot*0x48;
+      v.setUint32(table,start); v.setUint32(table+4,512); v.setUint32(table+12,text.length);
+      bytes.set(new TextEncoder().encode(text),start);
+    }
+    await env.load('review.bin',bytes);
+    assert.equal(env.get('open-image').hidden,true);
+    assert.equal(env.get('walker').hidden,false);
+    assert.match(env.get('candidate-preview').textContent,/first document/);
+    assert.match(env.get('boundary-after').textContent,/second document/);
+    env.get('review-end').value='4759';
+    await env.click('apply-boundary');
+    await env.click('share-boundary');
+    await env.click('review-confirm');
+    assert.match(env.get('candidate-preview').textContent,/second document/);
+    assert.equal(env.get('review-start').value,'4759');
+    await env.click('review-back');
+    assert.match(env.get('review-state').textContent,/confirmed/);
+    assert.equal(env.get('review-end').value,'4759');
+    await env.click('review-confirm');
+    // Complete the remaining queue, which can include independently carved fragments.
+    for(let i=0;i<100 && env.get('review-complete').hidden;i++) await env.click('review-skip');
+    assert.equal(env.get('review-complete').hidden,false);
+    assert.equal(env.get('detail').hidden,true);
+    await env.click('review-restart');
+    assert.equal(env.get('detail').hidden,false);
+    env.get('review-end').value='5001'; await env.click('apply-boundary');
+    assert.match(env.get('status').textContent,/out of range/);
   } finally { env.close(); }
 });

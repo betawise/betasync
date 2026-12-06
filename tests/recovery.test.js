@@ -49,6 +49,41 @@ test('AS3000 native text conversion matches independent expectations, including 
   assert.equal(decodeText(Uint8Array.of(0xa1, 0xa3, 0xad, 0x81, 0x8d, 0x0a)).text, ' \t-[81][8d][0a]');
 });
 
+test('stored length includes gap padding; decoded length and NUL diagnostics remain separate', () => {
+  const empty = decodeText(new Uint8Array(512).fill(0xa7));
+  assert.equal(empty.storedBytes, 512); assert.equal(empty.gapBytes, 512);
+  assert.equal(empty.decodedBytes, 0); assert.equal(empty.text, '');
+  assert.deepEqual(empty.contentWarnings, []);
+  const padded = decodeText(Uint8Array.from([65, 0xa7, 0xa7, 66]));
+  assert.equal(padded.decodedBytes, 2); assert.equal(padded.gapBytes, 2);
+  assert.equal(padded.text, 'AB');
+  const brokenImport = decodeText(Uint8Array.from([0xa7, 0xa7, 0, 0, 0x8f, 0xa4, 0, 0x80]));
+  assert.equal(brokenImport.decodedBytes, 5); assert.equal(brokenImport.nulBytes, 3);
+  assert.deepEqual([...brokenImport.plainBytes], [0, 0, 0x8f, 0, 0x80]);
+  assert.match(brokenImport.contentWarnings.join(' '), /present in RAM/);
+  assert.match(brokenImport.text, /\[00\].*\[8f\].*\[80\]/);
+});
+
+test('explicit US glyph profile changes Unicode rendering, not AS3000 parsing or native bytes', () => {
+  const raw = Uint8Array.of(0, 0x1d, 0x9d, 0xc9, 0xb0, 0xbd, 0xb0, 0x11, 0xa1, 13);
+  const conservative = decodeText(raw), us = decodeText(raw, { glyphProfile: 'us' });
+  assert.equal(us.text, '■ΩπÉ½⅓ \n');
+  assert.equal(us.unmapped, 0);
+  assert.deepEqual(us.plainBytes, conservative.plainBytes);
+  assert.equal(decodeText(Uint8Array.of(6, 0x16, 0x17, 0x1b, 0x81, 0x90), { glyphProfile: 'us' }).text, '❏↩□θ¬‵');
+  assert.match(conservative.text, /\[00\]/);
+  assert.throws(() => decodeText(raw, { glyphProfile: 'unknown' }), /Unknown text glyph profile/);
+});
+
+test('recovery can preserve form markup that native plain export intentionally omits', () => {
+  const raw = Uint8Array.from([65, 0xa8, ...enc.encode('<form>Prompt<BR></form><FORMDATA></FORMDATA>'), 0xa9, 66]);
+  assert.equal(decodeText(raw).text, 'AB');
+  const preserved = decodeText(raw, { includeForms: true });
+  assert.equal(preserved.text, 'A<form>Prompt<BR></form><FORMDATA></FORMDATA>B');
+  assert.equal(preserved.formBytes, raw.length - 2);
+  assert.equal(preserved.malformed, 0);
+});
+
 test('measured SmallROM overwrite reconstructs slot 14 from 13/15 and retains length low word', () => {
   const b = fixture(), base = PROFILE.arena;
   record(b, 13, base, 512, enc.encode('Previous file.'));

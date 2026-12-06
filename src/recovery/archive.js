@@ -4,23 +4,23 @@ import { scanRAM, decodeText, hex, PROFILE } from './scan.js';
 const enc = new TextEncoder();
 export const candidateStem = c => `${c.kind === 'fragment' ? 'fragment' : `slot-${c.slot ?? 'manual'}`}-${hex(c.start)}-${hex(c.end)}`;
 
-export async function recoveryArchive(bytes, { source = {}, damage = 'auto', manual = [], skipHidden = false } = {}) {
+export async function recoveryArchive(bytes, { source = {}, damage = 'auto', manual = [], skipHidden = false, glyphProfile = 'annotate', includeForms = false } = {}) {
   const image = bytes.slice();
-  const report = scanRAM(image, { damage });
+  const report = scanRAM(image, { damage, skipHidden, glyphProfile, includeForms });
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', image));
   const manifest = { format: 'betasync-ram-recovery', version: 1, source,
     capturedAt: new Date().toISOString(), image: { path: 'ram.bin', bytes: image.length,
       expectedBytes: PROFILE.size, complete: report.complete,
       sha256: [...digest].map(b => b.toString(16).padStart(2, '0')).join('') },
-    analysis: report, damage, skipHidden, manual };
+    analysis: report, damage, skipHidden, glyphProfile, includeForms, manual };
   const entries = [{ name: 'ram.bin', bytes: image }];
   for (const original of [...report.candidates, ...manual]) {
     const choice = source.selectedExtents?.find(v => v.key === original.key);
-    const c = choice && Number.isInteger(choice.end) && choice.end >= original.start && choice.end <= Math.min(original.allocationEnd, image.length)
-      ? { ...original, end: choice.end } : original;
+    const c = choice && Number.isInteger(choice.start) && Number.isInteger(choice.end) && choice.start >= 0 && choice.end > choice.start && choice.end <= image.length
+      ? { ...original, start: choice.start, end: choice.end } : original;
     if (!Number.isInteger(c.start) || !Number.isInteger(c.end) || c.start < 0 || c.end > image.length || c.end < c.start) continue;
     const stem = candidateStem(c), raw = image.slice(c.start, c.end);
-    const decoded = decodeText(raw, { skipHidden });
+    const decoded = decodeText(raw, { skipHidden, glyphProfile, includeForms });
     entries.push({ name: `recovered/${stem}.raw`, bytes: raw },
       { name: `recovered/${stem}.txt`, bytes: enc.encode(decoded.text) },
       { name: `recovered/${stem}.text8`, bytes: decoded.plainBytes });
@@ -31,7 +31,7 @@ export async function recoveryArchive(bytes, { source = {}, damage = 'auto', man
   // Preview strings can be regenerated; omit them from JSON to avoid duplicating
   // documents in the manifest. Raw and readable files are separate ZIP entries.
   entries.push({ name: 'manifest.json', bytes: enc.encode(JSON.stringify(manifest, (k, v) => ['text', 'plainBytes'].includes(k) ? undefined : v, 2) + '\n') });
-  entries.push({ name: 'README.txt', bytes: enc.encode('BetaSync AS3000 RAM recovery\n\nram.bin is the exact received prefix, never padded. See manifest.json for completeness and SHA-256.\nRecovered files are candidates, not verified originals. Allocation exports may contain stale tails.\n.text8 files hold native plain bytes using AS3000 conversion rules; .txt files turn CR into LF and annotate glyphs without a verified Unicode mapping. Raw files preserve everything.\nHidden-writing policy is recorded as skipHidden in the manifest. Forms are omitted, never evaluated.\nOpen this ZIP in recovery.html to repeat analysis locally. No credentials or network service are required.\n') });
+  entries.push({ name: 'README.txt', bytes: enc.encode('BetaSync AS3000 RAM recovery\n\nram.bin is the exact received prefix, never padded. See manifest.json for completeness and SHA-256.\nRecovered files are candidates, not verified originals. Allocation exports may contain stale tails.\n.text8 files hold native plain bytes using AS3000 conversion rules; .txt files turn CR into LF and annotate glyphs without a verified Unicode mapping. Raw files preserve everything.\nStored extents include gaps and formatting, so they are not text character counts. Glyph selection and hidden-writing policy are recorded as glyphProfile and skipHidden in the manifest. The optional US repertoire matches the neotools default map; custom-font glyphs may differ. NUL/no-ASCII diagnostics indicate bytes actually present in RAM, not characters recoverable by stripping gaps. includeForms records whether stored form markup is retained or omitted; it is never evaluated.\nOpen this ZIP in recovery.html to repeat analysis locally. No credentials or network service are required.\n') });
   return zipArchive(entries);
 }
 
