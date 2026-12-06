@@ -1,24 +1,35 @@
+import { resolveProfile } from './profiles.js';
 import { ramFilename } from './filename.js';
 import { boundaryClue } from './review.js';
 import { scanRAM, decodeText, hex, PROFILE } from './scan.js';
 import { receiveImage } from './handoff.js';
-const RAM_SIZE = PROFILE.size;
+let pendingImage = null;
+let activeProfile = PROFILE, RAM_SIZE = PROFILE.size;
+const MAX_SIZE = 0x80000;
 import { candidateStem } from './archive.js';
 
 const $ = id => document.getElementById(id);
-let storage = new Uint8Array(RAM_SIZE), received = 0, source = {}, report = null;
+let storage = new Uint8Array(MAX_SIZE), received = 0, source = {}, report = null;
 let busy = false, selectedKey = null, manual = [], choices = new Map();
 let lastPaint = 0, imageDate = new Date(), finished = false;
 let reviews = new Map(), ranges = new Map();
 const prefix = () => storage.subarray(0, received);
-const decoding = () => ({ skipHidden: !$('include-hidden').checked, glyphProfile: $('glyph-profile').value || 'annotate', includeForms: $('include-forms').checked });
+const decoding = () => ({ skipHidden: !$('include-hidden').checked, glyphProfile: $('glyph-profile').value || 'annotate', includeForms: $('include-forms').checked, encoding:activeProfile.encoding });
 const status = (message, error = false) => { $('status').textContent = message; $('status').className = error ? 'error' : ''; };
 function controls() {
   for (const id of ['image-input', 'damage']) $(id).disabled = busy;
   for (const id of ['save-raw', 'inspect-range']) $(id).disabled = !received;
 }
+function openImage(bytes, metadata) {
+  pendingImage=[bytes,metadata];
+  let selected;
+  try { selected=resolveProfile(bytes,$('image-profile').value || 'auto'); }
+  catch(error) { $('walker').hidden=true; $('open-image').hidden=false; throw error; }
+  activeProfile=selected; RAM_SIZE=selected.size;
+  reset(bytes,metadata); pendingImage=null;
+}
 function reset(bytes, metadata) {
-  storage = new Uint8Array(RAM_SIZE); storage.set(bytes); received = bytes.length; source = metadata;
+  storage = new Uint8Array(MAX_SIZE); storage.set(bytes); received = bytes.length; source = metadata;
   report = null; manual = []; choices = new Map(); selectedKey = null;
   reviews = new Map(); ranges = new Map(); finished = false; imageDate = new Date();
   $('open-image').hidden = true; $('walker').hidden = false;
@@ -98,16 +109,17 @@ function renderCandidates() {
   detail();
 }
 function analyze() {
-  report = scanRAM(prefix(), { damage: $('damage').value, ...decoding() });
+  report = scanRAM(prefix(), { damage: $('damage').value, profile:activeProfile.key, ...decoding() });
   const suspect = report.candidates.filter(c => c.kind === 'file' && c.contentWarnings.length).length;
   $('candidate-count').textContent = `${report.candidates.length} recovery candidates`;
-  $('analysis-status').textContent = `${report.scannedBytes.toLocaleString()} file-arena bytes scanned · ${report.smallrom ? 'Measured SmallROM damage excluded from trusted fields' : 'No SmallROM damage mask applied'} · ${report.complete ? 'Full image analyzed' : 'Analysis of received prefix'}${suspect ? ` · ${suspect} file(s) contain NUL glyph bytes without readable ASCII; verify the original load/readback` : ''}${report.omittedFragments ? ` · ${report.omittedFragments} additional fragments omitted from the list; raw RAM is retained` : ''}`;
+  $('analysis-status').textContent = `${report.scannedBytes.toLocaleString()} file-arena bytes scanned · ${report.damageApplied ? 'Conservative SmallROM workspace mask applied' : 'No SmallROM damage mask applied'} · ${report.complete ? 'Full image analyzed' : 'Analysis of received prefix'}${suspect ? ` · ${suspect} file(s) contain NUL glyph bytes without readable ASCII; verify the original load/readback` : ''}${report.omittedFragments ? ` · ${report.omittedFragments} additional fragments omitted from the list; raw RAM is retained` : ''}`;
   renderCandidates();
 }
 function progress(force = false) {
   const now = performance.now();
   if (!force && now - lastPaint < 250) return;
   lastPaint = now;
+  $('capture-progress').max = RAM_SIZE;
   $('capture-progress').value = received;
   $('byte-count').textContent = `${received.toLocaleString()} / ${RAM_SIZE.toLocaleString()} bytes · ${(received / RAM_SIZE * 100).toFixed(1)}%`;
   $('rate').textContent = received === RAM_SIZE ? 'Complete image' : `${RAM_SIZE - received} bytes not captured`;
@@ -156,16 +168,21 @@ $('image-input').onchange = async () => {
   if (busy) return;
   const file = $('image-input').files[0]; if (!file) return;
   try {
-    if (file.size > RAM_SIZE) throw new Error('Choose a raw AS3000 RAM prefix of 1–262,144 bytes starting at address zero.');
+    if (file.size > MAX_SIZE) throw new Error('Choose a raw RAM image of 1–524,288 bytes starting at address zero.');
     busy = true; controls(); status('Opening image…');
     const data = new Uint8Array(await file.arrayBuffer());
     if (data[0] === 0x50 && data[1] === 0x4b && data[2] === 3 && data[3] === 4) throw new Error('Choose the raw BIN backup, not a ZIP archive.');
     const bytes = data;
-    if (!bytes.length || bytes.length > RAM_SIZE) throw new Error('Choose a raw AS3000 RAM prefix of 1–262,144 bytes starting at address zero.');
-    reset(bytes, { kind: 'raw-file', name: file.name });
+    if (!bytes.length || bytes.length > MAX_SIZE) throw new Error('Choose a raw RAM image of 1–524,288 bytes starting at address zero.');
+    openImage(bytes, { kind: 'raw-file', name: file.name });
     status(`${file.name}: ${bytes.length === RAM_SIZE ? 'complete RAM image' : 'partial RAM image; missing bytes are not padded'}.`);
   } catch (error) { status(error.message, true); }
   finally { busy = false; progress(true); controls(); $('image-input').value = ''; }
+};
+$('image-profile').onchange = () => {
+  if (pendingImage) { try {openImage(...pendingImage); status('Image ready. Review the selected firmware profile.'); progress(true);} catch(error) {status(error.message,true);} return; }
+  if (!received) return;
+  try { openImage(prefix().slice(),source); progress(true); } catch(error) {status(error.message,true);}
 };
 $('change-image').onclick = () => { $('open-image').hidden = false; };
 $('damage').onchange = () => { reviews.clear(); finished=false; analyze(); };
@@ -187,14 +204,15 @@ $('inspect-range').onclick = () => {
     const key = `manual-${start}-${end}`;
     if (!manual.some(c => c.key === key)) manual.push({ key, kind: 'manual', name: `Custom range ${hex(start)}–${hex(end)}`,
       start, end, allocationEnd: end, lengths: [], confidence: 'Manual range', complete: true,
-      evidence: ['User-selected byte range; no file boundary is implied.'], ...decodeText(storage.subarray(start, end)) });
+      evidence: ['User-selected byte range; no file boundary is implied.'], ...decodeText(storage.subarray(start, end), decoding()) });
     selectedKey = key; finished = false; $('filter').value = 'all'; renderCandidates();
   } catch (error) { status(error.message, true); }
 };
 controls();
 receiveImage((bytes, metadata) => {
   if (busy) return;
-  reset(bytes, metadata);
+  try { openImage(bytes,metadata); }
+  catch(error) { status(`${error.message} Select a profile above to continue.`,true); return; }
   status(`Captured RAM received: ${bytes.length === RAM_SIZE ? 'complete image' : 'partial image'}. The original bytes remain available to save.`);
   progress(true);
 });

@@ -71,8 +71,8 @@ test('manual range validation never exports uncaptured bytes', async () => {
     env.get('range-start').value = '100'; env.get('range-end').value = '300';
     await env.click('inspect-range'); assert.match(env.get('status').textContent, /out of range/);
     assert.equal(env.downloads.length, 0);
-    await env.load('oversized.bin', new Uint8Array(0x40001));
-    assert.match(env.get('status').textContent, /262,144/);
+    await env.load('oversized.bin', new Uint8Array(0x80001));
+    assert.match(env.get('status').textContent, /524,288/);
     assert.equal(env.get('capture-progress').value, 512);
   } finally { env.close(); }
 });
@@ -133,4 +133,21 @@ test('walker reviews files in order, carries an explicit boundary forward and pr
     env.get('review-end').value='5001'; await env.click('apply-boundary');
     assert.match(env.get('status').textContent,/out of range/);
   } finally { env.close(); }
+});
+
+test('Neo image waits for an explicit firmware choice, then opens without selecting the file again',async()=>{
+ const env=await environment();
+ try {
+  const bytes=new Uint8Array(0x80000),v=new DataView(bytes.buffer);
+  v.setUint32(0x10d2,0x1509c);v.setUint32(0x10d6,5);v.setUint32(0x10de,512);
+  bytes.set([65,0x81,66,0x8f,67],0x1509c);
+  await env.load('neo.bin',bytes);
+  assert.match(env.get('status').textContent,/Choose the Neo firmware profile/);
+  env.get('image-profile').value='neo315';env.get('image-profile').onchange();
+  assert.equal(env.get('walker').hidden,false);
+  assert.equal(env.get('capture-progress').max,0x80000);
+  assert.equal(env.get('candidate-preview').textContent,'A BC');
+  await env.click('save-raw');assert.deepEqual(new Uint8Array(await env.downloads.at(-1).blob.arrayBuffer()),bytes);
+  assert.match(env.downloads.at(-1).name,/alphasmart-neo-ram/);
+ } finally {env.close();}
 });

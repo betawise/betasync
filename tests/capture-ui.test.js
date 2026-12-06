@@ -129,14 +129,14 @@ test('image browser accepts only the requesting opener and keeps manual file bro
   assert.deepEqual([...delivered], [1, 2]); assert.equal(listener, null);
 });
 
-test('Neo capture receives all 512 KiB, labels downloads and prevents AS3000 analysis', async () => {
+test('Neo capture receives all 512 KiB, labels downloads and enables profile-aware analysis', async () => {
   const env = await environment({ ramSize: 0x80000 }); try {
     await env.get('capture').click();
     assert.match(env.get('status').textContent, /Neo RAM capture complete/);
     assert.equal(env.reads(), 65536);
     assert.equal(env.get('capture-progress').max, 0x80000);
     assert.equal(env.get('capture-progress').value, 0x80000);
-    assert.equal(env.get('browse-capture').disabled, true);
+    assert.equal(env.get('browse-capture').disabled, false);
     assert.match(env.downloads[0].name, /^alphasmart-neo-ram-\d{14}\.bin$/);
     assert.equal(env.downloads[0].blob.size, 0x80000);
   } finally { env.close(); }
@@ -179,4 +179,14 @@ test('destructive capture requires acknowledgment while existing BIN links stay 
     assert.match(html.slice(0,html.indexOf('id="smallrom-steps"')),/href="recovery.html"/);
     assert.match(html, /id="smallrom-steps" hidden/);
   } finally {env.close();}
+});
+
+test('Neo handoff accepts 512 KiB but rejects oversized data without changing the image',()=>{
+ let listener,delivered;
+ const opener={postMessage(){}};
+ const host={opener,location:{hash:'#capture=neo',origin:'https://local.test'},addEventListener(_type,fn){listener=fn;},removeEventListener(){listener=null;}};
+ receiveImage(bytes=>{delivered=bytes;},{host});
+ const event=buffer=>({origin:host.location.origin,source:opener,data:{type:'betasync-ram-image',token:'neo',image:buffer}});
+ listener(event(new ArrayBuffer(0x80001)));assert.equal(delivered,undefined);
+ listener(event(new ArrayBuffer(0x80000)));assert.equal(delivered.length,0x80000);assert.equal(listener,null);
 });

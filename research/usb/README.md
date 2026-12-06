@@ -37,6 +37,7 @@ invitation to try another reset on valuable data.
 - [Cookie reconstruction and SmallROM command/RAM effects](smallrom-ram-impact.md)
 - [Warm-start attempt and its rejected assumptions](ram-preserving-warm-restart.md)
 - [Observed Neo SmallROM entry writes](neo-smallrom-entry-impact.txt)
+- [Neo recovery profiles and emulator qualification](neo-recovery.md)
 - [AS3000 filename and file-table copy experiment](filename-copies.md)
 - [Power-on chord/password and UI filename-copy experiment](filename-ui-copies.md)
 - [Populated dump diagnosis and USB round-trip procedure](populated-ram-roundtrip.md)

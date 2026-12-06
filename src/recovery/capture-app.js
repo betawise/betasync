@@ -15,7 +15,7 @@ const status = (message, error = false) => { $('status').textContent = message; 
 function controls() {
   $('capture').disabled = busy || !supported || !acknowledged;
   $('stop').disabled = !controller || controller.signal.aborted;
-  $('browse-capture').disabled = !received || busy || ramSize !== RAM_SIZE;
+  $('browse-capture').disabled = !received || busy;
 }
 function download(bytes, name, type = 'application/octet-stream') {
   const url = URL.createObjectURL(new Blob([bytes], { type })), link = document.createElement('a');
@@ -52,7 +52,7 @@ $('capture').onclick = async () => {
       onSize(size) { ramSize = size; source.ramSize = size; progress(true); },
       onPhase: message => status(message),
       onChunk(bytes, offset) { image.set(bytes, offset); received = offset + bytes.length; progress(); } });
-    status(ramSize === RAM_SIZE ? 'RAM capture complete. Your download is ready. You can browse this image next.' : 'Neo RAM capture complete. Your 512 KiB download is ready. The image browser currently supports AS3000 images only.');
+    status(ramSize === RAM_SIZE ? 'RAM capture complete. Your download is ready. You can browse this image next.' : 'Neo RAM capture complete. Your 512 KiB download is ready. Choose your firmware profile in the image walker.');
   } catch (error) {
     if (transport) await transport.close().catch(() => {});
     status(`${error.message}${received ? ` ${received.toLocaleString()} bytes remain available to save.` : ''}`, true);

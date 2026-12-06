@@ -1,9 +1,9 @@
-// AS3000 System 3.01 only. Addresses/field layout: os3k_file.h and
-// research/usb/smallrom-ram-impact.md. Analysis never changes the input image.
+// Explicit AS3000/Neo layouts; never infer text encoding from model alone.
+// See profiles.js and research/usb/neo-recovery.md. Input bytes are unchanged.
 import { decodeText, FIXED as fixed, VARIABLE as variable } from './decode.js';
 export { decodeText } from './decode.js';
-export const PROFILE = Object.freeze({ name: 'AS3000 · System 3.01', size: 0x40000,
-  table: 0x1042, stride: 0x48, slots: 128, arena: 0x4558, top: 0x3d800, floor: 0x354e, last: 0x3446 });
+import { PROFILES, resolveProfile } from './profiles.js';
+export const PROFILE = PROFILES.as3000;
 export const hex = n => n.toString(16).toUpperCase().padStart(6, '0');
 const u32 = (b, a) => a + 4 <= b.length ? new DataView(b.buffer, b.byteOffset + a, 4).getUint32(0) : null;
 const u16 = (b, a) => a + 2 <= b.length ? b[a] * 256 + b[a + 1] : null;
@@ -14,14 +14,18 @@ function smallromPresent(b) {
   return b.length >= 0xe8a && signature.every((v, i) => b[0xc1c + i] === v) && u32(b, 0xd82) === 0x0aaa47eb;
 }
 
-export function scanRAM(bytes, { damage = 'auto', carve = true, skipHidden = false, glyphProfile = 'annotate', includeForms = false } = {}) {
-  const decoding = { skipHidden, glyphProfile, includeForms };
-  if (!(bytes instanceof Uint8Array) || bytes.length > PROFILE.size) throw new Error('Expected up to 256 KiB of raw AS3000 RAM starting at address zero.');
-  const smallrom = damage === 'yes' || damage === 'auto' && smallromPresent(bytes);
+export function scanRAM(bytes, { damage = 'auto', carve = true, skipHidden = false, glyphProfile = 'annotate', includeForms = false, profile = 'auto' } = {}) {
+  const PROFILE=resolveProfile(bytes,profile);
+  const decoding = { skipHidden, glyphProfile, includeForms, encoding:PROFILE.encoding };
+  const smallrom = PROFILE.key==='as3000' && (damage === 'yes' || damage === 'auto' && smallromPresent(bytes));
   // Conservative envelopes: marker-equal bytes inside these writes are not proof
   // of preservation. In particular 1438..1439 is an observed untouched low word.
-  const damaged = smallrom ? [[0x141c, 0x1438], [0x143a, 0x144a], [0x1456, 0x146c],
-    [0x1c6c, 0x1c70], [0x1c96, 0x1c99], [0x1c9a, 0x1c9e], [0x1fe8, 0x1fec], [0x1ff8, 0x1ffc]] : [];
+  // Neo writes different headers. Conservatively exclude the entire known
+  // protocol workspace, not the AS3000-only erase-worker footprint.
+  const damaged = PROFILE.size===0x80000 && damage!=='no'
+    ? [[0xc1c,0xc28],[0x141c,0x1432],[0x1c32,0x1c36],[0x1c5a,0x1c60],[0x1c70,0x1c9c],[0x1cdc,0x1ce0],[0x1d0a,0x1d0e]]
+    : smallrom ? [[0x141c, 0x1438], [0x143a, 0x144a], [0x1456, 0x146c],
+      [0x1c6c, 0x1c70], [0x1c96, 0x1c99], [0x1c9a, 0x1c9e], [0x1fe8, 0x1fec], [0x1ff8, 0x1ffc]] : [];
   const tainted = (a, n) => damaged.some(([s, e]) => a < e && a + n > s);
   const floor = u32(bytes, PROFILE.floor);
   const top = floor >= PROFILE.arena && floor <= PROFILE.top ? floor : PROFILE.top;
@@ -140,7 +144,7 @@ export function scanRAM(bytes, { damage = 'auto', carve = true, skipHidden = fal
     for (let i = PROFILE.arena; i < Math.min(bytes.length, top);) {
       const b = bytes[i]; let n = 0;
       if (ascii(b)) { n = 1; meaningful++; if (b >= 65 && b <= 90 || b >= 97 && b <= 122) letters++; }
-      else if ([0xa1, 0xa3, 0xa4, 0xa7, 0xad].includes(b)) n = 1;
+      else if ((PROFILE.encoding==='neo' ? [0x81,0x8d,0x8f,0xa7,0xad] : [0xa1,0xa3,0xa4,0xa7,0xad]).includes(b)) n = 1;
       else if (fixed.has(b) && bytes[i + 2] === b) n = 3;
       else if (variable.has(b) && bytes[i + 1] >= 4 && bytes[i + bytes[i + 1] - 2] === bytes[i + 1] && bytes[i + bytes[i + 1] - 1] === b) n = bytes[i + 1];
       if (n && i + n <= Math.min(bytes.length, top)) { if (start === null) start = i; i += n; }
@@ -148,10 +152,10 @@ export function scanRAM(bytes, { damage = 'auto', carve = true, skipHidden = fal
     }
     finish(Math.min(bytes.length, top));
   }
-  return { profile: PROFILE.name, received: bytes.length, expected: PROFILE.size, complete: bytes.length === PROFILE.size,
+  return { profile: PROFILE.name, profileKey:PROFILE.key, damageApplied:damaged.length>0, received: bytes.length, expected: PROFILE.size, complete: bytes.length === PROFILE.size,
     smallrom, arenaEnd: top, lastSlot, candidates, omittedFragments, scannedBytes: Math.max(0, Math.min(bytes.length, top) - PROFILE.arena),
     notes: ['Raw image is unchanged. A USB dump is a live stream, not an atomic snapshot.',
       'Header consistent does not certify original contents or boundaries. Alternatives and allocation tails remain available.',
-      `AS3000 control conversion omits gap/format records and converts A1/A3/AD. Hidden writing is ${skipHidden ? 'excluded' : 'included'}; stored form markup is ${includeForms ? 'retained without evaluation' : 'omitted'}. Unicode glyph profile: ${glyphProfile}; native text bytes are also retained.`,
+      `Selected ${PROFILE.name} control conversion omits gap/layout records. Hidden writing is ${skipHidden ? 'excluded' : 'included'}; stored form markup is ${includeForms ? 'retained without evaluation' : 'omitted'}. Unicode glyph profile: ${glyphProfile}; native text bytes are also retained.`,
       'Content carving runs independently of headers, but is conservative and may miss damaged, non-ASCII, binary, or applet-specific documents. Manual ranges remain available.'] };
 }

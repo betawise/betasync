@@ -198,3 +198,12 @@ confirm/skip/back, explicit boundary propagation, invalid-range rejection, and
 BIN backup preservation. Deterministic fixtures cover word-fragment hints and prevent
 joining text across a gap. Browser visual preview was unavailable during this
 iteration; these checks exercise the DOM event handlers locally.
+
+## Neo image support follow-up
+
+The walker now accepts explicit Neo 3.01 and 3.15 profiles and 512 KiB image
+handoffs. Their file-table addresses, arena ceilings, conversion controls and
+form terminators differ. See [Neo recovery qualification](neo-recovery.md) for
+reproduction, measured results and the limits of the SmallROM-entry fixture.
+The current Node 22 suite passes 169 tests, including profile selection,
+partial images, unchanged raw downloads, 512 KiB handoff and acknowledgment.

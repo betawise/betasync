@@ -26,7 +26,7 @@ export function receiveImage(onImage, { host = window, timeout = 30000 } = {}) {
   function receive(event) {
     if (event.origin !== origin || event.source !== host.opener || event.data?.type !== 'betasync-ram-image' || event.data.token !== token) return;
     const buffer = event.data.image;
-    if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < 1 || buffer.byteLength > 0x40000) return;
+    if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < 1 || buffer.byteLength > 0x80000) return;
     // Do not trust incoming names/HTML. Consumers display metadata via textContent.
     onImage(new Uint8Array(buffer), { kind: 'capture-handoff' });
     cleanup();

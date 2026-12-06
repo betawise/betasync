@@ -36,9 +36,10 @@ instructions, WebUSB acquisition, and an automatic timestamped BIN download. The
 `02`/`17` recovery exchanges and the RAM dump payload/trigger constants live in
 [capture-commands.js](../src/recovery/capture-commands.js).
 The independent [RAM image browser](../recovery.html) opens raw BIN images,
-analyzes AS3000 images only, reconstructs candidate files, and scans for
-orphaned text. Neo captures are saved as 512 KiB BIN files; the AS3000 walker
-rejects them rather than applying an incompatible profile. Review candidates
+supports explicit AS3000 3.01 and Neo 3.01 / 3.15 profiles, reconstructs
+candidate files, and scans for orphaned text. Neo captures are 512 KiB BIN
+files; select the firmware before reviewing them. Partial Neo captures also
+require the matching profile. See [Neo recovery qualification](usb/neo-recovery.md). Review candidates
 one at a time and download the individual files you want to keep.
 See [recovery notes](usb/recovery-page.md) for prerequisites and limits.
 
