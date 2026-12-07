@@ -5,11 +5,11 @@
 
 Static local-ROM investigation, 2026-12-01. Runtime addresses are hexadecimal.
 
-| Main ROM | RAM byte | Keyboard-loop predicate | Initial clear | Host-report writes of 1 |
-|---|---|---|---|---|
-| AS3000 3.01 | `00004523` | `4CC860` | `4CC5A6` | `4E6062`, `4E60F6` |
-| Neo 3.01 | `00005955` | `5CC426` | `5CC168` | `5E856E`, `5E8602` |
-| Neo 3.15 | `00013CF9` | `41CDAA` | `41CAC2` | `440C66`, `440CFA` |
+| Main ROM    | RAM byte   | Keyboard-loop predicate | Initial clear | Host-report writes of 1 |
+| ----------- | ---------- | ----------------------- | ------------- | ----------------------- |
+| AS3000 3.01 | `00004523` | `4CC860`                | `4CC5A6`      | `4E6062`, `4E60F6`      |
+| Neo 3.01    | `00005955` | `5CC426`                | `5CC168`      | `5E856E`, `5E8602`      |
+| Neo 3.15    | `00013CF9` | `41CDAA`                | `41CAC2`      | `440C66`, `440CFA`      |
 
 These are bytes, not pointers or words. The keyboard-loop predicate is
 `(mode & 0xEF) == 1`: bit 4 is suspend state. The descriptor selection tests
@@ -148,15 +148,15 @@ survival and USB enumeration remain untested.
 `direct-usb-bootstrap.S` now contains the scanner, ICE handler and temporary
 CPU trace bridge inline. It remains exactly 1024 bytes, linked at zero:
 
-| Range | Contents |
-|---|---|
-| `008` | Bus-error pointer to `200` |
-| `11C` | Level-7 pointer to `380` |
-| `200..37F` | Signature scanner, timeout epilogue, trace installer |
-| `380..39F` | One-shot ICE handler |
-| `3A0..3C1` | Temporary trace handler |
-| `3C2..3C9` | Discovered stop PC and saved trace vector |
-| Remaining bytes | Zero padding |
+| Range           | Contents                                             |
+| --------------- | ---------------------------------------------------- |
+| `008`           | Bus-error pointer to `200`                           |
+| `11C`           | Level-7 pointer to `380`                             |
+| `200..37F`      | Signature scanner, timeout epilogue, trace installer |
+| `380..39F`      | One-shot ICE handler                                 |
+| `3A0..3C1`      | Temporary trace handler                              |
+| `3C2..3C9`      | Discovered stop PC and saved trace vector            |
+| Remaining bytes | Zero padding                                         |
 
 Vector `24` is saved and installed dynamically, not supplied as a fixed image
 pointer. Do not upload the zero-filled vector table over a running table. The
@@ -365,7 +365,6 @@ The syscall sequence and selector entry are controlled test inputs. Natural
 connected-boot reachability, real flash-error/restart sequencing, USB enumeration
 and physical-device operation remain unvalidated.
 
-
 ### Two-stage A-line retention check (2026-12-02)
 
 Re-ran `python3 betasync/research/usb/run-trace-bridge-probe.py --full-upload`
@@ -392,7 +391,6 @@ it does not establish that a natural SmallROM warm restart executes this call.
 No production bootstrap changes were made. Natural connected-boot operation,
 other exceptions, and explicit firmware SR changes remain unverified.
 
-
 Follow-up startup-order check (2026-12-02): instrumented discovery entry and
 its stage-2 vector handoff on all three original warm-start paths. PASS:
 AS3000 hands off with saved PC `4C007A`, Neo 3.01 at `5C007A`, and Neo 3.15
@@ -403,7 +401,6 @@ and the main interrupt initializer. The initializer-ending signature is scanned
 as a layout guard; its address in A3 is not used to defer this handoff in the
 current trace-only source. The injected `--discovery-syscall` failure is outside
 these observed startup paths and is not evidence of a reachable startup defect.
-
 
 ### AS3000 applet startup without USB emulation (2026-12-02)
 
@@ -462,7 +459,6 @@ the existing low vectors except the explicit bus-error/trace setup. The resident
 write guard reports no code write before the failure. Thus it is not specific
 to zeroing the complete low-RAM upload block.
 
-
 ### Post-MSG_INIT exception diagnosis (2026-12-02)
 
 Run the same applet case with `--exception-log`. This enables the headless
@@ -490,7 +486,6 @@ Interrupt/exception entry also clears live T while saving the prior SR for RTE.
 By contrast `ORI.W #0700,SR` at `4D12C6` only raises the interrupt mask and
 preserves T. The exception log localizes this particular failed applet run to
 interrupt delivery, not a proven execution of the STOP instruction.
-
 
 ### Interrupt level versus trace-state diagnosis (2026-12-02)
 
@@ -526,28 +521,27 @@ qualifying the emulator arbitration before deciding whether IRQ bridging is
 necessary. STOP is a separate potential T-clearing mechanism, not the observed
 cause of this timer-wait reproduction.
 
-
 ### Static timer-wait T preservation (2026-12-02)
 
 Reviewed the hash-pinned AS3000 3.01 ROM and the AlphaWordPlus input hash above,
 independently of emulator execution. The specific wait sequence has no recovered
 firmware path that discards the interrupted program's T bit:
 
-* AlphaWord `44355C..44356C` passes callback=0, handle-output=0, the flag pointer
+- AlphaWord `44355C..44356C` passes callback=0, handle-output=0, the flag pointer
   A4 and delay 1000 to A0E8 (`452EEA`), i.e. TimerStart. The wait at
   `443586..443592` only loads offset 145, tests the byte at A5+145, branches,
   and returns. No STOP or SR write occurs in this wait loop.
-* TimerStart (`4CFA56`) calls the save/mask helper at `4CFABE` and keeps its
+- TimerStart (`4CFA56`) calls the save/mask helper at `4CFABE` and keeps its
   full returned SR in D4. `4CFB90..4CFB96` zero-extends that word and passes it
   to the restore helper. `4D12C4` reads SR before OR-ing interrupt mask 0700;
   `4D12CC` loads the supplied word back into SR. This pair preserves T.
-* The initializer registers timer-service routine `4CF7F2` using interrupt
+- The initializer registers timer-service routine `4CF7F2` using interrupt
   source mask 2 at `4CF56C..4CF576`, putting it behind vector 46's dispatcher.
-* Dispatcher `4CD37A` saves five registers (20 bytes), invokes the pointer at
+- Dispatcher `4CD37A` saves five registers (20 bytes), invokes the pointer at
   4222 when timer status bit 1 is set, restores exactly those five registers
   at `4CD398`, and RTEs at `4CD39C`. It does not store to or replace the original
   six-byte exception frame.
-* Timer service `4CF7F2..4CF9B0` acknowledges timer status, advances counters,
+- Timer service `4CF7F2..4CF9B0` acknowledges timer status, advances counters,
   expires slots, and sets notification bytes (including writes at `4CF83A`,
   `4CF8B8`, `4CF982`). It has no SR-writing instruction, STOP, or exception-frame
   edit, and ends with balanced register restoration plus RTS. The callback is
@@ -566,7 +560,6 @@ untouched saved SR restores T through RTE. No interrupt-body tracing or forced
 T re-enable is justified by this static path. This is not an exhaustive proof
 for arbitrary firmware execution: the separate STOP path and callers that
 explicitly supply an SR without T remain capable of clearing it.
-
 
 ### On-device last-trace PC record (2026-12-02)
 
@@ -591,7 +584,6 @@ Result: PASS on AS3000 3.01, Neo 3.01 and Neo 3.15, including both last-PC
 assertions. The probe now snapshots syscall results at hook shutdown, before
 the continuing ROM USB loop can reuse its disposable scratch area; asserting
 those scratch bytes only at the next video frame was timing-dependent.
-
 
 ### Stage-2 T rearm for device STOP observation (2026-12-02)
 
@@ -622,7 +614,6 @@ Result: PASS on AS3000 3.01, Neo 3.01 and Neo 3.15 for the controlled STOP
 probe. Device-test binary: `/tmp/direct-usb-bootstrap-last-pc-t-rearm.bin`,
 1024 bytes, SHA256
 `d169ff81e6012611ef72ca92290f915aa8cd73175c85ec1ba27662793a9b8602`.
-
 
 ### Re-enumeration comparison with neo-re AlphaUsb (2026-12-02)
 
@@ -661,7 +652,6 @@ our trace-hook path has no such triggering request. For a bootstrap adaptation,
 reuse the controller-transition semantics in normal firmware execution context,
 not an unqualified blocking call from the trace exception handler. This is
 static control-flow comparison; no new device transition was executed here.
-
 
 ### Set direct mode before the initial reconnect (2026-12-02)
 
@@ -727,11 +717,11 @@ exactly 1024 bytes; telemetry remains at `3FC`.
 Focused cycle measurements on the AS3000 M68000 emulator, from the handler's
 first instruction to immediately before RTE:
 
-| Case | Previous binary | Fast discovery | Change |
-| --- | ---: | ---: | ---: |
-| Stage 1, RAM/SmallROM PC | 266 | 98 | -168 cycles |
-| Stage 1, non-header ROM position | 312 | 154 | -158 cycles |
-| Stage 2, ordinary NOP / T rearm | 124 | 124 | unchanged |
+| Case                             | Previous binary | Fast discovery |      Change |
+| -------------------------------- | --------------: | -------------: | ----------: |
+| Stage 1, RAM/SmallROM PC         |             266 |             98 | -168 cycles |
+| Stage 1, non-header ROM position |             312 |            154 | -158 cycles |
+| Stage 2, ordinary NOP / T rearm  |             124 |            124 |   unchanged |
 
 These exclude exception-entry and RTE overhead, and are not a whole-boot or
 physical-device timing measurement. The A/B baseline reassembled byte-for-byte

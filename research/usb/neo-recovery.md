@@ -5,11 +5,11 @@ The file record is still 72 bytes, with pointer/length/saved/capacity at
 are not model-wide constants. Explicit profiles avoid decoding every 512 KiB
 image as the newest sampled firmware. Partial Neo images need a profile too.
 
-| Profile | Table | First payload | RAM floor / last record globals | Ceiling | Space / tab / layout | Form end |
-|---|---|---|---|---|---|---|
-| AS3000 3.01 | 1042 | 4558 | 354E / 3446 | 3D800 | A1 / A3 / A4 | A9 |
-| Neo 3.01 | 109A | 69C0 | 35A6 / 349E | 7D800 | A1 / A3 / A4 | A9 |
-| Neo 3.15 | 10D2 | 1509C | 35DE / 34D6 | 7B800 | 81 / 8D / 8F | 9D |
+| Profile     | Table | First payload | RAM floor / last record globals | Ceiling | Space / tab / layout | Form end |
+| ----------- | ----- | ------------- | ------------------------------- | ------- | -------------------- | -------- |
+| AS3000 3.01 | 1042  | 4558          | 354E / 3446                     | 3D800   | A1 / A3 / A4         | A9       |
+| Neo 3.01    | 109A  | 69C0          | 35A6 / 349E                     | 7D800   | A1 / A3 / A4         | A9       |
+| Neo 3.15    | 10D2  | 1509C         | 35DE / 34D6                     | 7B800   | 81 / 8D / 8F         | 9D       |
 
 All addresses are hexadecimal. Neo 3.15 A1/A3/A4/A9 are ordinary glyphs, not
 old control aliases. AD is a hyphen equivalent on both. Fixed/variable record
@@ -28,11 +28,11 @@ No image is truncated or padded.
 
 ## Automatic identification
 
-| Profile | Retained address = value pairs (hex) |
-|---|---|
-| AS3000 3.01 | 4222 = 4CF7F2; 4226 = 4D0A26 |
-| Neo 3.01 | 4344 = 5D38F0; 5712 = 5EFA50 |
-| Neo 3.15 | 489A = 424906; 5C68 = 44AF8E |
+| Profile     | Retained address = value pairs (hex) |
+| ----------- | ------------------------------------ |
+| AS3000 3.01 | 4222 = 4CF7F2; 4226 = 4D0A26         |
+| Neo 3.01    | 4344 = 5D38F0; 5712 = 5EFA50         |
+| Neo 3.15    | 489A = 424906; 5C68 = 44AF8E         |
 
 Both words must match. These are sampled MainROM signatures, not a guarantee
 for every firmware or customized RAM state. The hash-pinned original-ROM probes

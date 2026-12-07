@@ -5,7 +5,6 @@ selection after the updater overwrites its table. Do not treat this as a
 file-preserving installation method. Reverting to bulk clearing is also not
 certified to preserve user files. See the exact overlap regression below.
 
-
 The device still showed a long blank interval and applet initialization with
 `direct-usb-bootstrap-warm.S`. The prior retained-session acceptance started at
 a synthetic worker continuation and assumed valid existing MainROM cookies and
@@ -28,17 +27,17 @@ valid cookie could cause firmware to reuse damaged applet tables.
 
 After testing, inspect these big-endian values in DebugTool:
 
-| Address | Size | Meaning |
-| --- | --- | --- |
-| 0x3E0 | long | `424F4F54` (BOOT): handler armed; `4B454550` (KEEP): clear intercepted |
-| 0x3E4 | word | AS3000 0x3564 cookie just before bypass |
-| 0x3E6 | word | AS3000 0x3566 system cookie before bypass; warm value `0D89` |
-| 0x3E8 | word | AS3000 0x3568 applet cookie before bypass; warm value `2675` |
-| 0x3EA | word | Original 0x418 sentinel; `BDDF` requests MainROM cold initialization |
-| 0x3EC | long | Matched clear-loop PC |
-| 0x3F0 | word | 0x3566 cookie at MainROM discovery |
-| 0x3F2 | word | 0x3568 cookie at MainROM discovery |
-| 0x3F4 | long | MainROM discovery PC |
+| Address | Size | Meaning                                                                |
+| ------- | ---- | ---------------------------------------------------------------------- |
+| 0x3E0   | long | `424F4F54` (BOOT): handler armed; `4B454550` (KEEP): clear intercepted |
+| 0x3E4   | word | AS3000 0x3564 cookie just before bypass                                |
+| 0x3E6   | word | AS3000 0x3566 system cookie before bypass; warm value `0D89`           |
+| 0x3E8   | word | AS3000 0x3568 applet cookie before bypass; warm value `2675`           |
+| 0x3EA   | word | Original 0x418 sentinel; `BDDF` requests MainROM cold initialization   |
+| 0x3EC   | long | Matched clear-loop PC                                                  |
+| 0x3F0   | word | 0x3566 cookie at MainROM discovery                                     |
+| 0x3F2   | word | 0x3568 cookie at MainROM discovery                                     |
+| 0x3F4   | long | MainROM discovery PC                                                   |
 
 BOOT plus discovered MainROM means no clear interception was recorded. KEEP
 proves a matched clear bypass. Invalid cookies before the bypass mean merely
@@ -71,8 +70,6 @@ Add `--invalidate-warm-cookies` to deliberately zero the fixture's two cookies
 before boot. This switch mutates only disposable test RAM; it is not part of
 the payload. The runner checks diagnostic KEEP/matched PC/MainROM PC and the
 recorded cookie values independently of whether MSG_INIT executes.
-
-
 
 The unused-looking area 0x400..0x417 must not be used as a probe buffer.
 MainROM 4D1032 compares data at 0x404 against a ROM marker and can display the

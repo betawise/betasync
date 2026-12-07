@@ -40,12 +40,12 @@ firmware or AlphaWord availability. Unexpected replies terminate this session.
 
 Numeric headers are eight bytes:
 
-| Offset | Meaning |
-| --- | --- |
-| 0 | Opcode/status |
-| 1–4 | Unsigned 32-bit argument, big endian |
-| 5–6 | Unsigned 16-bit argument/checksum, big endian |
-| 7 | Sum of bytes 0–6 modulo 256 |
+| Offset | Meaning                                       |
+| ------ | --------------------------------------------- |
+| 0      | Opcode/status                                 |
+| 1–4    | Unsigned 32-bit argument, big endian          |
+| 5–6    | Unsigned 16-bit argument/checksum, big endian |
+| 7      | Sum of bytes 0–6 modulo 256                   |
 
 Data-bearing replies use the 32-bit field for payload size and the 16-bit field
 for the sum of payload bytes modulo 65536. Verify both header and payload.
@@ -70,16 +70,16 @@ mode and cross-profile backup are not supported or enabled.
 
 ### Attribute record (decimal offsets)
 
-| Offset | Meaning |
-| --- | --- |
-| 0–15 | NUL-terminated filename within 16-byte field; never parse past it |
-| 16–22 | Password field; do not expose or retain it in the file model |
-| 23 | Opaque/uninitialized padding |
-| 24–27 | Minimum/reserved length, big endian; not allocated capacity |
-| 28–31 | Stored logical byte length, big endian |
-| 32–35 | Flags, big endian; flag `04` participates in native text handling |
-| 36–37 | Full file tag, big endian |
-| 38–39 | Opaque/uninitialized padding |
+| Offset | Meaning                                                           |
+| ------ | ----------------------------------------------------------------- |
+| 0–15   | NUL-terminated filename within 16-byte field; never parse past it |
+| 16–22  | Password field; do not expose or retain it in the file model      |
+| 23     | Opaque/uninitialized padding                                      |
+| 24–27  | Minimum/reserved length, big endian; not allocated capacity       |
+| 28–31  | Stored logical byte length, big endian                            |
+| 32–35  | Flags, big endian; flag `04` participates in native text handling |
+| 36–37  | Full file tag, big endian                                         |
+| 38–39  | Opaque/uninitialized padding                                      |
 
 The File-key tags for keys 1–8 are `2d 2c 04 0f 0e 0a 01 27`. Tag `00ff` is
 unbound. Unknown tags are retained as metadata and displayed without a numbered

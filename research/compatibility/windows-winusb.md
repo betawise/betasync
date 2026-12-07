@@ -27,14 +27,14 @@ The independently obtained input image is
 `32fe55bb50c1b58326bd303f14973b8402ddf8bf6662b210e4d5e9f931c7e6c0`,
 loaded at `410000`. All addresses below are hexadecimal runtime addresses.
 
-| Site | Reviewed behavior | Consequence |
-| --- | --- | --- |
-| `44f716` | Direct device descriptor: `bcdUSB=0100`, device class `02`, VID:PID `081e:bd01`, `bcdDevice=0002` | USB version and Windows descriptor-discovery behavior need attention, not just extra strings. |
-| `44f745` | Direct interface bytes `09 04 00 00 02 02 01 00 03` | Stock class/subclass/protocol is `02/01/00`, not vendor class `ff`. BetaSync's initial interface filter has been corrected. |
-| `44083a` | GET_DESCRIPTOR selects fixed ROM data; device reply references `44f716` | No reviewed public descriptor-registration API. |
-| `44089c`–`44094c` | Configuration data rebuilt from ROM fragments in scratch buffer at pointer `13cfe` | Replacing that buffer's contents once is not a persistent override. |
-| `440950`–`4409f6` | String cases only 0 through 4; index `EE` reaches STALL at `44042e` | Stock descriptor handler cannot provide the Microsoft OS string. |
-| `440578` | Only standard and HID/class request tables; vendor request type enters error/stall path | Adding the OS string alone would still leave the feature requests unsupported. |
+| Site              | Reviewed behavior                                                                                 | Consequence                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `44f716`          | Direct device descriptor: `bcdUSB=0100`, device class `02`, VID:PID `081e:bd01`, `bcdDevice=0002` | USB version and Windows descriptor-discovery behavior need attention, not just extra strings.                               |
+| `44f745`          | Direct interface bytes `09 04 00 00 02 02 01 00 03`                                               | Stock class/subclass/protocol is `02/01/00`, not vendor class `ff`. BetaSync's initial interface filter has been corrected. |
+| `44083a`          | GET_DESCRIPTOR selects fixed ROM data; device reply references `44f716`                           | No reviewed public descriptor-registration API.                                                                             |
+| `44089c`–`44094c` | Configuration data rebuilt from ROM fragments in scratch buffer at pointer `13cfe`                | Replacing that buffer's contents once is not a persistent override.                                                         |
+| `440950`–`4409f6` | String cases only 0 through 4; index `EE` reaches STALL at `44042e`                               | Stock descriptor handler cannot provide the Microsoft OS string.                                                            |
+| `440578`          | Only standard and HID/class request tables; vendor request type enters error/stall path           | Adding the OS string alone would still leave the feature requests unsupported.                                              |
 
 Microsoft's documented enumeration flow skips the OS-string query for devices
 reporting `bcdUSB=0100` or `0110`. A prototype should therefore evaluate a

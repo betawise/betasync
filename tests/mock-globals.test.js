@@ -4,8 +4,19 @@ import { mockGlobals } from './fixtures/globals.js';
 
 test('browser mocks replace getter-only globals and restore exact descriptors', () => {
   const target = {};
-  Object.defineProperty(target, 'navigator', { configurable: true, enumerable: false, get() { throw new Error('Original getter must not run'); } });
-  Object.defineProperty(target, 'URL', { configurable: true, enumerable: false, writable: false, value: 'original' });
+  Object.defineProperty(target, 'navigator', {
+    configurable: true,
+    enumerable: false,
+    get() {
+      throw new Error('Original getter must not run');
+    },
+  });
+  Object.defineProperty(target, 'URL', {
+    configurable: true,
+    enumerable: false,
+    writable: false,
+    value: 'original',
+  });
   const before = Object.getOwnPropertyDescriptors(target);
   const navigator = { usb: {} };
   const restore = mockGlobals({ navigator, URL: 'mock', document: {} }, target);

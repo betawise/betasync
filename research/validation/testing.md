@@ -120,7 +120,7 @@ Full content/applet writes, Neo variants and power-loss acceptance remain pendin
     AlphaWord contents before/after reconnect/restart. Test occupied-key refusal,
     insufficient space and interrupted stage/apply with no retries.
 11. Verify reads leave contents unchanged and intended writes affect the expected
-   destination. Record browser/OS/firmware/controller versions and activation path.
+    destination. Record browser/OS/firmware/controller versions and activation path.
 
 Limited physical AS3000 acceptance has now run; see [the 2026-12-02 hardware check](hardware-check-2026-12-02.md). Neo and power-loss qualification remain pending. If emulator LCD verification is added,
 follow the workspace AGENTS.md: deterministic local readers/bitmap assertions,

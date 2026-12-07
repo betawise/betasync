@@ -5,7 +5,6 @@ selection after the updater overwrites its table. Do not treat this as a
 file-preserving installation method. Reverting to bulk clearing is also not
 certified to preserve user files. See the exact overlap regression below.
 
-
 `direct-usb-bootstrap-warm.S` is a separate candidate for the non-mutating erase
 failure scenario. The prior clearing candidates are unchanged. Resident origin
 is 0x120, payload size 1024 bytes and last traced next-PC remains at 0x3FC.

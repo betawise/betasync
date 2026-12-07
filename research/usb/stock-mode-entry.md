@@ -19,11 +19,11 @@ from WebUSB.
 The audit hash-gates Neo 3.15 and Neo 3.01 against
 `../abi-audit/rom-inventory.json`, plus the following original vendor images:
 
-| Image | Entry | SHA-256 |
-|---|---:|---|
-| Neo AlphaWord Plus 3.04 | `0094` | `a8ae516734a0e0b2e19d51ffb7dff3893074ca733fa40207cbff7ead1433f29e` |
+| Image                                         |  Entry | SHA-256                                                            |
+| --------------------------------------------- | -----: | ------------------------------------------------------------------ |
+| Neo AlphaWord Plus 3.04                       | `0094` | `a8ae516734a0e0b2e19d51ffb7dff3893074ca733fa40207cbff7ead1433f29e` |
 | Extracted NEO Manager 3.9.3 Control Panel 1.7 | `1f30` | `503e2aaa9ebdb85b7a693d0c75f8e1687da6cef16411cc27d66915cbae28c3f6` |
-| Neo Calculator | `0168` | `580b066bb82f55f902313f5363d51ed12bc2497f3c0a8ff8bf650d5b04d89ea4` |
+| Neo Calculator                                | `0168` | `580b066bb82f55f902313f5363d51ed12bc2497f3c0a8ff8bf650d5b04d89ea4` |
 
 Calculator in the extracted Manager distribution is byte-identical to the local
 Neo Calculator. Addresses below are runtime addresses in Neo 3.15 unless noted;

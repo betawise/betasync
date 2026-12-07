@@ -1,0 +1,4 @@
+node_modules/
+_site/
+coverage/
+**/__pycache__/

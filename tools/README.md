@@ -3,12 +3,12 @@
 Run commands from the BetaSync repository root. See
 [validation procedures](../research/validation/testing.md) for fixtures and scope.
 
-| Directory | Purpose |
-| --- | --- |
-| [rom/](rom/) | Static firmware audits and protocol anchors; requires separately obtained ROMs. |
-| [emulator/](emulator/) | Isolated original-code checks and their Lua probes; requires MAME and ROM fixtures. |
-| [hardware/](hardware/) | Explicit physical USB checks, the guarded native adapter, and handshake diagnostics. |
-| [backups/](backups/) | ZIP validation and independent backup comparisons; the archive check needs no device. |
+| Directory              | Purpose                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| [rom/](rom/)           | Static firmware audits and protocol anchors; requires separately obtained ROMs.       |
+| [emulator/](emulator/) | Isolated original-code checks and their Lua probes; requires MAME and ROM fixtures.   |
+| [hardware/](hardware/) | Explicit physical USB checks, the guarded native adapter, and handshake diagnostics.  |
+| [backups/](backups/)   | ZIP validation and independent backup comparisons; the archive check needs no device. |
 
 Examples:
 

@@ -93,11 +93,11 @@ and AlphaWordPlus in that order, then the controlled native syscall/USB checks.
 The original `/tmp/applets` directory disappeared during this session, so final
 acceptance used copies of these available repository artifacts:
 
-| Input | SHA-256 |
-| --- | --- |
-| `betawise/applets/DebugTool/DebugTool.OS3KApp` | `28eef3149a0a9126b3b65e48764423e6a399b5c856afc9748ec2823c90f826b1` |
+| Input                                                          | SHA-256                                                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `betawise/applets/DebugTool/DebugTool.OS3KApp`                 | `28eef3149a0a9126b3b65e48764423e6a399b5c856afc9748ec2823c90f826b1` |
 | `betawise/applets/MicroPython/build-basic/MicroPython.OS3KApp` | `4d2ef3edddf2f03c0b9c54e6913930373f30448f42387c58a73c873e306b0fff` |
-| `Ghidra/Alphasmart 3000/SmartApplets/AlphaWordPlus.OS3KApp` | `22fc6a9b7ab96b332965074d81e88a61574c82bd118cd0a5122ff17eda348515` |
+| `Ghidra/Alphasmart 3000/SmartApplets/AlphaWordPlus.OS3KApp`    | `22fc6a9b7ab96b332965074d81e88a61574c82bd118cd0a5122ff17eda348515` |
 
 Copy those three inputs into a disposable directory preserving their basenames,
 then run the same runner with `--variant as3000 --applets DIRECTORY
@@ -113,16 +113,16 @@ stage-2 entries during the warm phase and distinguishes the steady 76-cycle
 path by its installed RTE ownership-check patch. In the same available-repository
 applet fixture, the run passed with these cumulative counts:
 
-| Milestone | Stage-2 entries | Entries after steady patch |
-| --- | ---: | ---: |
-| Before DebugTool INIT | 184,559 | 0 |
-| After DebugTool INIT | 190,561 | 221 |
-| Before MicroPython INIT | 205,148 | 14,808 |
-| After MicroPython INIT | 388,289 | 197,949 |
-| Before AlphaWordPlus INIT | 403,230 | 212,890 |
-| After AlphaWordPlus INIT | 404,654 | 214,314 |
+| Milestone                 | Stage-2 entries | Entries after steady patch |
+| ------------------------- | --------------: | -------------------------: |
+| Before DebugTool INIT     |         184,559 |                          0 |
+| After DebugTool INIT      |         190,561 |                        221 |
+| Before MicroPython INIT   |         205,148 |                     14,808 |
+| After MicroPython INIT    |         388,289 |                    197,949 |
+| Before AlphaWordPlus INIT |         403,230 |                    212,890 |
+| After AlphaWordPlus INIT  |         404,654 |                    214,314 |
 
-Thus the steady-path optimization starts *inside* DebugTool initialization in
+Thus the steady-path optimization starts _inside_ DebugTool initialization in
 this run, which is consistent with faster work after applet initialization
 starts. It does not accelerate the preceding 184,559 ordinary entries: at 110
 cycles each, those alone cost about 20.3 million handler cycles. The emulator's
@@ -159,14 +159,14 @@ python3 betasync/research/usb/run-trace-bridge-probe.py --assembly betasync/rese
 
 PASS with the same documented repository applet hashes:
 
-| Milestone | Stage-2 entries | Entries after steady patch |
-| --- | ---: | ---: |
-| Before DebugTool INIT | 886,741 | 0 |
-| After DebugTool INIT | 892,743 | 221 |
-| Before MicroPython INIT | 907,330 | 14,808 |
-| After MicroPython INIT | 1,090,471 | 197,949 |
-| Before AlphaWordPlus INIT | 1,105,412 | 212,890 |
-| After AlphaWordPlus INIT | 1,135,523 | 243,001 |
+| Milestone                 | Stage-2 entries | Entries after steady patch |
+| ------------------------- | --------------: | -------------------------: |
+| Before DebugTool INIT     |         886,741 |                          0 |
+| After DebugTool INIT      |         892,743 |                        221 |
+| Before MicroPython INIT   |         907,330 |                     14,808 |
+| After MicroPython INIT    |       1,090,471 |                    197,949 |
+| Before AlphaWordPlus INIT |       1,105,412 |                    212,890 |
+| After AlphaWordPlus INIT  |       1,135,523 |                    243,001 |
 
 The corrected pre-INIT path adds 702,182 trace entries. At 110 ordinary handler
 cycles, the pre-INIT handler work alone is approximately 97.5 million cycles,

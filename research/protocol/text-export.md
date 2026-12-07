@@ -13,12 +13,12 @@ unexpected size, checksum or text encoding ends the session. The host does not
 silently accept historical version-checksum anomalies. A separately qualified
 firmware-specific exception would need independent evidence.
 
-| Offset | Meaning used by BetaSync |
-| --- | --- |
+| Offset     | Meaning used by BetaSync                                               |
+| ---------- | ---------------------------------------------------------------------- |
 | `04`, `05` | Unsigned revision bytes, displayed in hexadecimal plus exact raw bytes |
-| `06..18` | Firmware name, bounded 19-byte ASCII field |
-| `19..31` | Build description, bounded 25-byte ASCII field |
-| `32..3f` | Hardware/extension diagnostics, retained as uninterpreted hex |
+| `06..18`   | Firmware name, bounded 19-byte ASCII field                             |
+| `19..31`   | Build description, bounded 25-byte ASCII field                         |
+| `32..3f`   | Hardware/extension diagnostics, retained as uninterpreted hex          |
 
 Offsets are hexadecimal. In original Neo main ROM, `410df8` points to
 `46ffc0`; `410e5c..410f1c` copies its first 50 bytes and synthesizes 14 more.

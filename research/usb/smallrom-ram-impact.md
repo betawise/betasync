@@ -22,8 +22,7 @@ case does not satisfy that prerequisite.
 ## Overlapping state
 
 - MainROM applet-pointer table: 0D82; related ID table 0E02 and arrays nearby.
-- MainROM file headers: 1042, stride 48 hex; current last-header pointer at
-  3446. The reserved 128-header region ends at 3442 exclusive.
+- MainROM file headers: 1042, stride 48 hex; current last-header pointer at 3446. The reserved 128-header region ends at 3442 exclusive.
 - SmallROM USB state begins around 141C, with working fields through 145B;
   400FA0 sets the receive-buffer pointer at 1432 to 0C1C.
 - Updater working fields include 1458..146B and 1C70..1C9A.
@@ -31,7 +30,7 @@ case does not satisfy that prerequisite.
 - Erase worker copy: 0C1C..0E8A, independently of staged user data.
 - Programming worker copy: 0C1C..0DC6 (ROM 402C96..402E40).
 
-SmallROM USB state and upload staging overlap the *reserved* file-header
+SmallROM USB state and upload staging overlap the _reserved_ file-header
 region. Whether particular active headers are hit depends on their positions;
 this is not a claim that every file is destroyed by every request. Metadata
 loss can make intact file bytes inaccessible, so unchanged payload bytes alone
@@ -43,19 +42,19 @@ All commands also use transport buffers, stack, response building and USB
 state. “No worker copy” does not mean no RAM changes or safe retained MainROM
 state. MainROM uses different handlers for these same selector values.
 
-| Selector | SmallROM operation | Additional relevant effect |
-| --- | --- | --- |
-| 00 | Read fixed version record | Builds 64-byte response; no flash worker |
-| 02 | Begin block upload | Receives/copies data into staging at 146C |
-| 07 | Finish/restart request | Sets deferred restart flag; restart tail bulk-clears RAM |
-| 08 | Restart request | Same deferred clear/restart mechanism; responds 52 |
-| 09 | Set serial baud rate | Changes UART/timer state; no flash worker |
-| 0A | Return previous status | Uses saved status at 1457; no flash worker |
-| 0B | Program staged block | Copies programming worker to 0C1C and executes it |
-| 16 | Reset segment-map counters | Updates updater map state |
-| 17 | Define/erase segment(s) | Copies erase worker to 0C1C and executes it |
-| 18 | Acknowledge updater selection | Returns 56 in SmallROM; MainROM 18 has a different updater-entry meaning |
-| 19 | Toggle internal transfer flag | Sets/clears 1C97; no RAM-buffer relocation parameter |
+| Selector | SmallROM operation            | Additional relevant effect                                               |
+| -------- | ----------------------------- | ------------------------------------------------------------------------ |
+| 00       | Read fixed version record     | Builds 64-byte response; no flash worker                                 |
+| 02       | Begin block upload            | Receives/copies data into staging at 146C                                |
+| 07       | Finish/restart request        | Sets deferred restart flag; restart tail bulk-clears RAM                 |
+| 08       | Restart request               | Same deferred clear/restart mechanism; responds 52                       |
+| 09       | Set serial baud rate          | Changes UART/timer state; no flash worker                                |
+| 0A       | Return previous status        | Uses saved status at 1457; no flash worker                               |
+| 0B       | Program staged block          | Copies programming worker to 0C1C and executes it                        |
+| 16       | Reset segment-map counters    | Updates updater map state                                                |
+| 17       | Define/erase segment(s)       | Copies erase worker to 0C1C and executes it                              |
+| 18       | Acknowledge updater selection | Returns 56 in SmallROM; MainROM 18 has a different updater-entry meaning |
+| 19       | Toggle internal transfer flag | Sets/clears 1C97; no RAM-buffer relocation parameter                     |
 
 No inspected selector exposes a caller-selected USB scratch/worker area or a
 no-RAM-touching updater mode. Avoiding 17 and 0B avoids their worker copies,
@@ -78,14 +77,14 @@ exact runs. Reproduce with
 The input is not retained in the repository. Below 0400 is unmarked; identical
 marker bytes cannot prove absence of writes, and the stream is not atomic.
 
-| Observed footprint (inclusive bounds) | MainROM overlap / interpretation |
-| --- | --- |
-| 041C..0423 | SmallROM eight-byte command receive buffer |
-| 0C1C..0E89 | Exact 622-byte original erase-worker copy; overwrites all 32 applet ROM pointers at 0D82..0E01, all 32 IDs at 0E02..0E41, and first 18 RAM-size entries at 0E42..0E89 |
-| Sparse writes in 141C..146B | USB/updater working state; reserved file-header slots 13 and 14 |
-| 1C6C..1C6F and sparse writes in 1C96..1C9D | Updater callback/flags/cookie; reserved file-header slot 43 |
-| 1FE8..1FEB and 1FF8..1FFB | Additional observed words, 30000000 and 00000400; reserved file-header slot 55; writer not established |
-| Sparse writes in 3FEBC..3FFEF | High-RAM stack residue, including fault and USB sender frames |
+| Observed footprint (inclusive bounds)      | MainROM overlap / interpretation                                                                                                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 041C..0423                                 | SmallROM eight-byte command receive buffer                                                                                                                            |
+| 0C1C..0E89                                 | Exact 622-byte original erase-worker copy; overwrites all 32 applet ROM pointers at 0D82..0E01, all 32 IDs at 0E02..0E41, and first 18 RAM-size entries at 0E42..0E89 |
+| Sparse writes in 141C..146B                | USB/updater working state; reserved file-header slots 13 and 14                                                                                                       |
+| 1C6C..1C6F and sparse writes in 1C96..1C9D | Updater callback/flags/cookie; reserved file-header slot 43                                                                                                           |
+| 1FE8..1FEB and 1FF8..1FFB                  | Additional observed words, 30000000 and 00000400; reserved file-header slot 55; writer not established                                                                |
+| Sparse writes in 3FEBC..3FFEF              | High-RAM stack residue, including fault and USB sender frames                                                                                                         |
 
 File-header slots are zero based, base 1042, stride 48 hex. There are 77
 marker-differing bytes in that reserved region; this does not mean those slots

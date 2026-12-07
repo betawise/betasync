@@ -31,9 +31,7 @@
       "observed_calls": 1,
       "observed_returns": 0,
       "classification": "unsafe",
-      "reasons": [
-        "absolute SP reset at 00410082 to 0007FFF0"
-      ]
+      "reasons": ["absolute SP reset at 00410082 to 0007FFF0"]
     },
     {
       "call_pc": "0x0040143E",
@@ -42,9 +40,7 @@
       "observed_calls": 1,
       "observed_returns": 0,
       "classification": "unsafe",
-      "reasons": [
-        "absolute SP reset at 00410082 to 0007FFF0"
-      ]
+      "reasons": ["absolute SP reset at 00410082 to 0007FFF0"]
     },
     {
       "call_pc": "0x004171C6",
@@ -53,9 +49,7 @@
       "observed_calls": 1,
       "observed_returns": 0,
       "classification": "unsafe",
-      "reasons": [
-        "absolute SP reset at 00410070 to 0007FFF0"
-      ]
+      "reasons": ["absolute SP reset at 00410070 to 0007FFF0"]
     },
     {
       "call_pc": "0x00417C7E",
@@ -76,13 +70,7 @@
       "reasons": []
     }
   ],
-  "must_trace_into_targets": [
-    "0x0040143E",
-    "0x00410070",
-    "0x00417D0E",
-    "0x0041CA36",
-    "0x0046FF98"
-  ],
+  "must_trace_into_targets": ["0x0040143E", "0x00410070", "0x00417D0E", "0x0041CA36", "0x0046FF98"],
   "not_safe_to_step_over": [
     {
       "call_pc": "0x004012D4",
@@ -91,9 +79,7 @@
       "observed_calls": 1,
       "observed_returns": 0,
       "classification": "unsafe",
-      "reasons": [
-        "absolute SP reset at 00410082 to 0007FFF0"
-      ]
+      "reasons": ["absolute SP reset at 00410082 to 0007FFF0"]
     },
     {
       "call_pc": "0x0040143E",
@@ -102,9 +88,7 @@
       "observed_calls": 1,
       "observed_returns": 0,
       "classification": "unsafe",
-      "reasons": [
-        "absolute SP reset at 00410082 to 0007FFF0"
-      ]
+      "reasons": ["absolute SP reset at 00410082 to 0007FFF0"]
     },
     {
       "call_pc": "0x004171C6",
@@ -113,9 +97,7 @@
       "observed_calls": 1,
       "observed_returns": 0,
       "classification": "unsafe",
-      "reasons": [
-        "absolute SP reset at 00410070 to 0007FFF0"
-      ]
+      "reasons": ["absolute SP reset at 00410070 to 0007FFF0"]
     }
   ],
   "observed_safe_to_step_over": [
@@ -4709,11 +4691,7 @@
     }
   ],
   "validation": {
-    "init_order": [
-      "DebugTool",
-      "MicroPython",
-      "AlphaWordPlus"
-    ],
+    "init_order": ["DebugTool", "MicroPython", "AlphaWordPlus"],
     "endpoint": "0x0041CAC8",
     "unmatched_returns": 0,
     "unresolved_effective_addresses": 0,

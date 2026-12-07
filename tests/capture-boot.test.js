@@ -4,9 +4,19 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 test('file URL reports module-loading limitation instead of leaving a dead connect button', () => {
-  const nodes = new Map(['capture', 'status', 'usb-support', 'startup-help', 'capture-results', 'connect-options'].map(id => [id, { disabled: true, hidden: true, textContent: '' }]));
-  const source = fs.readFileSync(new URL('../src/recovery/capture-boot.js', import.meta.url), 'utf8');
-  vm.runInNewContext(source, { window: { location: { protocol: 'file:' } }, document: { getElementById: id => nodes.get(id) } });
+  const nodes = new Map(
+    ['capture', 'status', 'usb-support', 'startup-help', 'capture-results', 'connect-options'].map(
+      (id) => [id, { disabled: true, hidden: true, textContent: '' }],
+    ),
+  );
+  const source = fs.readFileSync(
+    new URL('../src/recovery/capture-boot.js', import.meta.url),
+    'utf8',
+  );
+  vm.runInNewContext(source, {
+    window: { location: { protocol: 'file:' } },
+    document: { getElementById: (id) => nodes.get(id) },
+  });
   assert.equal(nodes.get('capture').disabled, true);
   assert.equal(nodes.get('startup-help').hidden, false);
   assert.equal(nodes.get('capture-results').hidden, false);

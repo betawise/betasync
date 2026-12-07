@@ -5,7 +5,7 @@
   const status = document.getElementById('status');
   const support = document.getElementById('usb-support');
   const help = document.getElementById('startup-help');
-  const fail = message => {
+  const fail = (message) => {
     document.getElementById('capture-results').hidden = false;
     document.getElementById('connect-options').hidden = false;
     button.disabled = true;
@@ -14,13 +14,17 @@
   };
   if (window.location.protocol === 'file:') {
     help.hidden = false;
-    support.textContent = 'This page was opened directly from disk. Serve the BetaSync folder on localhost to load its JavaScript modules.';
+    support.textContent =
+      'This page was opened directly from disk. Serve the BetaSync folder on localhost to load its JavaScript modules.';
     fail('Capture has not started: open this page through localhost, not a file:// address.');
     return;
   }
   status.textContent = 'Loading USB capture…';
-  import('./capture-app.js').catch(error => {
-    fail(`USB capture could not load: ${error.message}. Reload after fixing the script or module-loading error.`);
-    support.textContent = 'The capture script failed before it could connect. No USB command was sent.';
+  import('./capture-app.js').catch((error) => {
+    fail(
+      `USB capture could not load: ${error.message}. Reload after fixing the script or module-loading error.`,
+    );
+    support.textContent =
+      'The capture script failed before it could connect. No USB command was sent.';
   });
 })();

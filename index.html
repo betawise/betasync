@@ -1,71 +1,278 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#21584b">
-  <title>BetaSync</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="src/app.js"></script>
-</head>
-<body>
-  <header><a class="brand" href="./"><span class="brand-mark">β</span> BetaSync</a><span class="badge">Preview</span><div class="connection"><span id="device-label">No device connected</span><button id="connect" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8Zm6 9v4"/></svg>Connect device</button><button id="disconnect" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8Zm6 9v4"/></svg>Disconnect</button></div></header>
-  <main>
-    <p id="status" role="status" aria-live="polite">Checking browser support…</p>
-    <div class="browser">
-      <section class="file-area" aria-labelledby="files-title">
-        <div class="applet-bar"><label for="applet-picker">Applet<select id="applet-picker" disabled><option>Connect a device</option></select></label><button id="load-applets" disabled>Refresh applets</button></div>
-        <div class="section-heading"><div><h1 id="files-title">Files</h1></div><div class="actions"><button id="refresh" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"/></svg>Refresh files</button><button id="backup-ram" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Back up all files</button></div></div>
-        <details id="applet-actions" class="disclosure"><summary>Applet actions</summary><div id="applet-tools" class="actions"></div><p>Back up this applet’s image or view its settings. Applet removal is not available.</p></details>
-        <div class="workspace"><div id="files" aria-label="Files"><p class="empty">Connect your AlphaSmart to browse and download files.</p></div>
-          <section id="file-detail" class="preview-pane" aria-label="Selected file" hidden><div class="preview-heading"><div><p id="preview-kind" class="eyebrow">RAW PREVIEW</p><h2 id="preview-title">Select a file</h2></div><div class="actions"><button id="download-text" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download text</button><button id="download" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download raw</button><button id="edit-file" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></svg>Upload / edit</button></div></div><p id="preview-meta"></p><pre id="preview"></pre><details class="preview-help"><summary>About this preview</summary><p id="encoding-note">Raw downloads preserve the original bytes. Text export is available for AlphaWord files assigned to File 1–8.</p></details></section>
-        </div>
-    <section id="settings-panel" class="transfer-section" aria-labelledby="settings-title" hidden>
-      <div class="section-heading"><div><h2 id="settings-title">Applet settings</h2><p id="settings-summary"></p></div><button id="export-settings" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download settings .ini</button></div>
-      <p>Passwords are hidden and omitted from backups. Actions and unreviewed preferences are read-only. Enable experimental write controls below to edit supported preferences.</p>
-      <div id="settings-records" class="settings-records"></div>
-      <div class="settings-import"><label for="settings-upload">Restore from a BetaSync .ini backup</label><input id="settings-upload" type="file" accept=".ini" disabled>
-        <div class="actions"><button id="import-settings" disabled>Load proposed changes</button><button id="prepare-settings" disabled>Prepare settings changes</button></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#21584b" />
+    <title>BetaSync</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="src/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"><span class="brand-mark">β</span> BetaSync</a
+      ><span class="badge">Preview</span>
+      <div class="connection">
+        <span id="device-label">No device connected</span
+        ><button id="connect" class="primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8Zm6 9v4" /></svg
+          >Connect device</button
+        ><button id="disconnect" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8Zm6 9v4" /></svg
+          >Disconnect
+        </button>
       </div>
-    </section>
+    </header>
+    <main>
+      <p id="status" role="status" aria-live="polite">Checking browser support…</p>
+      <div class="browser">
+        <section class="file-area" aria-labelledby="files-title">
+          <div class="applet-bar">
+            <label for="applet-picker"
+              >Applet<select id="applet-picker" disabled>
+                <option>Connect a device</option>
+              </select></label
+            ><button id="load-applets" disabled>Refresh applets</button>
+          </div>
+          <div class="section-heading">
+            <div><h1 id="files-title">Files</h1></div>
+            <div class="actions">
+              <button id="refresh" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1"
+                  /></svg
+                >Refresh files</button
+              ><button id="backup-ram" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+                >Back up all files
+              </button>
+            </div>
+          </div>
+          <details id="applet-actions" class="disclosure">
+            <summary>Applet actions</summary>
+            <div id="applet-tools" class="actions"></div>
+            <p>
+              Back up this applet’s image or view its settings. Applet removal is not available.
+            </p>
+          </details>
+          <div class="workspace">
+            <div id="files" aria-label="Files">
+              <p class="empty">Connect your AlphaSmart to browse and download files.</p>
+            </div>
+            <section id="file-detail" class="preview-pane" aria-label="Selected file" hidden>
+              <div class="preview-heading">
+                <div>
+                  <p id="preview-kind" class="eyebrow">RAW PREVIEW</p>
+                  <h2 id="preview-title">Select a file</h2>
+                </div>
+                <div class="actions">
+                  <button id="download-text" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+                    >Download text</button
+                  ><button id="download" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+                    >Download raw</button
+                  ><button id="edit-file" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5" /></svg
+                    >Upload / edit
+                  </button>
+                </div>
+              </div>
+              <p id="preview-meta"></p>
+              <pre id="preview"></pre>
+              <details class="preview-help">
+                <summary>About this preview</summary>
+                <p id="encoding-note">
+                  Raw downloads preserve the original bytes. Text export is available for AlphaWord
+                  files assigned to File 1–8.
+                </p>
+              </details>
+            </section>
+          </div>
+          <section
+            id="settings-panel"
+            class="transfer-section"
+            aria-labelledby="settings-title"
+            hidden
+          >
+            <div class="section-heading">
+              <div>
+                <h2 id="settings-title">Applet settings</h2>
+                <p id="settings-summary"></p>
+              </div>
+              <button id="export-settings" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+                >Download settings .ini
+              </button>
+            </div>
+            <p>
+              Passwords are hidden and omitted from backups. Actions and unreviewed preferences are
+              read-only. Enable experimental write controls below to edit supported preferences.
+            </p>
+            <div id="settings-records" class="settings-records"></div>
+            <div class="settings-import">
+              <label for="settings-upload">Restore from a BetaSync .ini backup</label
+              ><input id="settings-upload" type="file" accept=".ini" disabled />
+              <div class="actions">
+                <button id="import-settings" disabled>Load proposed changes</button
+                ><button id="prepare-settings" disabled>Prepare settings changes</button>
+              </div>
+            </div>
+          </section>
 
-        <details id="writes-panel" class="disclosure"><summary>Upload &amp; file tools <span class="tag">Experimental</span></summary><p>Use disposable data. Interrupted writes can leave partial data. Review each change and keep the offered recovery copy.</p>
-      <label class="write-toggle"><input id="enable-writes" type="checkbox"> Enable experimental write controls</label>
+          <details id="writes-panel" class="disclosure">
+            <summary>Upload &amp; file tools <span class="tag">Experimental</span></summary>
+            <p>
+              Use disposable data. Interrupted writes can leave partial data. Review each change and
+              keep the offered recovery copy.
+            </p>
+            <label class="write-toggle"
+              ><input id="enable-writes" type="checkbox" /> Enable experimental write
+              controls</label
+            >
 
-      <div id="write-fields"><div class="upload-grid file-management">
-        <div><h3>Rename or assign selected file</h3><p>Changes metadata while preserving all AlphaWord file contents. Names currently support 1–15 printable ASCII characters.</p>
-          <label for="metadata-name">Selected file name</label><input id="metadata-name" type="text" maxlength="15" disabled>
-          <label for="metadata-slot">Open with File key</label><select id="metadata-slot" disabled><option value="0">Unbound</option><option value="1">File 1</option><option value="2">File 2</option><option value="3">File 3</option><option value="4">File 4</option><option value="5">File 5</option><option value="6">File 6</option><option value="7">File 7</option><option value="8">File 8</option></select>
-          <button id="prepare-metadata" disabled>Prepare file changes</button>
-        </div>
-        <div><h3>Create an empty AlphaWord file</h3><p>Creates an empty text document with a 512-byte reservation and no file password. Raw content can be restored separately afterward.</p>
-          <label for="create-name">New file name</label><input id="create-name" type="text" maxlength="15" disabled>
-          <label for="create-slot">Open with File key</label><select id="create-slot" disabled><option value="0">Unbound</option><option value="1">File 1</option><option value="2">File 2</option><option value="3">File 3</option><option value="4">File 4</option><option value="5">File 5</option><option value="6">File 6</option><option value="7">File 7</option><option value="8">File 8</option></select>
-          <button id="prepare-create" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Prepare new file</button>
-        </div>
+            <div id="write-fields">
+              <div class="upload-grid file-management">
+                <div>
+                  <h3>Rename or assign selected file</h3>
+                  <p>
+                    Changes metadata while preserving all AlphaWord file contents. Names currently
+                    support 1–15 printable ASCII characters.
+                  </p>
+                  <label for="metadata-name">Selected file name</label
+                  ><input id="metadata-name" type="text" maxlength="15" disabled />
+                  <label for="metadata-slot">Open with File key</label
+                  ><select id="metadata-slot" disabled>
+                    <option value="0">Unbound</option>
+                    <option value="1">File 1</option>
+                    <option value="2">File 2</option>
+                    <option value="3">File 3</option>
+                    <option value="4">File 4</option>
+                    <option value="5">File 5</option>
+                    <option value="6">File 6</option>
+                    <option value="7">File 7</option>
+                    <option value="8">File 8</option>
+                  </select>
+                  <button id="prepare-metadata" disabled>Prepare file changes</button>
+                </div>
+                <div>
+                  <h3>Create an empty AlphaWord file</h3>
+                  <p>
+                    Creates an empty text document with a 512-byte reservation and no file password.
+                    Raw content can be restored separately afterward.
+                  </p>
+                  <label for="create-name">New file name</label
+                  ><input id="create-name" type="text" maxlength="15" disabled />
+                  <label for="create-slot">Open with File key</label
+                  ><select id="create-slot" disabled>
+                    <option value="0">Unbound</option>
+                    <option value="1">File 1</option>
+                    <option value="2">File 2</option>
+                    <option value="3">File 3</option>
+                    <option value="4">File 4</option>
+                    <option value="5">File 5</option>
+                    <option value="6">File 6</option>
+                    <option value="7">File 7</option>
+                    <option value="8">File 8</option>
+                  </select>
+                  <button id="prepare-create" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" /></svg
+                    >Prepare new file
+                  </button>
+                </div>
+              </div>
+              <div class="upload-grid">
+                <div>
+                  <h3>Replace an AlphaWord file</h3>
+                  <p>
+                    Select a destination in the catalog, then choose a trusted Neo raw backup. This
+                    does not convert text files.
+                  </p>
+                  <label for="file-upload">Raw file backup</label
+                  ><input id="file-upload" type="file" accept=".raw" disabled />
+                  <button id="prepare-file" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5" /></svg
+                    >Prepare replacement
+                  </button>
+                </div>
+                <div>
+                  <h3>Install a new SmartApplet</h3>
+                  <p>
+                    Choose a regular .OS3KApp image. Existing applet IDs and System/firmware images
+                    are refused.
+                  </p>
+                  <label for="applet-upload">SmartApplet image</label
+                  ><input id="applet-upload" type="file" accept=".os3kapp" disabled />
+                  <button id="prepare-applet" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5" /></svg
+                    >Inspect and prepare install
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div id="write-review" class="write-review" hidden>
+              <h3>Review this transfer</h3>
+              <p id="write-description"></p>
+              <p id="write-detail"></p>
+              <div class="actions">
+                <button id="commit-write" disabled>Write to Neo</button
+                ><button id="cancel-write">Cancel preparation</button>
+              </div>
+            </div>
+            <div id="recovery" class="recovery" hidden>
+              <p id="recovery-description"></p>
+              <button id="download-recovery">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+                >Download recovery copy
+              </button>
+            </div>
+          </details>
+        </section>
       </div>
-      <div class="upload-grid">
-        <div><h3>Replace an AlphaWord file</h3><p>Select a destination in the catalog, then choose a trusted Neo raw backup. This does not convert text files.</p>
-          <label for="file-upload">Raw file backup</label><input id="file-upload" type="file" accept=".raw" disabled>
-          <button id="prepare-file" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></svg>Prepare replacement</button>
+      <details id="backup-options" class="disclosure">
+        <summary>More backups</summary>
+        <div class="actions">
+          <button id="backup-rom" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+            >Back up applet images
+          </button>
         </div>
-        <div><h3>Install a new SmartApplet</h3><p>Choose a regular .OS3KApp image. Existing applet IDs and System/firmware images are refused.</p>
-          <label for="applet-upload">SmartApplet image</label><input id="applet-upload" type="file" accept=".os3kapp" disabled>
-          <button id="prepare-applet" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></svg>Inspect and prepare install</button>
-        </div>
-      </div>
-      </div>
-      <div id="write-review" class="write-review" hidden><h3>Review this transfer</h3><p id="write-description"></p><p id="write-detail"></p>
-        <div class="actions"><button id="commit-write" disabled>Write to Neo</button><button id="cancel-write">Cancel preparation</button></div>
-      </div>
-      <div id="recovery" class="recovery" hidden><p id="recovery-description"></p><button id="download-recovery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download recovery copy</button></div>
-
-        </details>
-      </section>
-    </div>
-    <details id="backup-options" class="disclosure"><summary>More backups</summary><div class="actions"><button id="backup-rom" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Back up applet images</button></div><p>ROM ZIP includes installed applets, excluding System. RAM ZIP includes current-profile raw files and public metadata. Download System from its applet actions; export settings separately.</p></details>
-    <details id="connection-help" class="disclosure"><summary>Connection help &amp; device information</summary><p>Use Chrome or another WebUSB-capable Chromium browser. Connect your AlphaSmart in direct USB mode, then close other apps or tabs using it. Windows may need the WinUSB driver; Linux may need USB permissions.</p><p>Keyboard mode is not supported. A trusted native tool may be needed to activate direct mode first. Do not use firmware recovery mode for transfers.</p><div id="device-info" hidden></div></details>
-    <footer><span>Your files stay on your devices.</span><a href="capture.html">Capture RAM</a><a href="recovery.html">RAM recovery</a><a href="README.md">Help &amp; credits</a><a href="LICENSE">MIT license</a></footer>
-  </main>
-</body>
+        <p>
+          ROM ZIP includes installed applets, excluding System. RAM ZIP includes current-profile raw
+          files and public metadata. Download System from its applet actions; export settings
+          separately.
+        </p>
+      </details>
+      <details id="connection-help" class="disclosure">
+        <summary>Connection help &amp; device information</summary>
+        <p>
+          Use Chrome or another WebUSB-capable Chromium browser. Connect your AlphaSmart in direct
+          USB mode, then close other apps or tabs using it. Windows may need the WinUSB driver;
+          Linux may need USB permissions.
+        </p>
+        <p>
+          Keyboard mode is not supported. A trusted native tool may be needed to activate direct
+          mode first. Do not use firmware recovery mode for transfers.
+        </p>
+        <div id="device-info" hidden></div>
+      </details>
+      <footer>
+        <span>Your files stay on your devices.</span><a href="capture.html">Capture RAM</a
+        ><a href="recovery.html">RAM recovery</a><a href="README.md">Help &amp; credits</a
+        ><a href="LICENSE">MIT license</a>
+      </footer>
+    </main>
+  </body>
 </html>

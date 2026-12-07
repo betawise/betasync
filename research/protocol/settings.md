@@ -113,12 +113,12 @@ The implementation is independent of upstream source. Research references:
 `../../../betawise/os3k/os3k_applet.h`, original Neo 3.15 System handlers and the
 Manager dispatcher. Community protocol research is credited in the README.
 
-| Operation | Request | Response |
-| --- | --- | --- |
-| Read/reset settings cursor | `0c`, argument `15`, trailing applet ID | `4b`, payload size and sum16, then records |
-| Continue cursor | `0c`, argument `7`, same applet ID | Same; continue until explicit terminator |
-| Stage changed settings | `0d`, argument payload size (<=1024), trailing sum16 | `42`; send payload directly; receive unsolicited `43` |
-| Apply staged records | `0e`, zero argument, trailing target applet ID | `4c`; then perform independent settings readback |
+| Operation                  | Request                                              | Response                                              |
+| -------------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
+| Read/reset settings cursor | `0c`, argument `15`, trailing applet ID              | `4b`, payload size and sum16, then records            |
+| Continue cursor            | `0c`, argument `7`, same applet ID                   | Same; continue until explicit terminator              |
+| Stage changed settings     | `0d`, argument payload size (<=1024), trailing sum16 | `42`; send payload directly; receive unsolicited `43` |
+| Apply staged records       | `0e`, zero argument, trailing target applet ID       | `4c`; then perform independent settings readback      |
 
 The settings staging path is distinct from `02` file/applet uploads. Neither
 `02` nor an `ff` completion command is sent here. The apply loop is length
@@ -142,15 +142,15 @@ behavior fails the bounded scan rather than reporting a partial catalog.
 
 Supported shape decoding:
 
-| Type | Shape |
-| --- | --- |
-| `0001`, `0106` | Label / description text |
-| `0104` | Display-only text |
-| `0101` | One u32, currently read-only |
-| `0102` | Current, minimum, maximum u32 values (12 bytes) |
-| `0103` | Current u16 followed by permitted u16 choices |
-| `8002` | Applet ID, preserving the advertised two- or four-byte width |
-| `0105`, `c001` | Secret, immediately redacted |
+| Type           | Shape                                                        |
+| -------------- | ------------------------------------------------------------ |
+| `0001`, `0106` | Label / description text                                     |
+| `0104`         | Display-only text                                            |
+| `0101`         | One u32, currently read-only                                 |
+| `0102`         | Current, minimum, maximum u32 values (12 bytes)              |
+| `0103`         | Current u16 followed by permitted u16 choices                |
+| `8002`         | Applet ID, preserving the advertised two- or four-byte width |
+| `0105`, `c001` | Secret, immediately redacted                                 |
 
 The stock System resource table advertises Startup SmartApplet as **two bytes**.
 The original handler at `41050c` performs a word copy. A blanket four-byte
@@ -193,11 +193,11 @@ resource tables and original 68k handlers; no vendor implementation is included
 in BetaSync. Addresses below are **image-relative offsets**, not System ROM
 addresses. The audit hash-gates the complete images before checking tables.
 
-| Image | Table | Settings write path | Preference state relative to A5 |
-| --- | --- | --- | --- |
-| Beamer | `7e88` | entry `94`, dispatch `384..3f6` | `8000→5`, `8001→4`, `8002→3` |
-| KeyWords classic | `1ed84` | inner handler `100..2fa` | `8004→be9`, `8005→2c`, `8006→bf7`, `8007→bf8` |
-| KeyWords wireless | `2d100` | inner handler `1a8..3cc` | `8004→41c`, `8005→416`, `8006→429`, `8007→42a`, `8009→42d` |
+| Image             | Table   | Settings write path             | Preference state relative to A5                            |
+| ----------------- | ------- | ------------------------------- | ---------------------------------------------------------- |
+| Beamer            | `7e88`  | entry `94`, dispatch `384..3f6` | `8000→5`, `8001→4`, `8002→3`                               |
+| KeyWords classic  | `1ed84` | inner handler `100..2fa`        | `8004→be9`, `8005→2c`, `8006→bf7`, `8007→bf8`              |
+| KeyWords wireless | `2d100` | inner handler `1a8..3cc`        | `8004→41c`, `8005→416`, `8006→429`, `8007→42a`, `8009→42d` |
 
 Beamer maps `1001/1002` to byte `1/0`. KeyWords shift-OFF maps them to `0/1`;
 home-row, sequential and offline map to `1/0`. Sentence spacing maps

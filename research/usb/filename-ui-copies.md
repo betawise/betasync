@@ -11,13 +11,13 @@ AlphaWord's file list positioned on IDs 13/14/43/55, and File Manager's rename
 dialog preloaded with each of those four names. IDs equal physical slots in
 these fixtures; slot zero is the clipboard.
 
-| State | Names/extent copies outside original records |
-| --- | --- |
-| AlphaWord list, target visible | Name present in LCD DDRAM; no complete name copy in CPU RAM |
-| File Manager list | Selected name at stack `3FF38` and in LCD DDRAM |
-| File Manager rename dialog, still open | Selected name at stack `3FF8C` and in LCD DDRAM |
-| Power-on password prompt | Those stack/LCD name copies are gone |
-| Password accepted, waiting for cable | No extra complete names or eight-byte name fragments |
+| State                                                   | Names/extent copies outside original records                                       |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| AlphaWord list, target visible                          | Name present in LCD DDRAM; no complete name copy in CPU RAM                        |
+| File Manager list                                       | Selected name at stack `3FF38` and in LCD DDRAM                                    |
+| File Manager rename dialog, still open                  | Selected name at stack `3FF8C` and in LCD DDRAM                                    |
+| Power-on password prompt                                | Those stack/LCD name copies are gone                                               |
+| Password accepted, waiting for cable                    | No extra complete names or eight-byte name fragments                               |
 | USB initialized, enumerated, Manager handshake complete | No surviving extra names or matching extent tuples; primary names 13/14/43 damaged |
 
 All nine cases reach the genuine stock chord/password path and pass all five
@@ -106,13 +106,14 @@ there are no screenshots or model/vision calls.
 ## Entry and scan coverage
 
 With the selected UI still open, the harness holds Right Shift + Comma + Period
-+ Slash and requests an emulator machine reset. The driver retains SRAM;
-firmware starts through its ordinary reset vector. This models a retained-RAM
-power-on/reset, not battery removal or an electrical power-decay test. No PC
-jump to SmallROM, forced password success, or firmware instruction patch is
-used for entry. The autoboot script has a guard against reinstallation after
-reset. Host debugger observations require the native password routine and
-exactly five successful comparisons, with key releases between letters.
+
+- Slash and requests an emulator machine reset. The driver retains SRAM;
+  firmware starts through its ordinary reset vector. This models a retained-RAM
+  power-on/reset, not battery removal or an electrical power-decay test. No PC
+  jump to SmallROM, forced password success, or firmware instruction patch is
+  used for entry. The autoboot script has a guard against reinstallation after
+  reset. Host debugger observations require the native password routine and
+  exactly five successful comparisons, with key releases between letters.
 
 Captures are taken before reset, at the password prompt, after ERNIE at the
 cable-wait screen, after native USB initialization, and after enumeration and

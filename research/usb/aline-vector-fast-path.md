@@ -20,10 +20,10 @@ The copied SR preserves the caller's T bit: an untraced caller remains untraced.
 
 Focused MAME measurements, from trace-handler entry to immediately before RTE:
 
-| Stage-2 case | Previous candidate | A-line-vector candidate |
-| --- | ---: | ---: |
-| Ordinary entry, vector installed | 124 cycles | 110 cycles |
-| Rearming a saved frame with T clear | 124 cycles | 110 cycles |
+| Stage-2 case                        | Previous candidate | A-line-vector candidate |
+| ----------------------------------- | -----------------: | ----------------------: |
+| Ordinary entry, vector installed    |         124 cycles |              110 cycles |
+| Rearming a saved frame with T clear |         124 cycles |              110 cycles |
 
 This is about 11% less **handler** work on ordinary entries, not an 11% whole-boot
 measurement. Exception entry and RTE are excluded. Actual A-line calls now pay
@@ -42,11 +42,11 @@ The ROM does not merely write vector 28. It immediately compares its readback
 with the expected stock handler and displays a power-cycle/update warning if it
 differs. Reattaching our adapter between the write and compare triggers that guard.
 
-| ROM | Store stock pointer through A4=28 | Immediate readback compare |
-| --- | --- | --- |
-| AS3000 3.01 | `4D0A64` | `4D0A6A` |
-| Neo 3.01 | `5D4A34` | `5D4A3A` |
-| Neo 3.15 | `425AAA` | `425AB0` |
+| ROM         | Store stock pointer through A4=28 | Immediate readback compare |
+| ----------- | --------------------------------- | -------------------------- |
+| AS3000 3.01 | `4D0A64`                          | `4D0A6A`                   |
+| Neo 3.01    | `5D4A34`                          | `5D4A3A`                   |
+| Neo 3.15    | `425AAA`                          | `425AB0`                   |
 
 All three hash-pinned images have the same `28BC <handler>; 0C94 <handler>`
 sequence. When vector 28 has changed, the rare maintenance path checks the next

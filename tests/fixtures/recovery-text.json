@@ -1,20 +1,47 @@
 [
-  {"name":"empty","raw":"","plain":""},
-  {"name":"ordinary","raw":"48656c6c6f0d576f726c64","plain":"48656c6c6f0d576f726c64"},
-  {"name":"AS3000 space","raw":"61a162","plain":"612062"},
-  {"name":"AS3000 tab","raw":"61a362","plain":"610962"},
-  {"name":"AS3000 discretionary hyphen","raw":"61ad62","plain":"612d62"},
-  {"name":"AS3000 layout marker","raw":"61a462","plain":"6162"},
-  {"name":"formatting","raw":"61b104b162b204b263","plain":"616263"},
-  {"name":"hidden native policy","raw":"61b101b1736563726574b201b262","plain":"6162","skipHidden":true},
-  {"name":"hidden recovery policy","raw":"61b101b1736563726574b201b262","plain":"6173656372657462"},
-  {"name":"protected","raw":"61b102b162b202b263","plain":"616263"},
-  {"name":"fixed opaque","raw":"61b341b362b442b463b743b764","plain":"61626364"},
-  {"name":"variable opaque","raw":"61b80741424307b862b90744454607b963","plain":"616263"},
-  {"name":"escaped literal gap","raw":"61b0a7b062","plain":"61a762"},
-  {"name":"AS3000 form envelope","raw":"61a83c464f524d3e3c2f464f524d3ea962","plain":"6162"},
-  {"name":"non ASCII native bytes are not guessed as Unicode","raw":"e9808d810a","plain":"e9808d810a"},
-  {"name":"bounded gap","raw":"48656c6c6fa7a7a7a7a7a7a7a7776f726c640d","plain":"48656c6c6f776f726c640d","gap":[5,13]},
-  {"name":"NUL, 8F and 80 are glyph bytes, not AS3000 gap delimiters","raw":"008f80a7a700","plain":"008f8000","gap":[3,5]},
-  {"name":"US glyph bytes pass through original AS3000 plain conversion","raw":"001d9dc9b0bdb011a10d","plain":"001d9dc9bd11200d"}
+  { "name": "empty", "raw": "", "plain": "" },
+  { "name": "ordinary", "raw": "48656c6c6f0d576f726c64", "plain": "48656c6c6f0d576f726c64" },
+  { "name": "AS3000 space", "raw": "61a162", "plain": "612062" },
+  { "name": "AS3000 tab", "raw": "61a362", "plain": "610962" },
+  { "name": "AS3000 discretionary hyphen", "raw": "61ad62", "plain": "612d62" },
+  { "name": "AS3000 layout marker", "raw": "61a462", "plain": "6162" },
+  { "name": "formatting", "raw": "61b104b162b204b263", "plain": "616263" },
+  {
+    "name": "hidden native policy",
+    "raw": "61b101b1736563726574b201b262",
+    "plain": "6162",
+    "skipHidden": true
+  },
+  {
+    "name": "hidden recovery policy",
+    "raw": "61b101b1736563726574b201b262",
+    "plain": "6173656372657462"
+  },
+  { "name": "protected", "raw": "61b102b162b202b263", "plain": "616263" },
+  { "name": "fixed opaque", "raw": "61b341b362b442b463b743b764", "plain": "61626364" },
+  { "name": "variable opaque", "raw": "61b80741424307b862b90744454607b963", "plain": "616263" },
+  { "name": "escaped literal gap", "raw": "61b0a7b062", "plain": "61a762" },
+  { "name": "AS3000 form envelope", "raw": "61a83c464f524d3e3c2f464f524d3ea962", "plain": "6162" },
+  {
+    "name": "non ASCII native bytes are not guessed as Unicode",
+    "raw": "e9808d810a",
+    "plain": "e9808d810a"
+  },
+  {
+    "name": "bounded gap",
+    "raw": "48656c6c6fa7a7a7a7a7a7a7a7776f726c640d",
+    "plain": "48656c6c6f776f726c640d",
+    "gap": [5, 13]
+  },
+  {
+    "name": "NUL, 8F and 80 are glyph bytes, not AS3000 gap delimiters",
+    "raw": "008f80a7a700",
+    "plain": "008f8000",
+    "gap": [3, 5]
+  },
+  {
+    "name": "US glyph bytes pass through original AS3000 plain conversion",
+    "raw": "001d9dc9b0bdb011a10d",
+    "plain": "001d9dc9bd11200d"
+  }
 ]

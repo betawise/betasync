@@ -9,8 +9,8 @@ Android, and operating-system compatibility still needs testing.
 
 ## Run locally
 
-Requires Python 3 and a Chromium browser with WebUSB support. There are no npm
-dependencies or build step. From the repository root, run:
+Requires Python 3 and a Chromium browser with WebUSB support. There are no application runtime npm
+dependencies or build step. Prettier is a development-only dependency. From the repository root, run:
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1
@@ -92,3 +92,16 @@ uploads, file deletion, applet replacement/removal, or firmware updates.
 Protocol notes, compatibility investigations, validation procedures, and the
 hardware test report live in [research index](README.md). To run the host
 suite, use Node.js 18 or later and run `npm test`.
+
+## Source formatting
+
+From the repository root, run `npm ci` to install the pinned development
+formatter. Use `npm run format` to format JavaScript, HTML, CSS, JSON, Markdown
+and YAML, and `npm run format:check` to check without writing. The checked-in
+Prettier configuration uses two spaces, single quotes in JavaScript, trailing
+commas and a 100-column print width. Generated output and dependency directories
+are excluded by `.prettierignore`.
+
+CI checks formatting and runs tests under Node 22 for pull requests and pushes
+to master. Pull requests do not publish Pages artifacts or deploy the site.
+The application still runs directly as static files without npm or a build.

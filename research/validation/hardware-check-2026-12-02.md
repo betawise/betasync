@@ -30,11 +30,11 @@ file-management hardware steps used the native adapter, not browser controls.
 
 ## Verified results
 
-| Image reference under `/tmp/applets` | Size | SHA-256 of exact archived/reference bytes |
-| --- | ---: | --- |
-| `DebugTool.OS3KApp` | 8260 | `9eeef362d5001cb0b81829c657dab027c4a1cf490694120cf7bb922cc03ce74b` |
-| `MicroPython.OS3KApp` | 224200 | `55dcdb003e1ed1d98a0460ea35d4f29d2c03aef9fd660ebf4a1c46f48cd946d8` |
-| `AlphaWordPlus.OS3KApp` | 101596 | `22fc6a9b7ab96b332965074d81e88a61574c82bd118cd0a5122ff17eda348515` |
+| Image reference under `/tmp/applets` |   Size | SHA-256 of exact archived/reference bytes                          |
+| ------------------------------------ | -----: | ------------------------------------------------------------------ |
+| `DebugTool.OS3KApp`                  |   8260 | `9eeef362d5001cb0b81829c657dab027c4a1cf490694120cf7bb922cc03ce74b` |
+| `MicroPython.OS3KApp`                | 224200 | `55dcdb003e1ed1d98a0460ea35d4f29d2c03aef9fd660ebf4a1c46f48cd946d8` |
+| `AlphaWordPlus.OS3KApp`              | 101596 | `22fc6a9b7ab96b332965074d81e88a61574c82bd118cd0a5122ff17eda348515` |
 
 All three ROM archive entries match independently retrieved/original installed
 references byte-for-byte. Standard ZIP CRC/directory validation passes. System

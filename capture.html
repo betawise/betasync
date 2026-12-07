@@ -1,56 +1,170 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#21584b"><title>Capture RAM · BetaSync</title>
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="recovery.css">
-  <script defer src="src/recovery/capture-boot.js"></script>
-</head>
-<body>
-  <header><a class="brand" href="./"><span class="brand-mark">β</span> BetaSync</a><span class="badge">RAM Capture</span><a class="back-link" href="recovery.html">Browse a RAM image</a></header>
-  <main class="recovery-main">
-    <section class="intro"><p class="eyebrow">ALPHASMART RAM RECOVERY</p><h1>Let’s recover your writing.</h1><p>We’ll save your RAM first, then walk through the files it contains.</p><a class="button-link" href="recovery.html">Already have a BIN file? Open it here →</a></section>
-    <section id="risk-warning" class="recovery-danger" aria-labelledby="risk-title">
-      <h2 id="risk-title">Last-resort recovery: this can destroy data.</h2>
-      <p>Entering SmallROM and connecting for capture overwrites parts of RAM, including some filenames and file information. Try normal document transfer first.</p>
-      <p>Continue only if normal recovery is unavailable and you accept that some data may be permanently lost. Capturing RAM cannot restore bytes that have already been overwritten.</p>
-      <label class="check"><input id="risk-ack" type="checkbox"> I understand that this process can permanently destroy data, and I need last-resort recovery.</label>
-      <button id="begin-recovery" disabled>Continue to SmallROM instructions</button>
-      <p><a href="recovery.html">Open an existing BIN instead — read-only, no device changes</a></p>
-    </section>
-    <div id="smallrom-steps" hidden>
-    <p id="step-count" class="eyebrow" role="status">Step 1 of 4</p>
-    <section class="source-card" aria-labelledby="prepare-title"><h2 id="prepare-title">Enter Small ROM</h2>
-      <div id="prepare-1"><p>Turn your AlphaSmart off. Hold these four keys, then turn it on:</p><p class="key-chord"><strong>Right Shift + Comma (,) + Period (.) + Slash (/)</strong></p><p>Keep holding until you see <strong>Enter Small ROM Password:</strong>.</p></div>
-      <div id="prepare-2" hidden><p>Release the keys. Type <strong>E R N I E</strong> slowly, pressing and releasing each key separately. You don’t need to press Enter.</p><p>The screen should say:</p><pre class="lcd-message">Small ROM Updater:
-Waiting for USB or AlphaHub connection.</pre></div>
-      <div id="prepare-3" hidden><p>Connect the USB cable to this computer. Close other programs or tabs using the AlphaSmart.</p><p>Wait until the screen says:</p><pre class="lcd-message">Small ROM Updater:
-Connected to computer via USB.</pre><p>Next, choose your AlphaSmart in the browser’s USB chooser. A BIN backup will download when capture finishes.</p></div>
-      <div id="prepare-navigation" class="actions wizard-navigation"><button id="prepare-back" hidden>Back</button><button id="prepare-next" class="primary">I see the password prompt →</button></div>
-      <div id="connect-options" hidden>
-      <p class="muted">Use Chrome or a WebUSB-capable Chromium browser on HTTPS or localhost. If the device is absent from the chooser, check its screen, cable, and USB driver or permissions.</p>
-      <div class="actions"><button id="capture" class="primary" disabled>Connect &amp; capture RAM</button><button id="stop" disabled>Stop capture</button></div>
-      <!-- Capture progress stays directly beneath the action that starts it. -->
-    <section id="capture-results" class="capture-panel" hidden aria-labelledby="capture-title"><h3 id="capture-title" class="sr-only">Capture progress</h3>
-      <p id="status" role="status" aria-live="polite">Follow the steps above, then connect your AlphaSmart.</p><progress id="capture-progress" max="262144" value="0" aria-label="RAM bytes received"></progress>
-      <div class="metrics"><span id="byte-count">0 / 262,144 bytes</span><span id="rate">Waiting for capture</span></div>
-      <p id="download-status" role="status" class="muted">The original received bytes will be saved. Interrupted captures remain downloadable as partial images.</p>
-      <button id="browse-capture" disabled>Next: review recovered files →</button>
-    </section>
-      <p id="usb-support" class="muted"></p>
-      <div id="startup-help" class="caution" hidden><p>Start a local server from the BetaSync directory:</p><pre>cd /home/kirk/Projects/Alphasmart/betasync
-python3 -m http.server 4173 --bind 127.0.0.1</pre><p>Then open <a href="http://127.0.0.1:4173/capture.html">http://127.0.0.1:4173/capture.html</a> in a WebUSB-capable browser. Keep that terminal running while using the page.</p></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#21584b" />
+    <title>Capture RAM · BetaSync</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="recovery.css" />
+    <script defer src="src/recovery/capture-boot.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"><span class="brand-mark">β</span> BetaSync</a
+      ><span class="badge">RAM Capture</span
+      ><a class="back-link" href="recovery.html">Browse a RAM image</a>
+    </header>
+    <main class="recovery-main">
+      <section class="intro">
+        <p class="eyebrow">ALPHASMART RAM RECOVERY</p>
+        <h1>Let’s recover your writing.</h1>
+        <p>We’ll save your RAM first, then walk through the files it contains.</p>
+        <a class="button-link" href="recovery.html">Already have a BIN file? Open it here →</a>
+      </section>
+      <section id="risk-warning" class="recovery-danger" aria-labelledby="risk-title">
+        <h2 id="risk-title">Last-resort recovery: this can destroy data.</h2>
+        <p>
+          Entering SmallROM and connecting for capture overwrites parts of RAM, including some
+          filenames and file information. Try normal document transfer first.
+        </p>
+        <p>
+          Continue only if normal recovery is unavailable and you accept that some data may be
+          permanently lost. Capturing RAM cannot restore bytes that have already been overwritten.
+        </p>
+        <label class="check"
+          ><input id="risk-ack" type="checkbox" /> I understand that this process can permanently
+          destroy data, and I need last-resort recovery.</label
+        >
+        <button id="begin-recovery" disabled>Continue to SmallROM instructions</button>
+        <p>
+          <a href="recovery.html">Open an existing BIN instead — read-only, no device changes</a>
+        </p>
+      </section>
+      <div id="smallrom-steps" hidden>
+        <p id="step-count" class="eyebrow" role="status">Step 1 of 4</p>
+        <section class="source-card" aria-labelledby="prepare-title">
+          <h2 id="prepare-title">Enter Small ROM</h2>
+          <div id="prepare-1">
+            <p>Turn your AlphaSmart off. Hold these four keys, then turn it on:</p>
+            <p class="key-chord">
+              <strong>Right Shift + Comma (,) + Period (.) + Slash (/)</strong>
+            </p>
+            <p>Keep holding until you see <strong>Enter Small ROM Password:</strong>.</p>
+          </div>
+          <div id="prepare-2" hidden>
+            <p>
+              Release the keys. Type <strong>E R N I E</strong> slowly, pressing and releasing each
+              key separately. You don’t need to press Enter.
+            </p>
+            <p>The screen should say:</p>
+            <pre class="lcd-message">
+Small ROM Updater:
+Waiting for USB or AlphaHub connection.</pre>
+          </div>
+          <div id="prepare-3" hidden>
+            <p>
+              Connect the USB cable to this computer. Close other programs or tabs using the
+              AlphaSmart.
+            </p>
+            <p>Wait until the screen says:</p>
+            <pre class="lcd-message">
+Small ROM Updater:
+Connected to computer via USB.</pre>
+            <p>
+              Next, choose your AlphaSmart in the browser’s USB chooser. A BIN backup will download
+              when capture finishes.
+            </p>
+          </div>
+          <div id="prepare-navigation" class="actions wizard-navigation">
+            <button id="prepare-back" hidden>Back</button
+            ><button id="prepare-next" class="primary">I see the password prompt →</button>
+          </div>
+          <div id="connect-options" hidden>
+            <p class="muted">
+              Use Chrome or a WebUSB-capable Chromium browser on HTTPS or localhost. If the device
+              is absent from the chooser, check its screen, cable, and USB driver or permissions.
+            </p>
+            <div class="actions">
+              <button id="capture" class="primary" disabled>Connect &amp; capture RAM</button
+              ><button id="stop" disabled>Stop capture</button>
+            </div>
+            <!-- Capture progress stays directly beneath the action that starts it. -->
+            <section
+              id="capture-results"
+              class="capture-panel"
+              hidden
+              aria-labelledby="capture-title"
+            >
+              <h3 id="capture-title" class="sr-only">Capture progress</h3>
+              <p id="status" role="status" aria-live="polite">
+                Follow the steps above, then connect your AlphaSmart.
+              </p>
+              <progress
+                id="capture-progress"
+                max="262144"
+                value="0"
+                aria-label="RAM bytes received"
+              ></progress>
+              <div class="metrics">
+                <span id="byte-count">0 / 262,144 bytes</span
+                ><span id="rate">Waiting for capture</span>
+              </div>
+              <p id="download-status" role="status" class="muted">
+                The original received bytes will be saved. Interrupted captures remain downloadable
+                as partial images.
+              </p>
+              <button id="browse-capture" disabled>Next: review recovered files →</button>
+            </section>
+            <p id="usb-support" class="muted"></p>
+            <div id="startup-help" class="caution" hidden>
+              <p>Start a local server from the BetaSync directory:</p>
+              <pre>
+cd /home/kirk/Projects/Alphasmart/betasync
+python3 -m http.server 4173 --bind 127.0.0.1</pre>
+              <p>
+                Then open
+                <a href="http://127.0.0.1:4173/capture.html">http://127.0.0.1:4173/capture.html</a>
+                in a WebUSB-capable browser. Keep that terminal running while using the page.
+              </p>
+            </div>
+          </div>
+        </section>
       </div>
-    </section>
-    </div>
-    <details id="recovery-help" class="disclosure recovery-help">
-      <summary>Recovery didn’t work? Help us improve it.</summary>
-      <p>If you’re willing, <a href="https://github.com/betawise/betasync/issues/new?template=recovery-report.yml" target="_blank" rel="noopener noreferrer">report a recovery problem on GitHub</a>, or reply to our Reddit announcement. A report can help even if you don’t share your RAM image.</p>
-      <p>Include your AlphaSmart model and firmware, selected image profile, browser and operating system, what happened, and whether the capture was complete. Did the writing display correctly before recovery, and how were the files loaded? Remove private details from any errors or screenshots.</p>
-      <p>No readable files doesn’t necessarily mean the RAM is random: a different firmware format, damaged metadata, an incomplete capture or an earlier loading problem can also cause this.</p>
-      <p><strong>Keep your original BIN, but don’t attach it publicly by default.</strong> RAM can contain private writing, deleted text, filenames and passwords. Only share an image if you’re comfortable disclosing its entire contents. If you’re willing to share one for diagnosis, say so in the report and agree on a sharing method with a maintainer first. There’s no automatic upload or promised recovery.</p>
-    </details>
-    <footer><span>Your RAM stays on your devices.</span><a href="recovery.html">Open a saved image</a><a href="research/usb/recovery-page.md">Recovery notes</a></footer>
-  </main>
-</body>
+      <details id="recovery-help" class="disclosure recovery-help">
+        <summary>Recovery didn’t work? Help us improve it.</summary>
+        <p>
+          If you’re willing,
+          <a
+            href="https://github.com/betawise/betasync/issues/new?template=recovery-report.yml"
+            target="_blank"
+            rel="noopener noreferrer"
+            >report a recovery problem on GitHub</a
+          >, or reply to our Reddit announcement. A report can help even if you don’t share your RAM
+          image.
+        </p>
+        <p>
+          Include your AlphaSmart model and firmware, selected image profile, browser and operating
+          system, what happened, and whether the capture was complete. Did the writing display
+          correctly before recovery, and how were the files loaded? Remove private details from any
+          errors or screenshots.
+        </p>
+        <p>
+          No readable files doesn’t necessarily mean the RAM is random: a different firmware format,
+          damaged metadata, an incomplete capture or an earlier loading problem can also cause this.
+        </p>
+        <p>
+          <strong>Keep your original BIN, but don’t attach it publicly by default.</strong> RAM can
+          contain private writing, deleted text, filenames and passwords. Only share an image if
+          you’re comfortable disclosing its entire contents. If you’re willing to share one for
+          diagnosis, say so in the report and agree on a sharing method with a maintainer first.
+          There’s no automatic upload or promised recovery.
+        </p>
+      </details>
+      <footer>
+        <span>Your RAM stays on your devices.</span><a href="recovery.html">Open a saved image</a
+        ><a href="research/usb/recovery-page.md">Recovery notes</a>
+      </footer>
+    </main>
+  </body>
 </html>

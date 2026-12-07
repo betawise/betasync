@@ -60,14 +60,14 @@ The probe asserts the results below rather than silently accepting new hits.
 
 ## Results
 
-| Observation | Before SmallROM | After SmallROM |
-| --- | --- | --- |
-| Primary names | All 60 complete | 57 complete; IDs 13, 14 and 43 damaged |
-| Creation-only incidental copy | Last filename at stack `3EFC4` | Gone |
-| Explicit FileAccessName output, retained | Last filename at `38200` | Survives at `38200` |
-| Explicit output, cleared control | No extra full names | No extra full names |
-| Extra exact file records | None | None |
-| Exact original table | Only at `1042` | No complete match; slots 13, 14 and 43 changed |
+| Observation                              | Before SmallROM                | After SmallROM                                 |
+| ---------------------------------------- | ------------------------------ | ---------------------------------------------- |
+| Primary names                            | All 60 complete                | 57 complete; IDs 13, 14 and 43 damaged         |
+| Creation-only incidental copy            | Last filename at stack `3EFC4` | Gone                                           |
+| Explicit FileAccessName output, retained | Last filename at `38200`       | Survives at `38200`                            |
+| Explicit output, cleared control         | No extra full names            | No extra full names                            |
+| Extra exact file records                 | None                           | None                                           |
+| Exact original table                     | Only at `1042`                 | No complete match; slots 13, 14 and 43 changed |
 
 Name reads overwrite the earlier creation-stack copy. After entry, eight-byte
 pieces survive inside the original damaged names at `146D` (ID 14 suffix)

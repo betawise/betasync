@@ -26,10 +26,10 @@ actual USB mode clear is reached through ordinary ROM branches.
 The main/SmallROM identities are pinned by `rom-inventory.json` and the existing
 trace-bridge profiles. Applet hashes for this run:
 
-| Image | SHA256 |
-| --- | --- |
-| DebugTool | `9eeef362d5001cb0b81829c657dab027c4a1cf490694120cf7bb922cc03ce74b` |
-| MicroPython | `55dcdb003e1ed1d98a0460ea35d4f29d2c03aef9fd660ebf4a1c46f48cd946d8` |
+| Image         | SHA256                                                             |
+| ------------- | ------------------------------------------------------------------ |
+| DebugTool     | `9eeef362d5001cb0b81829c657dab027c4a1cf490694120cf7bb922cc03ce74b` |
+| MicroPython   | `55dcdb003e1ed1d98a0460ea35d4f29d2c03aef9fd660ebf4a1c46f48cd946d8` |
 | AlphaWordPlus | `22fc6a9b7ab96b332965074d81e88a61574c82bd118cd0a5122ff17eda348515` |
 
 AS3000 and Neo 3.01 applets start at `408000`; Neo 3.15 applets start at
@@ -56,11 +56,11 @@ confirmation keys, with no model/vision or screen-content acceptance assertion.
 
 ## Actual connected paths
 
-| ROM | SmallROM restart | Main entry | Attach dispatcher | Call into USB | USB entry | Clear | Existing post-clear hook |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| AS3000 3.01 | `40051E` | `4C007A` | `4C7E62` | `4C7F00` | `4CC4BE` | `4CC5A6` | `4CC5AC` |
-| Neo 3.01 | `40059E` | `5C007A` | `5C76B4` | `5C7728` | `5CC0E2` | `5CC168` | `5CC16E` |
-| Neo 3.15 | `40059E` | `410082` | `417D0E` | `417D8C` | `41CA36` | `41CAC2` | `41CAC8` |
+| ROM         | SmallROM restart | Main entry | Attach dispatcher | Call into USB | USB entry | Clear    | Existing post-clear hook |
+| ----------- | ---------------- | ---------- | ----------------- | ------------- | --------- | -------- | ------------------------ |
+| AS3000 3.01 | `40051E`         | `4C007A`   | `4C7E62`          | `4C7F00`      | `4CC4BE`  | `4CC5A6` | `4CC5AC`                 |
+| Neo 3.01    | `40059E`         | `5C007A`   | `5C76B4`          | `5C7728`      | `5CC0E2`  | `5CC168` | `5CC16E`                 |
+| Neo 3.15    | `40059E`         | `410082`   | `417D0E`          | `417D8C`      | `41CA36`  | `41CAC2` | `41CAC8`                 |
 
 All three use the foreground loop's private attach path. Hooking only the public
 SystemHandleEvents syscall would not cover this route. There are **no A-line
@@ -80,11 +80,11 @@ connected path**. Suspend tracing, replace the RAM return address with a small
 resume trampoline, then rearm T and continue at the original return PC. This
 skips tracing instructions; it does not skip firmware initialization or delays.
 
-| ROM | Applet initialization call → entry → return | Startup selection call → entry → return |
-| --- | --- | --- |
-| AS3000 | `4C745A → 4C7470 → 4C745C` | `4C7460 → 4C8824 → 4C7464` |
-| Neo 3.01 | `5C6CAC → 5C6CC2 → 5C6CAE` | `5C6CB2 → 5C808A → 5C6CB6` |
-| Neo 3.15 | `4171B2 → 4171D2 → 4171B4` | `4171BC → 41880A → 4171C0` |
+| ROM      | Applet initialization call → entry → return | Startup selection call → entry → return |
+| -------- | ------------------------------------------- | --------------------------------------- |
+| AS3000   | `4C745A → 4C7470 → 4C745C`                  | `4C7460 → 4C8824 → 4C7464`              |
+| Neo 3.01 | `5C6CAC → 5C6CC2 → 5C6CAE`                  | `5C6CB2 → 5C808A → 5C6CB6`              |
+| Neo 3.15 | `4171B2 → 4171D2 → 4171B4`                  | `4171BC → 41880A → 4171C0`              |
 
 Initialization and selection account for about 2.52 million recorded instructions
 on AS3000 and 5.47 million on each Neo, before the first foreground applet call.
@@ -112,11 +112,11 @@ The foreground setup computes the active applet's entry address from its header
 and writes a RAM function pointer, then sends `MSG_SETFOCUS`. This is an actual
 required callback in the captured paths, rather than a timer that might fire.
 
-| ROM | RAM handler slot | ROM store; install immediately after | First focus call → return | Last observed foreground return before USB |
-| --- | --- | --- | --- | --- |
-| AS3000 | `3DFA` | `4C7C70`; next PC `4C7C72` | `4C7CE6 → 4C7CE8` | `4C7E52` (idle) |
-| Neo 3.01 | `3E52` | `5C74C2`; next PC `5C74C4` | `5C7538 → 5C753A` | `5C753A` (focus) |
-| Neo 3.15 | `3E8A` | `417AB4`; next PC `417AB6` | `417B24 → 417B26` | `417B26` (focus) |
+| ROM      | RAM handler slot | ROM store; install immediately after | First focus call → return | Last observed foreground return before USB |
+| -------- | ---------------- | ------------------------------------ | ------------------------- | ------------------------------------------ |
+| AS3000   | `3DFA`           | `4C7C70`; next PC `4C7C72`           | `4C7CE6 → 4C7CE8`         | `4C7E52` (idle)                            |
+| Neo 3.01 | `3E52`           | `5C74C2`; next PC `5C74C4`           | `5C7538 → 5C753A`         | `5C753A` (focus)                           |
+| Neo 3.15 | `3E8A`           | `417AB4`; next PC `417AB6`           | `417B24 → 417B26`         | `417B26` (focus)                           |
 
 Install **after the stock pointer store**, since an earlier installation gets
 overwritten. A wrapper can save the original handler, restore the stock slot,
@@ -130,7 +130,7 @@ Both Neo runs enter USB setup after their first focus callback returns, with
 988 / 1003 recorded instructions between that return and USB entry. AS3000
 instead runs 304 idle callbacks before USB becomes ready; the final observed
 idle return is 84,059 recorded instructions before USB entry. The first focus
-return is the common predictable resume point. The identity of AS3000's *last*
+return is the common predictable resume point. The identity of AS3000's _last_
 idle callback depends on debounce/interrupt timing and cannot be selected in
 advance from this capture. A persistent callback wrapper could suspend tracing
 inside each applet invocation and resume it on each return.
@@ -163,10 +163,10 @@ bcs.s   clear_loop
 ```
 
 | SmallROM | Two USB clear-loop PCs | Serial clear-loop PC | Start → exclusive limit | Iterations |
-| --- | --- | --- | --- | --- |
-| AS3000 | `402262`, `402338` | `4031FE` | `418 → 2FFF0` | 48,886 |
-| Neo 3.01 | `4016F2`, `4017C8` | `4026B0` | `418 → 6FFF0` | 114,422 |
-| Neo 3.15 | `401872`, `401948` | `402706` | `418 → 6FFF0` | 114,422 |
+| -------- | ---------------------- | -------------------- | ----------------------- | ---------- |
+| AS3000   | `402262`, `402338`     | `4031FE`             | `418 → 2FFF0`           | 48,886     |
+| Neo 3.01 | `4016F2`, `4017C8`     | `4026B0`             | `418 → 6FFF0`           | 114,422    |
+| Neo 3.15 | `401872`, `401948`     | `402706`             | `418 → 6FFF0`           | 114,422    |
 
 Continuous stage-1 tracing adds roughly 146,658 / 343,266 trace exceptions to
 this clear alone. The candidate optimization is to recognize the actual loop

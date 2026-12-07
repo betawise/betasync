@@ -77,11 +77,11 @@ This returns through the real saved caller PC and bypasses the remaining erase
 loop and the normal `55` response. It still depends on this reviewed frame ABI
 and short call-site signature; it is not an unwinder for unknown ROMs.
 
-| Available SmallROM SHA-256 | Epilogue | Reviewed nested depth |
-| --- | --- | --- |
-| `479adbe2f873da053046a749f95d2c86eeada23df442237a613b09e9780fd874` (AS3000) | `402A74` | 84 bytes |
-| `485dac693df00c8149da688bb69c9b51494dacdb512e4cfd9dd9e932498bb81d` (older Neo) | `401F04` | 84 bytes |
-| `6402c40878ba28747642ce474361b1596555b2a1f137db79c7ea8bb5b35a9523` (newer Neo) | `4020C0` | 112 bytes |
+| Available SmallROM SHA-256                                                     | Epilogue | Reviewed nested depth |
+| ------------------------------------------------------------------------------ | -------- | --------------------- |
+| `479adbe2f873da053046a749f95d2c86eeada23df442237a613b09e9780fd874` (AS3000)    | `402A74` | 84 bytes              |
+| `485dac693df00c8149da688bb69c9b51494dacdb512e4cfd9dd9e932498bb81d` (older Neo) | `401F04` | 84 bytes              |
+| `6402c40878ba28747642ce474361b1596555b2a1f137db79c7ea8bb5b35a9523` (newer Neo) | `4020C0` | 112 bytes             |
 
 The tests independently calculate these depths from the ROM wrapper/worker
 register-save masks and locals. None is an input to the payload. On the AS3000,

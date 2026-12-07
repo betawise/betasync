@@ -66,12 +66,12 @@ AlphaWord file byte/semantic attribute before issuing a mutating request.
 
 ## Attribute transaction
 
-| Step | Wire operation |
-| --- | --- |
-| Stage destination | `1d`, argument catalog index, trailing `a000` → `5b` |
-| Supply 40-byte attributes | `02`, size 40 and sum16 → `42`; payload → unsolicited `43` |
-| Apply/create | `1e`, same index/applet → `5c` |
-| Verify | Complete indexed AlphaWord catalog, attributes and raw contents readback |
+| Step                      | Wire operation                                                           |
+| ------------------------- | ------------------------------------------------------------------------ |
+| Stage destination         | `1d`, argument catalog index, trailing `a000` → `5b`                     |
+| Supply 40-byte attributes | `02`, size 40 and sum16 → `42`; payload → unsolicited `43`               |
+| Apply/create              | `1e`, same index/applet → `5c`                                           |
+| Verify                    | Complete indexed AlphaWord catalog, attributes and raw contents readback |
 
 There is no `14`, `1f` or `15` content write in an empty creation or rename/binding
 transaction. The native apply helper `43c660` calls `43ad2e` to create an absent

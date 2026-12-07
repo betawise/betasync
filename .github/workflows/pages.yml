@@ -1,7 +1,9 @@
-name: Deploy GitHub Pages
+name: CI and GitHub Pages
 
 on:
   push:
+    branches: [master]
+  pull_request:
     branches: [master]
   workflow_dispatch:
 
@@ -9,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -20,18 +22,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+      - name: Install development dependencies
+        run: npm ci
+      - name: Check formatting
+        run: npm run format:check
       - name: Run host tests
         run: npm test
       - name: Stage static site
+        if: github.event_name != 'pull_request'
         run: |
           mkdir _site
           cp .nojekyll *.html *.css LICENSE README.md _site/
           cp -R src research _site/
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: prepare
     runs-on: ubuntu-latest
     permissions:

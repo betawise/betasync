@@ -12,17 +12,21 @@ export class WebUSBTransport {
     try {
       return await Promise.race([
         operation,
-        new Promise((_, reject) => { timer = setTimeout(() => {
-          this.closed = true;
-          // Abort the session rather than retrying into a potentially misaligned stream.
-          void this.device.close().catch(() => {});
-          reject(new Error(`${label} timed out. Reconnect the Neo.`));
-        }, this.timeout); })
+        new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            this.closed = true;
+            // Abort the session rather than retrying into a potentially misaligned stream.
+            void this.device.close().catch(() => {});
+            reject(new Error(`${label} timed out. Reconnect the Neo.`));
+          }, this.timeout);
+        }),
       ]);
     } catch (error) {
       if (error.message.startsWith(label)) throw error;
-      throw new Error(`${label}: ${error.message}`, {cause:error});
-    } finally { clearTimeout(timer); }
+      throw new Error(`${label}: ${error.message}`, { cause: error });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async open() {
@@ -33,50 +37,89 @@ export class WebUSBTransport {
       await this.bounded(this.device.open(), 'Opening USB device');
       const configuration = this.device.configuration || this.device.configurations[0];
       if (!configuration) throw new Error('Neo has no USB configuration.');
-      if (!this.device.configuration) await this.bounded(this.device.selectConfiguration(configuration.configurationValue), 'Selecting USB configuration');
-      const candidates = this.device.configuration.interfaces.flatMap(iface => iface.alternates.map(alt => ({ iface, alt })));
+      if (!this.device.configuration)
+        await this.bounded(
+          this.device.selectConfiguration(configuration.configurationValue),
+          'Selecting USB configuration',
+        );
+      const candidates = this.device.configuration.interfaces.flatMap((iface) =>
+        iface.alternates.map((alt) => ({ iface, alt })),
+      );
       // Stock Neo 3.15 advertises class 02/subclass 01/protocol 00, despite
       // speaking the proprietary direct protocol. Also allow a custom ff personality.
-      const match = candidates.find(({ alt }) => (alt.interfaceClass === 0xff ||
-        (alt.interfaceClass === 0x02 && alt.interfaceSubclass === 0x01 && alt.interfaceProtocol === 0)) &&
-        alt.endpoints.some(ep => ep.type === 'bulk' && ep.direction === 'in') &&
-        alt.endpoints.some(ep => ep.type === 'bulk' && ep.direction === 'out'));
-      if (!match) throw new Error('No supported Neo direct bulk interface. Keyboard mode cannot be claimed by WebUSB.');
+      const match = candidates.find(
+        ({ alt }) =>
+          (alt.interfaceClass === 0xff ||
+            (alt.interfaceClass === 0x02 &&
+              alt.interfaceSubclass === 0x01 &&
+              alt.interfaceProtocol === 0)) &&
+          alt.endpoints.some((ep) => ep.type === 'bulk' && ep.direction === 'in') &&
+          alt.endpoints.some((ep) => ep.type === 'bulk' && ep.direction === 'out'),
+      );
+      if (!match)
+        throw new Error(
+          'No supported Neo direct bulk interface. Keyboard mode cannot be claimed by WebUSB.',
+        );
       this.interfaceNumber = match.iface.interfaceNumber;
-      await this.bounded(this.device.claimInterface(this.interfaceNumber), 'Claiming USB interface');
+      await this.bounded(
+        this.device.claimInterface(this.interfaceNumber),
+        'Claiming USB interface',
+      );
       // Re-selecting an already active alternate needlessly reinitializes some
       // legacy endpoints and can race the first transport request.
       if (match.iface.alternate?.alternateSetting !== match.alt.alternateSetting) {
-        await this.bounded(this.device.selectAlternateInterface(this.interfaceNumber, match.alt.alternateSetting), 'Selecting USB alternate interface');
+        await this.bounded(
+          this.device.selectAlternateInterface(this.interfaceNumber, match.alt.alternateSetting),
+          'Selecting USB alternate interface',
+        );
       }
-      this.input = match.alt.endpoints.find(ep => ep.type === 'bulk' && ep.direction === 'in');
-      this.output = match.alt.endpoints.find(ep => ep.type === 'bulk' && ep.direction === 'out');
-    } catch (error) { await this.close(); throw error; }
+      this.input = match.alt.endpoints.find((ep) => ep.type === 'bulk' && ep.direction === 'in');
+      this.output = match.alt.endpoints.find((ep) => ep.type === 'bulk' && ep.direction === 'out');
+    } catch (error) {
+      await this.close();
+      throw error;
+    }
   }
 
   async write(bytes) {
     if (this.closed) throw new Error('USB session is closed.');
     for (let offset = 0; offset < bytes.length;) {
       const part = bytes.subarray(offset, offset + Math.min(64, this.output.packetSize));
-      const result = await this.bounded(this.device.transferOut(this.output.endpointNumber, part), 'USB bulk OUT');
-      if (result.status !== 'ok' || result.bytesWritten !== part.length) throw new Error('Incomplete USB write.');
+      const result = await this.bounded(
+        this.device.transferOut(this.output.endpointNumber, part),
+        'USB bulk OUT',
+      );
+      if (result.status !== 'ok' || result.bytesWritten !== part.length)
+        throw new Error('Incomplete USB write.');
       offset += part.length;
     }
   }
 
   async read(length) {
     if (this.closed) throw new Error('USB session is closed.');
-    if (!Number.isInteger(length) || length < 0 || length > 0x80000) throw new Error('Invalid USB read length.');
+    if (!Number.isInteger(length) || length < 0 || length > 0x80000)
+      throw new Error('Invalid USB read length.');
     const result = new Uint8Array(length);
     let offset = 0;
     while (offset < length) {
       if (!this.tail.length) {
         // Request a known remaining payload in packet-aligned batches. Oversized
         // header reads can hang when a legacy 8-byte endpoint sends no ZLP.
-        const requested = Math.ceil(Math.min(length - offset, 1024, this.input.packetSize * 16) / this.input.packetSize) * this.input.packetSize;
-        const incoming = await this.bounded(this.device.transferIn(this.input.endpointNumber, requested), 'USB bulk IN');
-        if (incoming.status !== 'ok' || !incoming.data?.byteLength) throw new Error('Empty or failed USB read.');
-        this.tail = new Uint8Array(incoming.data.buffer, incoming.data.byteOffset, incoming.data.byteLength).slice();
+        const requested =
+          Math.ceil(
+            Math.min(length - offset, 1024, this.input.packetSize * 16) / this.input.packetSize,
+          ) * this.input.packetSize;
+        const incoming = await this.bounded(
+          this.device.transferIn(this.input.endpointNumber, requested),
+          'USB bulk IN',
+        );
+        if (incoming.status !== 'ok' || !incoming.data?.byteLength)
+          throw new Error('Empty or failed USB read.');
+        this.tail = new Uint8Array(
+          incoming.data.buffer,
+          incoming.data.byteOffset,
+          incoming.data.byteLength,
+        ).slice();
       }
       const take = Math.min(length - offset, this.tail.length);
       result.set(this.tail.subarray(0, take), offset);

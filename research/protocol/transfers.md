@@ -12,16 +12,16 @@ reviewed afresh. The generic framing and catalog selectors are in
 
 ## Implemented operations
 
-| Operation | Request fields | Response/flow |
-| --- | --- | --- |
-| Applet inventory | `04`, argument = number of occupied entries already read, trailing = 7 | `44`, payload length and sum16; 132-byte records |
-| Applet image read | `0f`, argument = 0, trailing = applet ID | `53`, full image size; `10` chunk pulls with `4d` and per-chunk sum16 |
-| Space query | `1a`, zero arguments | `58`; argument = reported flash bytes, trailing = RAM in 256-byte units |
-| Indexed raw file replacement | `1f`, argument = `(index * 0x1000000) + length`, trailing = `a000` | `50`; block uploads; finish with `15` / `51` |
-| Upload block | `02`, argument = length (1–1024), trailing = payload sum16 | `42`; host sends exact payload; device emits `43` or checksum error `8e` |
-| Begin regular applet install | `06`, packed size/RAM arguments below | `46` |
-| Program applet block | `0b`, zero arguments | `47`; do this after **each** acknowledged upload block |
-| Finalize applet | `07`, zero arguments | `48`; then verify inventory and image readback |
+| Operation                    | Request fields                                                         | Response/flow                                                            |
+| ---------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Applet inventory             | `04`, argument = number of occupied entries already read, trailing = 7 | `44`, payload length and sum16; 132-byte records                         |
+| Applet image read            | `0f`, argument = 0, trailing = applet ID                               | `53`, full image size; `10` chunk pulls with `4d` and per-chunk sum16    |
+| Space query                  | `1a`, zero arguments                                                   | `58`; argument = reported flash bytes, trailing = RAM in 256-byte units  |
+| Indexed raw file replacement | `1f`, argument = `(index * 0x1000000) + length`, trailing = `a000`     | `50`; block uploads; finish with `15` / `51`                             |
+| Upload block                 | `02`, argument = length (1–1024), trailing = payload sum16             | `42`; host sends exact payload; device emits `43` or checksum error `8e` |
+| Begin regular applet install | `06`, packed size/RAM arguments below                                  | `46`                                                                     |
+| Program applet block         | `0b`, zero arguments                                                   | `47`; do this after **each** acknowledged upload block                   |
+| Finalize applet              | `07`, zero arguments                                                   | `48`; then verify inventory and image readback                           |
 
 The `43` completion is read without transmitting another command. Historical
 host implementations describe `ff` as a helper sentinel, but it is **not an
@@ -45,21 +45,21 @@ invalid signatures and duplicate IDs, and enforce the 32-slot bound.
 
 The first 132 bytes of an image and each inventory record share this layout:
 
-| Hex offset | Meaning |
-| --- | --- |
-| `00` | Signature `c0ffeead` (u32) |
-| `04` | Total image length (u32) |
-| `08` | Base RAM requirement (u32) |
-| `0c` | Optional information-table offset (u32) |
-| `10` | Flags (u32) |
-| `14` | Applet ID (u16) |
-| `16` | Header version (u8), regular upload supports 1 |
-| `17` | Declared file count (u8) |
-| `18..3b` | Name, bounded to 36 bytes |
-| `3c..3e` | Display version/build bytes |
-| `3f` | Language/class byte, not interpreted |
-| `40..7f` | Information/copyright/Manager-version area, preserved in image |
-| `80` | Extra RAM requirement (u32) |
+| Hex offset | Meaning                                                        |
+| ---------- | -------------------------------------------------------------- |
+| `00`       | Signature `c0ffeead` (u32)                                     |
+| `04`       | Total image length (u32)                                       |
+| `08`       | Base RAM requirement (u32)                                     |
+| `0c`       | Optional information-table offset (u32)                        |
+| `10`       | Flags (u32)                                                    |
+| `14`       | Applet ID (u16)                                                |
+| `16`       | Header version (u8), regular upload supports 1                 |
+| `17`       | Declared file count (u8)                                       |
+| `18..3b`   | Name, bounded to 36 bytes                                      |
+| `3c..3e`   | Display version/build bytes                                    |
+| `3f`       | Language/class byte, not interpreted                           |
+| `40..7f`   | Information/copyright/Manager-version area, preserved in image |
+| `80`       | Extra RAM requirement (u32)                                    |
 
 Regular `.os3kapp` files continue with entry offset at `84`, then u32 markers
 0, 1, 2 at `88`, `8c`, `90`. Code starts at or after `94`. A final `cafefeed`
@@ -150,13 +150,13 @@ can exceed these limits after a partial write; that is an error, not a retry cue
 The reconstructed wire map also includes these operations, intentionally not
 exposed by BetaSync yet:
 
-| Command | Research finding / reason not exposed |
-| --- | --- |
-| `14` | Normal File-key text write. Differs from indexed `1f`; may change flags/password/name and apply native text semantics. Needs separate text-import qualification. |
+| Command    | Research finding / reason not exposed                                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `14`       | Normal File-key text write. Differs from indexed `1f`; may change flags/password/name and apply native text semantics. Needs separate text-import qualification.          |
 | `1d`, `1e` | Implemented for reviewed AlphaWord rename/binding and empty creation; see [file management](backups-and-files.md). Generic metadata/password editing remains unavailable. |
-| `05` | Applet removal. The trailing selector is an internal slot-table index, not the visible applet ID or paginated row. Mapping is not qualified. |
-| `11` | Broad SmartApplet-area erase; Manager backs up/restores around it. Not a narrow failed-install recovery operation. |
-| `08` | Restart; not required for ordinary transfer completion. |
+| `05`       | Applet removal. The trailing selector is an internal slot-table index, not the visible applet ID or paginated row. Mapping is not qualified.                              |
+| `11`       | Broad SmartApplet-area erase; Manager backs up/restores around it. Not a narrow failed-install recovery operation.                                                        |
+| `08`       | Restart; not required for ordinary transfer completion.                                                                                                                   |
 
 ## Evidence and reproducibility
 

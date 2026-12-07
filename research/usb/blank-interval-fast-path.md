@@ -8,7 +8,7 @@ code/data finish below the unchanged last-PC longword at **0x3FC**.
 It targets two known sources of blank-screen trace overhead. This is not a
 measurement identifying the exact interval seen on the physical device.
 
-* Step over the SmallROM LCD initializer (AS3000 0x400644, Neo 0x4007C0).
+- Step over the SmallROM LCD initializer (AS3000 0x400644, Neo 0x4007C0).
   Replace its actual stack return address with a RAM trampoline, clear saved T,
   execute the initializer normally, then restore tracing at its return. Required
   LCD operations and calibrated delays still execute. Returned registers and SR
@@ -17,7 +17,7 @@ measurement identifying the exact interval seen on the physical device.
   0x400644 is also reached as the short, stack-neutral tail of GPIO initialization
   at 0x4005D2 (two CLR.B operations, MOVEQ, RTS); the same trampoline steps over
   that tail safely. Its actual return is 0x4011F0 / 0x401252.
-* Recognize the exact SmallROM restart clear loop only at its initial A4=0x418:
+- Recognize the exact SmallROM restart clear loop only at its initial A4=0x418:
   `CLR.L (A4)+; CMPA.L #limit,A4; BCS loop`. Check its instruction bytes,
   SmallROM address range, and limit = SmallROM initial SSP minus 0x10000. Perform
   that same clear inside one trace exception and resume after the loop, preserving

@@ -19,13 +19,16 @@ and reproducible validation. For installation and everyday use, see the
 - [Device information and text conversion](protocol/text-export.md)
 - [Settings format and reviewed preferences](protocol/settings.md)
 - [Applet replacement and flash reclamation](protocol/applet-replacement.md)
+
 ## Compatibility
 
 - [Windows WinUSB descriptor feasibility](compatibility/windows-winusb.md)
+
 ## Planning
 
 - [Transfer and synchronization roadmap](planning/product.md)
 - [Interface organization and references](planning/interface.md)
+
 ## Validation
 
 - [Reproducible validation](validation/testing.md)

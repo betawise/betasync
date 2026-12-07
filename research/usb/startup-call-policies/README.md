@@ -15,28 +15,28 @@ opposite, larger whitelist, with caller PC, resolved target, continuation PC and
 invocation/return counts. A call edge is a caller/target pair: an indirect call
 site can have multiple targets.
 
-| ROM | Observed ordinary call edges | Intact returning edges | Must enter | Unsafe return frame |
-| --- | ---: | ---: | ---: | ---: |
-| [AS3000 3.01](as3000.json) | 403 | 398 | 5 | 3 |
-| [Neo 3.01](neo_3_01.json) | 388 | 383 | 5 | 3 |
-| [Neo 3.15](neo_3_15.json) | 463 | 458 | 5 | 3 |
+| ROM                        | Observed ordinary call edges | Intact returning edges | Must enter | Unsafe return frame |
+| -------------------------- | ---------------------------: | ---------------------: | ---------: | ------------------: |
+| [AS3000 3.01](as3000.json) |                          403 |                    398 |          5 |                   3 |
+| [Neo 3.01](neo_3_01.json)  |                          388 |                    383 |          5 |                   3 |
+| [Neo 3.15](neo_3_15.json)  |                          463 |                    458 |          5 |                   3 |
 
 ### Three unsafe edges on each ROM
 
 These were actually abandoned by an absolute SP reset. A trampoline left in the
 original return slot would not regain control.
 
-| ROM | Call PC → effective target | Why not step over |
-| --- | --- | --- |
-| AS3000 | `400ACC → 400BD8` | Run-main wrapper enters main startup, which resets SP at `4C007A`. |
-| AS3000 | `400BD8 → 4FFF98` | Main trailer tail-jumps into that same SP-resetting startup. |
-| AS3000 | `4C7464 → 4C0068` | Foreground entry resets SP at `4C0068`. |
-| Neo 3.01 | `40121C → 401328` | Run-main wrapper enters startup, which resets SP at `5C007A`. |
-| Neo 3.01 | `401328 → 5FFF98` | Main trailer tail-jumps into that same startup. |
-| Neo 3.01 | `5C6CB6 → 5C0068` | Foreground entry resets SP at `5C0068`. |
-| Neo 3.15 | `4012D4 → 40143E` | Run-main wrapper enters startup, which resets SP at `410082`. |
-| Neo 3.15 | `40143E → 46FF98` | Main trailer tail-jumps into that same startup. |
-| Neo 3.15 | `4171C6 → 410070` | Foreground entry resets SP at `410070`. |
+| ROM      | Call PC → effective target | Why not step over                                                  |
+| -------- | -------------------------- | ------------------------------------------------------------------ |
+| AS3000   | `400ACC → 400BD8`          | Run-main wrapper enters main startup, which resets SP at `4C007A`. |
+| AS3000   | `400BD8 → 4FFF98`          | Main trailer tail-jumps into that same SP-resetting startup.       |
+| AS3000   | `4C7464 → 4C0068`          | Foreground entry resets SP at `4C0068`.                            |
+| Neo 3.01 | `40121C → 401328`          | Run-main wrapper enters startup, which resets SP at `5C007A`.      |
+| Neo 3.01 | `401328 → 5FFF98`          | Main trailer tail-jumps into that same startup.                    |
+| Neo 3.01 | `5C6CB6 → 5C0068`          | Foreground entry resets SP at `5C0068`.                            |
+| Neo 3.15 | `4012D4 → 40143E`          | Run-main wrapper enters startup, which resets SP at `410082`.      |
+| Neo 3.15 | `40143E → 46FF98`          | Main trailer tail-jumps into that same startup.                    |
+| Neo 3.15 | `4171C6 → 410070`          | Foreground entry resets SP at `410070`.                            |
 
 AS3000 resets to SP=`3FFF0`; both Neos reset to `7FFF0`. SmallROM also sets SP
 at `40053C` / `4005BC` before its startup calls, but the capture starts before
@@ -49,14 +49,14 @@ These have ordinary call frames but **must be entered to reach the mode clear**.
 They remain open when the capture stops at the post-clear hook. This does not
 prove that they never return during later USB disconnect/cleanup.
 
-| ROM | Call PC → effective target | Continuation if it returns |
-| --- | --- | --- |
-| AS3000 | `4C7E28 → 4C7E62` | `4C7E2A` |
-| AS3000 | `4C7F00 → 4CC4BE` | `4C7F06` |
-| Neo 3.01 | `5C767A → 5C76B4` | `5C767C` |
-| Neo 3.01 | `5C7728 → 5CC0E2` | `5C772E` |
-| Neo 3.15 | `417C7E → 417D0E` | `417C82` |
-| Neo 3.15 | `417D8C → 41CA36` | `417D92` |
+| ROM      | Call PC → effective target | Continuation if it returns |
+| -------- | -------------------------- | -------------------------- |
+| AS3000   | `4C7E28 → 4C7E62`          | `4C7E2A`                   |
+| AS3000   | `4C7F00 → 4CC4BE`          | `4C7F06`                   |
+| Neo 3.01 | `5C767A → 5C76B4`          | `5C767C`                   |
+| Neo 3.01 | `5C7728 → 5CC0E2`          | `5C772E`                   |
+| Neo 3.15 | `417C7E → 417D0E`          | `417C82`                   |
+| Neo 3.15 | `417D8C → 41CA36`          | `417D92`                   |
 
 The AS3000 attach dispatcher returned **304 times** before its 305th invocation
 entered USB setup. "It returned previously" is therefore insufficient to decide
@@ -70,7 +70,7 @@ Neo301: 401328 5FFF98 5C0068 5C76B4 5CC0E2
 Neo315: 40143E 46FF98 410070 417D0E 41CA36
 ```
 
-## Calls that *were* safe on the observed path
+## Calls that _were_ safe on the observed path
 
 The large applet-initialization and startup-selection calls from
 [the startup report](../connected-startup.md) all returned with their original
@@ -112,7 +112,7 @@ and canceling the preempted debugger event avoids counting the RTS twice.
 Ordinary function returns, including returns inside IRQ handlers, then reconcile
 without unmatched returns on all three ROMs.
 
-A return trampoline must preserve the callee's *returned* registers/CCR/SR and
+A return trampoline must preserve the callee's _returned_ registers/CCR/SR and
 set T in that returned state. Restoring the pre-call SR would undo intentional
 interrupt-mask or flag changes made by the callee.
 
@@ -122,9 +122,9 @@ The capture begins at SmallROM's warm entry, not at the real erase fault or
 Manager reply. The following SmallROM calls are outside that dynamic coverage
 but statically call an entry that resets SP and discards their caller frame:
 
-| ROM | Caller PCs | Target |
-| --- | --- | --- |
-| AS3000 | `402272`, `402348`, `40320A` | `40051E` |
+| ROM      | Caller PCs                   | Target   |
+| -------- | ---------------------------- | -------- |
+| AS3000   | `402272`, `402348`, `40320A` | `40051E` |
 | Neo 3.01 | `401702`, `4017D8`, `4026BC` | `40059E` |
 | Neo 3.15 | `401882`, `401958`, `402712` | `40059E` |
 
