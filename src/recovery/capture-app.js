@@ -49,10 +49,12 @@ $('capture').onclick = async () => {
     source = { kind: 'usb', productName: device.productName || 'AlphaSmart', vendorId: device.vendorId, productId: device.productId, sequence: ['02', '17'] };
     controller = new AbortController(); started = performance.now(); lastPaint = 0; progress(true);
     await captureRAM(transport, { prepare: prepareCapture, signal: controller.signal, ramSize: 'auto',
+      // The payload establishes RAM size/model; USB/updater identity alone
+      // does not establish the original MainROM text format. No extra query.
       onSize(size) { ramSize = size; source.ramSize = size; progress(true); },
       onPhase: message => status(message),
       onChunk(bytes, offset) { image.set(bytes, offset); received = offset + bytes.length; progress(); } });
-    status(ramSize === RAM_SIZE ? 'RAM capture complete. Your download is ready. You can browse this image next.' : 'Neo RAM capture complete. Your 512 KiB download is ready. Choose your firmware profile in the image walker.');
+    status(ramSize === RAM_SIZE ? 'RAM capture complete. Your download is ready. You can browse this image next.' : 'Neo RAM capture complete. Your 512 KiB download is ready. Continue to the image walker for automatic device and format detection.');
   } catch (error) {
     if (transport) await transport.close().catch(() => {});
     status(`${error.message}${received ? ` ${received.toLocaleString()} bytes remain available to save.` : ''}`, true);

@@ -205,7 +205,7 @@ The walker now accepts explicit Neo 3.01 and 3.15 profiles and 512 KiB image
 handoffs. Their file-table addresses, arena ceilings, conversion controls and
 form terminators differ. See [Neo recovery qualification](neo-recovery.md) for
 reproduction, measured results and the limits of the SmallROM-entry fixture.
-The current Node 22 suite passes 169 tests, including profile selection,
+The current Node 22 suite passes 172 tests, including profile selection,
 partial images, unchanged raw downloads, 512 KiB handoff and acknowledgment.
 
 ## Voluntary failure reports
@@ -219,3 +219,11 @@ URL or transmitted automatically. Empty output is not treated as proof of
 random RAM: profile mismatches, incomplete capture and earlier load failures
 remain possible explanations. BIN sharing is optional, with explicit public
 content cautions and a request to agree on a method before sharing.
+
+## Automatic device/format selection
+
+Supported retained MainROM signatures now select the recovery profile without
+requiring a manual choice. Capture handoff retains the numeric RAM-size hint;
+no extra USB query or updater-to-MainROM version assumption is introduced.
+Unknown/conflicting Neo evidence opens an advanced override. See the signature
+table and fallback limits in [Neo recovery qualification](neo-recovery.md).

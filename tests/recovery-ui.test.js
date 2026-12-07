@@ -143,7 +143,7 @@ test('Neo image waits for an explicit firmware choice, then opens without select
   v.setUint32(0x10d2,0x1509c);v.setUint32(0x10d6,5);v.setUint32(0x10de,512);
   bytes.set([65,0x81,66,0x8f,67],0x1509c);
   await env.load('neo.bin',bytes);
-  assert.match(env.get('status').textContent,/Choose the Neo firmware profile/);
+  assert.match(env.get('status').textContent,/original MainROM format/);
   env.get('image-profile').value='neo315';env.get('image-profile').onchange();
   assert.equal(env.get('walker').hidden,false);
   assert.equal(env.get('capture-progress').max,0x80000);
@@ -151,4 +151,19 @@ test('Neo image waits for an explicit firmware choice, then opens without select
   await env.click('save-raw');assert.deepEqual(new Uint8Array(await env.downloads.at(-1).blob.arrayBuffer()),bytes);
   assert.match(env.downloads.at(-1).name,/alphasmart-neo-ram/);
  } finally {env.close();}
+});
+
+test('a recognized Neo image opens directly while keeping the advanced override optional',async()=>{
+ const env=await environment();
+ try {
+  const bytes=new Uint8Array(0x80000),v=new DataView(bytes.buffer);
+  v.setUint32(0x489a,0x424906);v.setUint32(0x5c68,0x44af8e);
+  v.setUint32(0x10d2,0x1509c);v.setUint32(0x10d6,3);v.setUint32(0x10de,512);
+  bytes.set([65,0x81,66],0x1509c);
+  await env.load('neo-auto.bin',bytes);
+  assert.equal(env.get('walker').hidden,false);
+  assert.match(env.get('profile-status').textContent,/Detected Neo.*3.15/);
+  assert.equal(env.get('candidate-preview').textContent,'A B');
+  assert.notEqual(env.get('profile-options').open,true);
+ }finally{env.close();}
 });

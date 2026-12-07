@@ -1,4 +1,4 @@
-import { resolveProfile } from './profiles.js';
+import { resolveProfile, detectProfile } from './profiles.js';
 import { ramFilename } from './filename.js';
 import { boundaryClue } from './review.js';
 import { scanRAM, decodeText, hex, PROFILE } from './scan.js';
@@ -22,10 +22,14 @@ function controls() {
 }
 function openImage(bytes, metadata) {
   pendingImage=[bytes,metadata];
-  let selected;
-  try { selected=resolveProfile(bytes,$('image-profile').value || 'auto'); }
-  catch(error) { $('walker').hidden=true; $('open-image').hidden=false; throw error; }
-  activeProfile=selected; RAM_SIZE=selected.size;
+  let selection;
+  try {
+    const key=$('image-profile').value || 'auto';
+    if (key==='auto') selection=detectProfile(bytes,{ramSizeHint:metadata?.ramSize});
+    else { const profile=resolveProfile(bytes,key); selection={profile,evidence:'Manual override: '+profile.name+'.'}; }
+  } catch(error) { $('walker').hidden=true; $('open-image').hidden=false; $('profile-options').open=true; $('profile-status').textContent='Automatic detection needs your help. Your image is retained; choose an override to continue.'; throw error; }
+  activeProfile=selection.profile; RAM_SIZE=activeProfile.size;
+  $('profile-status').textContent=selection.evidence;
   reset(bytes,metadata); pendingImage=null;
 }
 function reset(bytes, metadata) {
@@ -181,7 +185,7 @@ $('image-input').onchange = async () => {
   finally { busy = false; progress(true); controls(); $('image-input').value = ''; }
 };
 $('image-profile').onchange = () => {
-  if (pendingImage) { try {openImage(...pendingImage); status('Image ready. Review the selected firmware profile.'); progress(true);} catch(error) {status(error.message,true);} return; }
+  if (pendingImage) { try {openImage(...pendingImage); status('Image ready. Review the recovered writing.'); progress(true);} catch(error) {status(error.message,true);} return; }
   if (!received) return;
   try { openImage(prefix().slice(),source); progress(true); } catch(error) {status(error.message,true);}
 };
@@ -213,7 +217,7 @@ controls();
 receiveImage((bytes, metadata) => {
   if (busy) return;
   try { openImage(bytes,metadata); }
-  catch(error) { status(`${error.message} Select a profile above to continue.`,true); return; }
+  catch(error) { status(`${error.message} Choose an override to continue.`,true); return; }
   status(`Captured RAM received: ${bytes.length === RAM_SIZE ? 'complete image' : 'partial image'}. The original bytes remain available to save.`);
   progress(true);
 });

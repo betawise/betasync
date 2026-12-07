@@ -20,10 +20,37 @@ records remain flagged, and original raw bytes remain downloadable.
 The explicit profiles are intentionally narrower than “all Neo firmware.”
 Earlier research found A9 forms in 3.4/3.7, unlike 3.15. Neither those releases
 nor 3.21 or localized variants are qualified by this regression. Do not label
-such an image 3.15 merely because its RAM size is the same. A full Neo image
-opened with the default AS3000 choice waits for a profile; choosing it resumes
-analysis without reading the file again. Neo handoff accepts all 512 KiB and
-also waits for this choice. No image is truncated or padded.
+such an image 3.15 merely because its RAM size is the same. Automatic detection
+uses paired retained MainROM callback/font pointers. Known signatures select
+the verified profile; unrecognized or contradictory Neo evidence opens the
+advanced override. Choosing it resumes analysis without reading the file again.
+No image is truncated or padded.
+
+## Automatic identification
+
+| Profile | Retained address = value pairs (hex) |
+|---|---|
+| AS3000 3.01 | 4222 = 4CF7F2; 4226 = 4D0A26 |
+| Neo 3.01 | 4344 = 5D38F0; 5712 = 5EFA50 |
+| Neo 3.15 | 489A = 424906; 5C68 = 44AF8E |
+
+Both words must match. These are sampled MainROM signatures, not a guarantee
+for every firmware or customized RAM state. The hash-pinned original-ROM probes
+check them in actual RAM, including after the exercised Neo 3.15 SmallROM entry.
+AS3000 signature values also survive in the supplied hardware dump. Text and
+file-table plausibility alone do not identify a Neo text format: earlier
+versions can share a layout with incompatible form delimiters.
+
+The capture payload establishes RAM size/model through its existing RAMD marker.
+The handoff preserves only that numeric size as a hint, not arbitrary product
+names or version claims. The browser does not issue another USB query: a SmallROM
+updater version is not the original MainROM version. Signature and size conflicts
+fall back instead of silently choosing a decoder. Unknown Neo images and possible
+partial Neo tables without a signature require the advanced override. For images
+without Neo evidence, the AS3000 size-based fallback explicitly says the MainROM
+version was not confirmed. Raw prefixes without a size marker can be ambiguous;
+manual overrides remain available. Detection adds no device writes or network
+uploads.
 
 ## Original-ROM checks
 

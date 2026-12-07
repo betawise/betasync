@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { scanRAM } from '../../src/recovery/scan.js';
+import { resolveProfile } from '../../src/recovery/profiles.js';
 import { decodeText } from '../../src/recovery/decode.js';
 const folder=process.argv[2],profile=process.argv[3],legacy=profile==='neo301';
 for (const r of JSON.parse(fs.readFileSync(`${folder}/cases.json`))) {
@@ -9,7 +10,8 @@ for (const r of JSON.parse(fs.readFileSync(`${folder}/cases.json`))) {
 }
 for (const phase of legacy?['before']:['before','entry']) {
  const bytes=new Uint8Array(fs.readFileSync(`${folder}/${phase}.ram`));
- const report=scanRAM(bytes,{profile,carve:false,damage:phase==='before'?'no':'auto'});
+ assert.equal(resolveProfile(bytes).key,profile,`${phase}: retained MainROM identification`);
+ const report=scanRAM(bytes,{profile:'auto',carve:false,damage:phase==='before'?'no':'auto'});
  for(let slot=0;slot<60;slot++) {
   const c=report.candidates.find(c=>c.slot===slot);
   assert.ok(c,`${phase}: missing slot ${slot}`);

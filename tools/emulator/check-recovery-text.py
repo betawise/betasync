@@ -36,7 +36,9 @@ engine = '''
 local frame,index,phase=0,0,'wait'
 local function run()
  index=index+1
- if index>#cases then print('PASS AS3000 recovery conversion: '..#cases..' cases');machine:exit();return end
+ if index>#cases then
+  eq(m:read_u32(0x4222),0x4cf7f2);eq(m:read_u32(0x4226),0x4d0a26)
+  print('PASS AS3000 recovery conversion: '..#cases..' cases');machine:exit();return end
  cases[index].prepare()
  m:write_u16(code,0x4eb9);m:write_u32(code+2,0x4d54a8);m:write_u16(code+6,0x60fe)
  local args={cursor,200,data+0x800,0,1,cases[index].skip,0,0,1,0}

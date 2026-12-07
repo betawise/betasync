@@ -30,13 +30,15 @@ For supported captures, continue into the image walker to review the
 writing one file at a time, check its boundaries, and download what you recognize.
 Already have a BIN? Open it in [RAM recovery](recovery.html).
 
-**Choose the firmware profile that created your image.** The walker supports
-AS3000 System 3.01 and Neo System 3.01 / 3.15 layouts and text formats. Other Neo
-versions are not yet qualified; their text controls can differ. Neo images
-require an explicit profile choice, including after capture. Recovery shows
-what remains in the image; missing or overwritten writing cannot always be
-recovered. Capture is destructive last-resort recovery: read the warning and
-try normal transfers first. Opening an existing BIN does not change the device.
+Device and format detection runs automatically, using retained MainROM clues
+and capture size. Supported profiles cover AS3000 System 3.01 and Neo System
+3.01 / 3.15. If the evidence is missing or ambiguous, an advanced override lets
+you choose a known format; other firmware versions remain unqualified.
+
+Recovery shows what remains in the image; missing or overwritten writing cannot
+always be recovered. Capture is destructive last-resort recovery: read the
+warning and try normal transfers first. Opening an existing BIN does not change
+the device.
 
 Recovery didn’t work? You can [report a problem](https://github.com/betawise/betasync/issues/new?template=recovery-report.yml)
 or reply to our Reddit announcement. Reports help even without a dump. Keep

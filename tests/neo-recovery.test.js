@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scanRAM } from '../src/recovery/scan.js';
-import { PROFILES, resolveProfile } from '../src/recovery/profiles.js';
+import { PROFILES, resolveProfile, detectProfile, FIRMWARE_SIGNATURES } from '../src/recovery/profiles.js';
 import { decodeText } from '../src/recovery/decode.js';
 
 function fixture(key) {
@@ -34,11 +34,35 @@ test('Neo storage has different plain equivalents, literal old controls and form
  assert.deepEqual([...neo([0xb0,0x81,0xb0,0xb0,0x8f,0xb0]).plainBytes],[0x81,0x8f]);
 });
 test('ambiguous full Neo captures require an explicit profile, partial Neo data is not padded',()=>{
- assert.throws(()=>resolveProfile(new Uint8Array(0x80000)),/Neo firmware profile/);
+ assert.throws(()=>resolveProfile(new Uint8Array(0x80000)),/original MainROM format/);
  assert.throws(()=>resolveProfile(new Uint8Array(0x80000),'as3000'),/exceeds/);
  assert.throws(()=>resolveProfile(new Uint8Array(1),'unknown'),/Unknown/);
  const partial=fixture('neo315').subarray(0,0x1519c);
  const report=scanRAM(partial,{profile:'neo315',carve:false});
  assert.equal(report.complete,false);assert.equal(report.received,partial.length);
  assert.equal(report.candidates[0].complete,false);assert.equal(report.candidates[0].text,'A BC\n');
+});
+
+test('known retained MainROM pointers select the profile automatically, including partial Neo images',()=>{
+ for(const key of ['as3000','neo301','neo315']) {
+  const bytes=fixture(key), view=new DataView(bytes.buffer);
+  for(const [a,v]of FIRMWARE_SIGNATURES[key])view.setUint32(a,v);
+  const result=detectProfile(bytes);
+  assert.equal(result.profile.key,key);assert.equal(result.confidence,'signature');
+  assert.equal(scanRAM(bytes,{carve:false}).profileKey,key);
+  if(key!=='as3000')assert.equal(resolveProfile(bytes.subarray(0,PROFILES[key].arena+512)).key,key);
+ }
+});
+test('missing, mixed or contradictory evidence falls back instead of guessing a Neo encoding',()=>{
+ const bytes=fixture('neo315'),v=new DataView(bytes.buffer);
+ assert.throws(()=>detectProfile(bytes),/could not be identified/);
+ for(const [a,value]of FIRMWARE_SIGNATURES.neo315)v.setUint32(a,value);
+ assert.throws(()=>detectProfile(bytes,{ramSizeHint:0x40000}),/longer|conflicts/);
+ for(const [a,value]of FIRMWARE_SIGNATURES.neo301)v.setUint32(a,value);
+ assert.throws(()=>detectProfile(bytes),/Conflicting/);
+ const partial=fixture('neo301').subarray(0,0x20000);
+ assert.throws(()=>detectProfile(partial),/partial Neo/);
+ const short=new Uint8Array(64);short.set([0,8,0,0,0x52,0x41,0x4d,0x44]);
+ assert.throws(()=>detectProfile(short),/Neo capture detected/);
+ assert.throws(()=>detectProfile(short,{ramSizeHint:0x40000}),/conflicts/);
 });

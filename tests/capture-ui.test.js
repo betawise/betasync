@@ -183,11 +183,12 @@ test('destructive capture requires acknowledgment while existing BIN links stay 
 });
 
 test('Neo handoff accepts 512 KiB but rejects oversized data without changing the image',()=>{
- let listener,delivered;
+ let listener,delivered,metadata;
  const opener={postMessage(){}};
  const host={opener,location:{hash:'#capture=neo',origin:'https://local.test'},addEventListener(_type,fn){listener=fn;},removeEventListener(){listener=null;}};
- receiveImage(bytes=>{delivered=bytes;},{host});
- const event=buffer=>({origin:host.location.origin,source:opener,data:{type:'betasync-ram-image',token:'neo',image:buffer}});
+ receiveImage((bytes,source)=>{delivered=bytes;metadata=source;},{host});
+ const event=buffer=>({origin:host.location.origin,source:opener,data:{type:'betasync-ram-image',token:'neo',image:buffer,source:{ramSize:0x80000,firmware:'untrusted',productName:'untrusted'}}});
  listener(event(new ArrayBuffer(0x80001)));assert.equal(delivered,undefined);
  listener(event(new ArrayBuffer(0x80000)));assert.equal(delivered.length,0x80000);assert.equal(listener,null);
+ assert.deepEqual(metadata,{kind:'capture-handoff',ramSize:0x80000});
 });

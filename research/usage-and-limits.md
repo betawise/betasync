@@ -38,8 +38,8 @@ instructions, WebUSB acquisition, and an automatic timestamped BIN download. The
 The independent [RAM image browser](../recovery.html) opens raw BIN images,
 supports explicit AS3000 3.01 and Neo 3.01 / 3.15 profiles, reconstructs
 candidate files, and scans for orphaned text. Neo captures are 512 KiB BIN
-files; select the firmware before reviewing them. Partial Neo captures also
-require the matching profile. See [Neo recovery qualification](usb/neo-recovery.md). Review candidates
+files; matching MainROM signatures select the profile automatically. Uncertain
+Neo captures open an advanced override, including partial images. See [Neo recovery qualification](usb/neo-recovery.md). Review candidates
 one at a time and download the individual files you want to keep.
 See [recovery notes](usb/recovery-page.md) for prerequisites and limits.
 
